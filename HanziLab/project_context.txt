@@ -1,0 +1,1987 @@
+# PROJECT FILE STRUCTURE
+HanziLab/
+  - App/AppEnvironment.swift
+  - App/HanziLabApp.swift
+  - Core/Localization/L10n.swift
+  - Core/Preferences/AppLanguage.swift
+  - Core/Preferences/AppPreferences.swift
+  - Core/Preferences/ThemeMode.swift
+  - DesignSystem/Extensions/Color+Adaptive.swift
+  - DesignSystem/Tokens/ColorTokens.swift
+  - DesignSystem/Tokens/RadiusTokens.swift
+  - DesignSystem/Tokens/SpacingTokens.swift
+  - DesignSystem/Tokens/TypographyTokens.swift
+  - Features/Profile/ProfileSettingsSheet.swift
+  - Features/Profile/ProfileView.swift
+  - Features/Settings/SettingsView.swift
+  - Resources/Localizable.xcstrings
+
+# FILE CONTENTS
+
+============================================================
+FILE: App/AppEnvironment.swift
+============================================================
+//
+//  AppEnvironment.swift.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/17.
+//
+
+import Foundation
+
+@Observable
+final class AppEnvironment {
+    let preferences: AppPreferences
+
+    init(preferences: AppPreferences = AppPreferences()) {
+        self.preferences = preferences
+    }
+}
+
+
+============================================================
+FILE: App/HanziLabApp.swift
+============================================================
+//
+//  HanziLabApp.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/17.
+//
+
+import SwiftUI
+
+@main
+struct HanziLabApp: App {
+    @State private var env = AppEnvironment()
+
+    var body: some Scene {
+        WindowGroup {
+            ProfileView()
+                .environment(env)
+                .environment(env.preferences)
+                .preferredColorScheme(env.preferences.themeMode.colorScheme)
+                .environment(\.locale, env.preferences.language.locale ?? .autoupdatingCurrent)
+        }
+    }
+}
+
+
+============================================================
+FILE: Core/Localization/L10n.swift
+============================================================
+import SwiftUI
+
+enum L10n {
+    enum Settings {
+        static let title: LocalizedStringKey = "settings.title"
+        static let themeTitle: LocalizedStringKey = "settings.theme.title"
+        static let languageTitle: LocalizedStringKey = "settings.language.title"
+        static let done: LocalizedStringKey = "settings.done"
+
+        static let dailyGoalSection: LocalizedStringKey = "settings.dailyGoal.section"
+        static let charactersPerDay: LocalizedStringKey = "settings.dailyGoal.charactersPerDay"
+
+        static let characterTypeSection: LocalizedStringKey = "settings.characterType.section"
+        static let traditionalCharacters: LocalizedStringKey = "settings.characterType.traditional"
+
+        static let widgetSection: LocalizedStringKey = "settings.widget.section"
+        static let changeEvery: LocalizedStringKey = "settings.widget.changeEvery"
+        static let startTime: LocalizedStringKey = "settings.widget.startTime"
+        static let endTime: LocalizedStringKey = "settings.widget.endTime"
+        static let characterWidget: LocalizedStringKey = "settings.widget.characterWidget"
+        static let sentenceWidget: LocalizedStringKey = "settings.widget.sentenceWidget"
+        static let showPinyin: LocalizedStringKey = "settings.widget.showPinyin"
+        static let showMeaning: LocalizedStringKey = "settings.widget.showMeaning"
+
+        static let dailySentenceSection: LocalizedStringKey = "settings.dailySentence.section"
+        static let sentencesPerDay: LocalizedStringKey = "settings.dailySentence.perDay"
+        static let deliveredHint: LocalizedStringKey = "settings.dailySentence.hint"
+
+        static let soundSection: LocalizedStringKey = "settings.sound.section"
+        static let soundEffects: LocalizedStringKey = "settings.sound.effects"
+
+        static let notificationsSection: LocalizedStringKey = "settings.notifications.section"
+        static let dailySentence: LocalizedStringKey = "settings.notifications.dailySentence"
+        static let dailyStory: LocalizedStringKey = "settings.notifications.dailyStory"
+        static let dailyPrompt: LocalizedStringKey = "settings.notifications.dailyPrompt"
+        static let dailyPromptSubtitle: LocalizedStringKey = "settings.notifications.dailyPromptSubtitle"
+
+        static let feedbackSection: LocalizedStringKey = "settings.feedback.section"
+        static let giveFeedback: LocalizedStringKey = "settings.feedback.giveFeedback"
+        static let contactSupport: LocalizedStringKey = "settings.feedback.contactSupport"
+        static let followInstagram: LocalizedStringKey = "settings.feedback.followInstagram"
+
+        static let legalSection: LocalizedStringKey = "settings.legal.section"
+        static let termsOfUse: LocalizedStringKey = "settings.legal.termsOfUse"
+        static let privacyPolicy: LocalizedStringKey = "settings.legal.privacyPolicy"
+
+        static let logOut: LocalizedStringKey = "settings.account.logOut"
+        static let deleteAccount: LocalizedStringKey = "settings.account.deleteAccount"
+    }
+
+    enum Profile {
+        static let title: LocalizedStringKey = "profile.title"
+        static let seeAll: LocalizedStringKey = "profile.seeAll"
+        static let statStreak: LocalizedStringKey = "profile.stat.streak"
+        static let statReview: LocalizedStringKey = "profile.stat.review"
+        static let statLearned: LocalizedStringKey = "profile.stat.learned"
+        static let statSaved: LocalizedStringKey = "profile.stat.saved"
+        static let readingTitle: LocalizedStringKey = "profile.reading.title"
+        static let readingSubtitle: LocalizedStringKey = "profile.reading.subtitle"
+        static let preferencesTitle: LocalizedStringKey = "profile.preferences.title"
+        static let preferencesSubtitle: LocalizedStringKey = "profile.preferences.subtitle"
+    }
+    
+    enum Appearance {
+        static let themeHeading: LocalizedStringKey = "appearance.theme.heading"
+        static let chineseFontHeading: LocalizedStringKey = "appearance.font.heading"
+        static let previewChar: LocalizedStringKey = "appearance.preview.char"
+        static let previewPinyin: LocalizedStringKey = "appearance.preview.pinyin"
+        static let previewMeaning: LocalizedStringKey = "appearance.preview.meaning"
+        static let fontSample: LocalizedStringKey = "appearance.font.sample"
+    }
+}
+
+
+============================================================
+FILE: Core/Preferences/AppLanguage.swift
+============================================================
+import SwiftUI
+
+enum AppLanguage: String, CaseIterable, Identifiable {
+    case system
+    case english = "en"
+    case simplifiedChinese = "zh-Hans"
+
+    var id: String { rawValue }
+
+    /// 供 SwiftUI `.environment(\.locale, ...)` 使用；system 返回 nil 表示跟随设备
+    var locale: Locale? {
+        switch self {
+        case .system: return nil
+        case .english: return Locale(identifier: "en")
+        case .simplifiedChinese: return Locale(identifier: "zh-Hans")
+        }
+    }
+
+    /// 语言原生显示名称（在切换器里始终用对应语言本身展示，避免用户切错找不到）
+    var nativeName: String {
+        switch self {
+        case .system: return "System"
+        case .english: return "English"
+        case .simplifiedChinese: return "简体中文"
+        }
+    }
+}
+
+
+============================================================
+FILE: Core/Preferences/AppPreferences.swift
+============================================================
+import Observation
+import Foundation
+
+@Observable
+final class AppPreferences {
+    private enum Keys {
+        static let themeMode = "app.preferences.themeMode"
+        static let language = "app.preferences.language"
+
+        static let dailyGoalCount = "app.preferences.dailyGoalCount"
+        static let useTraditionalCharacters = "app.preferences.useTraditionalCharacters"
+
+        static let widgetIntervalHours = "app.preferences.widgetIntervalHours"
+        static let widgetStartTime = "app.preferences.widgetStartTime"
+        static let widgetEndTime = "app.preferences.widgetEndTime"
+        static let charWidgetShowPinyin = "app.preferences.charWidgetShowPinyin"
+        static let charWidgetShowMeaning = "app.preferences.charWidgetShowMeaning"
+        static let sentenceWidgetShowPinyin = "app.preferences.sentenceWidgetShowPinyin"
+        static let sentenceWidgetShowMeaning = "app.preferences.sentenceWidgetShowMeaning"
+
+        static let dailySentencesPerDay = "app.preferences.dailySentencesPerDay"
+        static let soundEffectsEnabled = "app.preferences.soundEffectsEnabled"
+
+        static let notifyDailySentence = "app.preferences.notifyDailySentence"
+        static let notifyDailyStory = "app.preferences.notifyDailyStory"
+        static let notifyDailyPrompt = "app.preferences.notifyDailyPrompt"
+        
+        static let chineseFont =
+            "app.preferences.chineseFont"
+    }
+
+    private let defaults: UserDefaults
+
+    // MARK: - Appearance & Language
+    var themeMode: ThemeMode {
+        didSet { defaults.set(themeMode.rawValue, forKey: Keys.themeMode) }
+    }
+
+    var language: AppLanguage {
+        didSet { defaults.set(language.rawValue, forKey: Keys.language) }
+    }
+
+    // MARK: - Daily Goal & Character Type
+    var dailyGoalCount: Int {
+        didSet { defaults.set(dailyGoalCount, forKey: Keys.dailyGoalCount) }
+    }
+
+    var useTraditionalCharacters: Bool {
+        didSet { defaults.set(useTraditionalCharacters, forKey: Keys.useTraditionalCharacters) }
+    }
+
+    // MARK: - Home / Lock Screen Widget
+    var widgetIntervalHours: Int {
+        didSet { defaults.set(widgetIntervalHours, forKey: Keys.widgetIntervalHours) }
+    }
+
+    var widgetStartTime: Date {
+        didSet { defaults.set(widgetStartTime.timeIntervalSince1970, forKey: Keys.widgetStartTime) }
+    }
+
+    var widgetEndTime: Date {
+        didSet { defaults.set(widgetEndTime.timeIntervalSince1970, forKey: Keys.widgetEndTime) }
+    }
+
+    var charWidgetShowPinyin: Bool {
+        didSet { defaults.set(charWidgetShowPinyin, forKey: Keys.charWidgetShowPinyin) }
+    }
+
+    var charWidgetShowMeaning: Bool {
+        didSet { defaults.set(charWidgetShowMeaning, forKey: Keys.charWidgetShowMeaning) }
+    }
+
+    var sentenceWidgetShowPinyin: Bool {
+        didSet { defaults.set(sentenceWidgetShowPinyin, forKey: Keys.sentenceWidgetShowPinyin) }
+    }
+
+    var sentenceWidgetShowMeaning: Bool {
+        didSet { defaults.set(sentenceWidgetShowMeaning, forKey: Keys.sentenceWidgetShowMeaning) }
+    }
+
+    // MARK: - Daily Sentence & Sound
+    var dailySentencesPerDay: Int {
+        didSet { defaults.set(dailySentencesPerDay, forKey: Keys.dailySentencesPerDay) }
+    }
+
+    var soundEffectsEnabled: Bool {
+        didSet { defaults.set(soundEffectsEnabled, forKey: Keys.soundEffectsEnabled) }
+    }
+
+    // MARK: - Notifications
+    var notifyDailySentence: Bool {
+        didSet { defaults.set(notifyDailySentence, forKey: Keys.notifyDailySentence) }
+    }
+
+    var notifyDailyStory: Bool {
+        didSet { defaults.set(notifyDailyStory, forKey: Keys.notifyDailyStory) }
+    }
+
+    var notifyDailyPrompt: Bool {
+        didSet { defaults.set(notifyDailyPrompt, forKey: Keys.notifyDailyPrompt) }
+    }
+    
+    var chineseFont: ChineseFontStyle {
+        didSet { defaults.set(chineseFont.rawValue, forKey: Keys.chineseFont) }
+    }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+
+        let savedTheme = defaults.string(forKey: Keys.themeMode) ?? ThemeMode.dark.rawValue
+        if savedTheme == "light" {
+            self.themeMode = .classic
+        } else {
+            self.themeMode = ThemeMode(rawValue: savedTheme) ?? .dark
+        }
+
+        let savedFont = defaults.string(forKey: Keys.chineseFont) ?? ChineseFontStyle.serif.rawValue
+        self.chineseFont = ChineseFontStyle(rawValue: savedFont) ?? .serif
+
+        let savedLang = defaults.string(forKey: Keys.language) ?? AppLanguage.system.rawValue
+        self.language = AppLanguage(rawValue: savedLang) ?? .system
+
+        self.dailyGoalCount = defaults.object(forKey: Keys.dailyGoalCount) as? Int ?? 20
+        self.useTraditionalCharacters = defaults.object(forKey: Keys.useTraditionalCharacters) as? Bool ?? false
+
+        self.widgetIntervalHours = defaults.object(forKey: Keys.widgetIntervalHours) as? Int ?? 1
+
+        if let startTS = defaults.object(forKey: Keys.widgetStartTime) as? TimeInterval {
+            self.widgetStartTime = Date(timeIntervalSince1970: startTS)
+        } else {
+            self.widgetStartTime = Self.makeTime(hour: 5, minute: 0)
+        }
+
+        if let endTS = defaults.object(forKey: Keys.widgetEndTime) as? TimeInterval {
+            self.widgetEndTime = Date(timeIntervalSince1970: endTS)
+        } else {
+            self.widgetEndTime = Self.makeTime(hour: 21, minute: 0)
+        }
+
+        self.charWidgetShowPinyin = defaults.object(forKey: Keys.charWidgetShowPinyin) as? Bool ?? true
+        self.charWidgetShowMeaning = defaults.object(forKey: Keys.charWidgetShowMeaning) as? Bool ?? true
+        self.sentenceWidgetShowPinyin = defaults.object(forKey: Keys.sentenceWidgetShowPinyin) as? Bool ?? true
+        self.sentenceWidgetShowMeaning = defaults.object(forKey: Keys.sentenceWidgetShowMeaning) as? Bool ?? true
+
+        self.dailySentencesPerDay = defaults.object(forKey: Keys.dailySentencesPerDay) as? Int ?? 2
+        self.soundEffectsEnabled = defaults.object(forKey: Keys.soundEffectsEnabled) as? Bool ?? true
+
+        self.notifyDailySentence = defaults.object(forKey: Keys.notifyDailySentence) as? Bool ?? true
+        self.notifyDailyStory = defaults.object(forKey: Keys.notifyDailyStory) as? Bool ?? true
+        self.notifyDailyPrompt = defaults.object(forKey: Keys.notifyDailyPrompt) as? Bool ?? true
+    }
+
+    private static func makeTime(hour: Int, minute: Int) -> Date {
+        Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: Date()) ?? Date()
+    }
+}
+
+
+============================================================
+FILE: Core/Preferences/ThemeMode.swift
+============================================================
+import SwiftUI
+
+enum ThemeMode: String, CaseIterable, Identifiable {
+    case classic
+    case dark
+
+    var id: String { rawValue }
+
+    var colorScheme: ColorScheme {
+        switch self {
+        case .classic: return .light
+        case .dark: return .dark
+        }
+    }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .classic: return "settings.theme.classic"
+        case .dark: return "settings.theme.dark"
+        }
+    }
+
+    /// 未选中状态下左侧圆点的预览色
+    var swatchColor: Color {
+        switch self {
+        case .classic: return ColorTokens.themeSwatchClassic
+        case .dark: return ColorTokens.themeSwatchDark
+        }
+    }
+}
+
+
+============================================================
+FILE: DesignSystem/Extensions/Color+Adaptive.swift
+============================================================
+import SwiftUI
+import UIKit
+
+extension Color {
+    /// 从 16 进制字符串初始化颜色（例如 "#1B1717" 或 "1B1717"）
+    init(hex: String) {
+        let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var value: UInt64 = 0
+        Scanner(string: cleaned).scanHexInt64(&value)
+
+        let a, r, g, b: UInt64
+        switch cleaned.count {
+        case 6:
+            (a, r, g, b) = (255, (value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF)
+        case 8:
+            (a, r, g, b) = ((value >> 24) & 0xFF, (value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF)
+        default:
+            (a, r, g, b) = (255, 0, 0, 0)
+        }
+
+        self.init(
+            .sRGB,
+            red: Double(r) / 255,
+            green: Double(g) / 255,
+            blue: Double(b) / 255,
+            opacity: Double(a) / 255
+        )
+    }
+
+    /// 创建跟随系统 / App 主题自动切换的自适应颜色
+    init(light: String, dark: String) {
+        self.init(uiColor: UIColor { traits in
+            let hex = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(Color(hex: hex))
+        })
+    }
+}
+
+
+============================================================
+FILE: DesignSystem/Tokens/ColorTokens.swift
+============================================================
+import SwiftUI
+
+enum ColorTokens {
+    // MARK: - Surfaces & Backgrounds
+    /// 页面主背景（深色暖炭黑 / 浅色暖米白）
+    static let bgCanvas = Color(light: "#F7F5F2", dark: "#1B1717")
+    /// 一级卡片背景（截图中的 Streak / Review 等卡片）
+    static let surfaceCard = Color(light: "#FFFFFF", dark: "#2C2827")
+    /// 卡片内部柔和描边
+    static let borderSubtle = Color(light: "#E6E0DA", dark: "#463F3E")
+    /// 底部导航栏背景
+    static let surfaceTabBar = Color(light: "#FFFFFF", dark: "#221E1E")
+    /// 底部导航栏选中态胶囊底色
+    static let surfaceTabActive = Color(light: "#F2E3E4", dark: "#3D2D2E")
+
+    // MARK: - Text Hierarchy
+    /// 主标题 / 大数字
+    static let textPrimary = Color(light: "#1C1917", dark: "#F5F2F0")
+    /// 次级描述文字
+    static let textSecondary = Color(light: "#665E5A", dark: "#A8A09C")
+    /// 弱化提示（如 "see all"）
+    static let textTertiary = Color(light: "#968C87", dark: "#7A716D")
+    /// 彩色图标底块上的反白前景
+    static let textOnAccent = Color(hex: "#FFFFFF")
+
+    // MARK: - Semantic Category Accents（对应截图中的功能色块）
+    /// Streak（活力橙）
+    static let accentStreak = Color(light: "#F06E00", dark: "#FF7A00")
+    /// Review（柔紫）
+    static let accentReview = Color(light: "#7B4B94", dark: "#86549E")
+    /// Learned（翡翠绿）
+    static let accentLearned = Color(light: "#389A6A", dark: "#45A878")
+    /// Saved（珊瑚红）
+    static let accentSaved = Color(light: "#E34A45", dark: "#EE5550")
+    /// Reading Challenge（暗玫红）
+    static let accentReading = Color(light: "#B3464E", dark: "#C24E56")
+    /// Preferences（青黛蓝绿）
+    static let accentPreferences = Color(light: "#387F87", dark: "#458F97")
+    
+    // MARK: - Appearance Sheet Tokens
+    /// 未选中主题按钮底色（暖白纸感）
+    static let themePillSurface = Color(hex: "#FBF8F5")
+    /// 未选中主题按钮文字色
+    static let themePillText = Color(hex: "#1C1917")
+    /// Classic 主题圆点色
+    static let themeSwatchClassic = Color(hex: "#C24E56")
+    /// Dark 主题圆点色
+    static let themeSwatchDark = Color(hex: "#1C1917")
+}
+
+
+============================================================
+FILE: DesignSystem/Tokens/RadiusTokens.swift
+============================================================
+import CoreFoundation
+
+enum RadiusTokens {
+    static let iconBadge: CGFloat = 14
+    static let card: CGFloat = 22
+    static let pill: CGFloat = 999
+}
+
+
+============================================================
+FILE: DesignSystem/Tokens/SpacingTokens.swift
+============================================================
+import CoreFoundation
+
+enum SpacingTokens {
+    static let xxs: CGFloat = 4
+    static let xs: CGFloat = 8
+    static let sm: CGFloat = 12
+    static let md: CGFloat = 16
+    static let lg: CGFloat = 20
+    static let xl: CGFloat = 24
+    static let xxl: CGFloat = 32
+}
+
+
+============================================================
+FILE: DesignSystem/Tokens/TypographyTokens.swift
+============================================================
+import SwiftUI
+
+enum TypographyTokens {
+    /// 大数字统计（例如 2 / 92 / 67 / 0）
+    static let statDisplay = Font.system(.largeTitle, design: .rounded).weight(.bold)
+    /// 页面顶部标题
+    static let pageTitle = Font.system(.headline, design: .default).weight(.semibold)
+    /// 区块标题（例如 Stats overview）
+    static let sectionTitle = Font.system(.title3, design: .default).weight(.bold)
+    /// 卡片标题 / 列表主标题
+    static let cardTitle = Font.system(.body, design: .default).weight(.semibold)
+    /// 正文 / 副标题
+    static let body = Font.system(.subheadline, design: .default).weight(.regular)
+    /// 弱化标签 / 按钮小字（例如 see all）
+    static let caption = Font.system(.caption, design: .default).weight(.medium)
+    /// 汉字大号展示（后续学习页可扩展自定义字体）
+    static let hanziDisplay = Font.system(size: 56, weight: .medium, design: .serif)
+}
+
+
+============================================================
+FILE: Features/Profile/ProfileSettingsSheet.swift
+============================================================
+//
+//  ProfileSettingsSheet.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/17.
+//
+
+import SwiftUI
+
+struct ProfileSettingsSheet: View {
+    @Environment(AppPreferences.self) private var preferences
+
+    private let themeColumns = [
+        GridItem(.flexible(), spacing: SpacingTokens.sm),
+        GridItem(.flexible(), spacing: SpacingTokens.sm)
+    ]
+
+    private let fontColumns = [
+        GridItem(.flexible(), spacing: SpacingTokens.sm),
+        GridItem(.flexible(), spacing: SpacingTokens.sm),
+        GridItem(.flexible(), spacing: SpacingTokens.sm)
+    ]
+
+    var body: some View {
+        VStack(spacing: SpacingTokens.xl) {
+            // 1. 顶部实时预览卡片
+            previewCard
+                .padding(.top, SpacingTokens.lg)
+
+            // 2. Theme（仅 Classic 与 Dark）
+            VStack(alignment: .leading, spacing: SpacingTokens.sm) {
+                Text(L10n.Appearance.themeHeading)
+                    .font(TypographyTokens.cardTitle.weight(.bold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+
+                LazyVGrid(columns: themeColumns, spacing: SpacingTokens.sm) {
+                    ForEach(ThemeMode.allCases) { mode in
+                        ThemeOptionButton(
+                            mode: mode,
+                            isSelected: preferences.themeMode == mode
+                        ) {
+                            withAnimation(.easeInOut(duration: 0.18)) {
+                                preferences.themeMode = mode
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. Chinese Font（Default / Kai / Serif）
+            VStack(alignment: .leading, spacing: SpacingTokens.sm) {
+                Text(L10n.Appearance.chineseFontHeading)
+                    .font(TypographyTokens.cardTitle.weight(.bold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+
+                LazyVGrid(columns: fontColumns, spacing: SpacingTokens.sm) {
+                    ForEach(ChineseFontStyle.allCases) { style in
+                        FontOptionButton(
+                            style: style,
+                            isSelected: preferences.chineseFont == style
+                        ) {
+                            withAnimation(.easeInOut(duration: 0.18)) {
+                                preferences.chineseFont = style
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, SpacingTokens.lg)
+        .padding(.bottom, SpacingTokens.xl)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(ColorTokens.bgCanvas.ignoresSafeArea())
+        .presentationDetents([.height(470)])
+        .presentationDragIndicator(.hidden)
+        .presentationCornerRadius(28)
+        .presentationBackground(ColorTokens.bgCanvas)
+    }
+
+    // MARK: - Live Preview Card
+    private var previewCard: some View {
+        VStack(spacing: SpacingTokens.xxs + 2) {
+            Text(L10n.Appearance.previewChar)
+                .font(preferences.chineseFont.font(size: 56, weight: .medium))
+                .foregroundStyle(ColorTokens.textPrimary)
+
+            Text(L10n.Appearance.previewPinyin)
+                .font(TypographyTokens.cardTitle.weight(.semibold))
+                .foregroundStyle(ColorTokens.accentSaved)
+
+            Text(L10n.Appearance.previewMeaning)
+                .font(TypographyTokens.body)
+                .foregroundStyle(ColorTokens.textSecondary)
+        }
+        .frame(width: 190, height: 190)
+        .background(ColorTokens.surfaceCard)
+        .overlay(
+            RoundedRectangle(cornerRadius: RadiusTokens.card)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+    }
+}
+
+// MARK: - Theme Option Button
+private struct ThemeOptionButton: View {
+    let mode: ThemeMode
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: SpacingTokens.xs) {
+                Circle()
+                    .fill(isSelected ? ColorTokens.textOnAccent : mode.swatchColor)
+                    .frame(width: 14, height: 14)
+
+                Text(mode.titleKey)
+                    .font(TypographyTokens.body.weight(.semibold))
+                    .foregroundStyle(isSelected ? ColorTokens.textOnAccent : ColorTokens.themePillText)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 54)
+            .background(isSelected ? ColorTokens.accentSaved : ColorTokens.themePillSurface)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(
+                        isSelected ? Color.clear : ColorTokens.borderSubtle.opacity(0.6),
+                        lineWidth: 1
+                    )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Chinese Font Option Button
+private struct FontOptionButton: View {
+    let style: ChineseFontStyle
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: SpacingTokens.xxs + 2) {
+                Text(L10n.Appearance.fontSample)
+                    .font(style.font(size: 20, weight: .medium))
+                    .foregroundStyle(isSelected ? ColorTokens.textOnAccent : ColorTokens.textPrimary)
+
+                Text(style.titleKey)
+                    .font(TypographyTokens.caption.weight(.medium))
+                    .foregroundStyle(isSelected ? ColorTokens.textOnAccent.opacity(0.95) : ColorTokens.textSecondary)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 76)
+            .background(isSelected ? ColorTokens.accentSaved : ColorTokens.surfaceCard)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(
+                        isSelected ? Color.clear : ColorTokens.borderSubtle,
+                        lineWidth: 1
+                    )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Preview
+private struct ProfileSettingsSheetPreviewHost: View {
+    @State private var env = AppEnvironment()
+
+    var body: some View {
+        ProfileSettingsSheet()
+            .environment(env)
+            .environment(env.preferences)
+            .preferredColorScheme(env.preferences.themeMode.colorScheme)
+            .environment(\.locale, env.preferences.language.locale ?? .autoupdatingCurrent)
+    }
+}
+
+#Preview {
+    ProfileSettingsSheetPreviewHost()
+}
+
+
+============================================================
+FILE: Features/Profile/ProfileView.swift
+============================================================
+//
+//  ProfileView.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/17.
+//
+
+import SwiftUI
+
+struct ProfileView: View {
+    @State private var showAppearanceSheet = false
+    @State private var navigateToSettings = false
+
+    private let gridColumns = [
+        GridItem(.flexible(), spacing: SpacingTokens.md),
+        GridItem(.flexible(), spacing: SpacingTokens.md)
+    ]
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                ColorTokens.bgCanvas.ignoresSafeArea()
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: SpacingTokens.md) {
+                        headerBar
+                            .padding(.bottom, SpacingTokens.xxs)
+
+                        profileCard
+
+                        LazyVGrid(columns: gridColumns, spacing: SpacingTokens.md) {
+                            StatMetricCard(
+                                iconName: "flame.fill",
+                                accentColor: ColorTokens.accentStreak,
+                                value: "2",
+                                label: L10n.Profile.statStreak
+                            )
+                            StatMetricCard(
+                                iconName: "clock.arrow.circlepath",
+                                accentColor: ColorTokens.accentReview,
+                                value: "92",
+                                label: L10n.Profile.statReview
+                            )
+                            StatMetricCard(
+                                iconName: "graduationcap.fill",
+                                accentColor: ColorTokens.accentLearned,
+                                value: "67",
+                                label: L10n.Profile.statLearned
+                            )
+                            StatMetricCard(
+                                iconName: "bookmark.fill",
+                                accentColor: ColorTokens.accentSaved,
+                                value: "0",
+                                label: L10n.Profile.statSaved
+                            )
+                        }
+
+                        ActionFeatureCard(
+                            accentColor: ColorTokens.accentReading,
+                            title: L10n.Profile.readingTitle,
+                            subtitle: L10n.Profile.readingSubtitle
+                        ) {
+                            Image(systemName: "book.fill")
+                                .font(.system(size: 20, weight: .semibold))
+                                .foregroundStyle(ColorTokens.textOnAccent)
+                        } action: {
+                            // 后续跳转 Daily Reading Challenge
+                        }
+
+                        ActionFeatureCard(
+                            accentColor: ColorTokens.accentPreferences,
+                            title: L10n.Profile.preferencesTitle,
+                            subtitle: L10n.Profile.preferencesSubtitle
+                        ) {
+                            // 还原截图里的三角 + 方块 + 圆形组合图标
+                            VStack(spacing: 2) {
+                                Image(systemName: "triangle.fill")
+                                    .font(.system(size: 9))
+                                HStack(spacing: 2) {
+                                    Image(systemName: "square.fill")
+                                        .font(.system(size: 8))
+                                    Image(systemName: "circle.fill")
+                                        .font(.system(size: 8))
+                                }
+                            }
+                            .foregroundStyle(ColorTokens.textOnAccent)
+                        } action: {
+                            showAppearanceSheet = true
+                        }
+                    }
+                    .padding(.horizontal, SpacingTokens.md)
+                    .padding(.top, SpacingTokens.xs)
+                    .padding(.bottom, SpacingTokens.xl)
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $navigateToSettings) {
+                SettingsView()
+            }
+            .sheet(isPresented: $showAppearanceSheet) {
+                ProfileSettingsSheet()
+            }
+        }
+    }
+
+    // MARK: - Header
+    private var headerBar: some View {
+        ZStack {
+            Text(L10n.Profile.title)
+                .font(TypographyTokens.pageTitle)
+                .foregroundStyle(ColorTokens.textPrimary)
+
+            HStack {
+                Button {
+                    showAppearanceSheet = true
+                } label: {
+                    Image(systemName: "paintpalette.fill")
+                        .font(.system(size: 20, weight: .medium))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                        .frame(width: 36, height: 36)
+                }
+
+                Spacer()
+
+                HStack(spacing: SpacingTokens.sm) {
+                    Button {
+                        // 后续接入分享功能
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.system(size: 20, weight: .medium))
+                            .foregroundStyle(ColorTokens.textPrimary)
+                            .frame(width: 36, height: 36)
+                    }
+
+                    Button {
+                        navigateToSettings = true
+                    } label: {
+                        Image(systemName: "gearshape.fill")
+                            .font(.system(size: 20, weight: .medium))
+                            .foregroundStyle(ColorTokens.textPrimary)
+                            .frame(width: 36, height: 36)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Profile Identity Card
+    private var profileCard: some View {
+        HStack(spacing: SpacingTokens.md) {
+            ZStack {
+                Circle()
+                    .fill(ColorTokens.accentStreak.opacity(0.25))
+                Image(systemName: "person.fill")
+                    .font(.system(size: 22))
+                    .foregroundStyle(ColorTokens.textPrimary)
+            }
+            .frame(width: 48, height: 48)
+            .clipShape(Circle())
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("owenmurphy2022")
+                    .font(TypographyTokens.cardTitle)
+                    .foregroundStyle(ColorTokens.textPrimary)
+                Text("@owenmurphy2022")
+                    .font(TypographyTokens.body)
+                    .foregroundStyle(ColorTokens.textSecondary)
+            }
+
+            Spacer()
+
+            Button {
+                // 后续接入编辑资料
+            } label: {
+                Image(systemName: "pencil")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .frame(width: 36, height: 36)
+            }
+        }
+        .padding(.horizontal, SpacingTokens.md)
+        .padding(.vertical, SpacingTokens.sm + 2)
+        .background(ColorTokens.surfaceCard)
+        .overlay(
+            Capsule()
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        )
+        .clipShape(Capsule())
+    }
+}
+
+// MARK: - Reusable Stat Card (2x2 Grid)
+private struct StatMetricCard: View {
+    let iconName: String
+    let accentColor: Color
+    let value: String
+    let label: LocalizedStringKey
+
+    var body: some View {
+        VStack(spacing: SpacingTokens.sm) {
+            HStack {
+                Spacer()
+                Text(L10n.Profile.seeAll)
+                    .font(TypographyTokens.caption)
+                    .foregroundStyle(ColorTokens.textTertiary)
+            }
+
+            RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                .fill(accentColor)
+                .frame(width: 52, height: 52)
+                .overlay(
+                    Image(systemName: iconName)
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(ColorTokens.textOnAccent)
+                )
+                .padding(.top, SpacingTokens.xs)
+
+            Text(value)
+                .font(TypographyTokens.statDisplay)
+                .foregroundStyle(ColorTokens.textPrimary)
+                .padding(.top, SpacingTokens.xxs)
+
+            Text(label)
+                .font(TypographyTokens.body)
+                .foregroundStyle(ColorTokens.textSecondary)
+                .padding(.bottom, SpacingTokens.xs)
+        }
+        .padding(.horizontal, SpacingTokens.md)
+        .padding(.vertical, SpacingTokens.sm)
+        .frame(maxWidth: .infinity)
+        .background(ColorTokens.surfaceCard)
+        .overlay(
+            RoundedRectangle(cornerRadius: RadiusTokens.card)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+    }
+}
+
+// MARK: - Reusable Action Feature Card
+private struct ActionFeatureCard<IconContent: View>: View {
+    let accentColor: Color
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
+    @ViewBuilder let icon: () -> IconContent
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: SpacingTokens.md) {
+                RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                    .fill(accentColor)
+                    .frame(width: 48, height: 48)
+                    .overlay(icon())
+
+                VStack(alignment: .leading, spacing: SpacingTokens.xxs) {
+                    Text(title)
+                        .font(TypographyTokens.cardTitle)
+                        .foregroundStyle(ColorTokens.textPrimary)
+                    Text(subtitle)
+                        .font(TypographyTokens.body)
+                        .foregroundStyle(ColorTokens.textSecondary)
+                        .multilineTextAlignment(.leading)
+                }
+
+                Spacer(minLength: SpacingTokens.xs)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+            }
+            .padding(SpacingTokens.md)
+            .background(ColorTokens.surfaceCard)
+            .overlay(
+                RoundedRectangle(cornerRadius: RadiusTokens.card)
+                    .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Preview
+private struct ProfileViewPreviewHost: View {
+    @State private var env = AppEnvironment()
+
+    var body: some View {
+        ProfileView()
+            .environment(env)
+            .environment(env.preferences)
+            .preferredColorScheme(env.preferences.themeMode.colorScheme)
+            .environment(\.locale, env.preferences.language.locale ?? .autoupdatingCurrent)
+    }
+}
+
+#Preview {
+    ProfileViewPreviewHost()
+}
+
+
+============================================================
+FILE: Features/Settings/SettingsView.swift
+============================================================
+//
+//  SettingsView.swift.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/17.
+//
+
+import SwiftUI
+
+struct SettingsView: View {
+    @Environment(AppPreferences.self) private var preferences
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var showCopiedHint = false
+    @State private var editingStartTime = false
+    @State private var editingEndTime = false
+
+    private let intervalOptions = [1, 2, 3, 4, 6, 12]
+    private let sentenceOptions = [1, 2, 3, 4, 5]
+
+    var body: some View {
+        @Bindable var preferences = preferences
+
+        ZStack {
+            ColorTokens.bgCanvas.ignoresSafeArea()
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: SpacingTokens.xl) {
+                    // 1. Daily Goal
+                    settingsSection(title: L10n.Settings.dailyGoalSection) {
+                        SettingsCard {
+                            VStack(spacing: SpacingTokens.lg) {
+                                HStack {
+                                    Text(L10n.Settings.charactersPerDay)
+                                        .font(TypographyTokens.body)
+                                        .foregroundStyle(ColorTokens.textSecondary)
+                                    Spacer()
+                                    Text("\(preferences.dailyGoalCount)")
+                                        .font(TypographyTokens.cardTitle)
+                                        .foregroundStyle(ColorTokens.accentSaved)
+                                }
+
+                                DottedGoalSlider(
+                                    value: $preferences.dailyGoalCount,
+                                    range: 5...30,
+                                    step: 1,
+                                    accentColor: ColorTokens.accentSaved
+                                )
+                            }
+                            .padding(SpacingTokens.md)
+                        }
+                    }
+
+                    // 2. Character Type
+                    settingsSection(title: L10n.Settings.characterTypeSection) {
+                        SettingsCard {
+                            SettingsToggleRow(
+                                iconName: "character.book.closed",
+                                iconColor: ColorTokens.accentSaved,
+                                title: L10n.Settings.traditionalCharacters,
+                                subtitle: nil,
+                                isOn: $preferences.useTraditionalCharacters
+                            )
+                        }
+                    }
+
+                    // 3. Home / Lock Screen Widget
+                    settingsSection(title: L10n.Settings.widgetSection) {
+                        SettingsCard {
+                            VStack(spacing: 0) {
+                                // Change character every
+                                HStack {
+                                    Text(L10n.Settings.changeEvery)
+                                        .font(TypographyTokens.body)
+                                        .foregroundStyle(ColorTokens.textSecondary)
+                                    Spacer()
+                                    Menu {
+                                        ForEach(intervalOptions, id: \.self) { hour in
+                                            Button(intervalLabel(hour)) {
+                                                preferences.widgetIntervalHours = hour
+                                            }
+                                        }
+                                    } label: {
+                                        HStack(spacing: 6) {
+                                            Text(intervalLabel(preferences.widgetIntervalHours))
+                                                .font(TypographyTokens.body.weight(.semibold))
+                                            Image(systemName: "chevron.down")
+                                                .font(.system(size: 12, weight: .semibold))
+                                        }
+                                        .foregroundStyle(ColorTokens.accentSaved)
+                                    }
+                                }
+                                .padding(.horizontal, SpacingTokens.md)
+                                .padding(.vertical, SpacingTokens.md)
+
+                                // Start Time
+                                Button {
+                                    editingStartTime = true
+                                } label: {
+                                    HStack {
+                                        Text(L10n.Settings.startTime)
+                                            .font(TypographyTokens.body)
+                                            .foregroundStyle(ColorTokens.textSecondary)
+                                        Spacer()
+                                        HStack(spacing: 6) {
+                                            Text(preferences.widgetStartTime, style: .time)
+                                                .font(TypographyTokens.body.weight(.semibold))
+                                            Image(systemName: "clock")
+                                                .font(.system(size: 14, weight: .medium))
+                                                .foregroundStyle(ColorTokens.textPrimary)
+                                        }
+                                        .foregroundStyle(ColorTokens.accentSaved)
+                                    }
+                                    .padding(.horizontal, SpacingTokens.md)
+                                    .padding(.vertical, SpacingTokens.sm + 2)
+                                }
+                                .buttonStyle(.plain)
+
+                                // End Time
+                                Button {
+                                    editingEndTime = true
+                                } label: {
+                                    HStack {
+                                        Text(L10n.Settings.endTime)
+                                            .font(TypographyTokens.body)
+                                            .foregroundStyle(ColorTokens.textSecondary)
+                                        Spacer()
+                                        HStack(spacing: 6) {
+                                            Text(preferences.widgetEndTime, style: .time)
+                                                .font(TypographyTokens.body.weight(.semibold))
+                                            Image(systemName: "clock")
+                                                .font(.system(size: 14, weight: .medium))
+                                                .foregroundStyle(ColorTokens.textPrimary)
+                                        }
+                                        .foregroundStyle(ColorTokens.accentSaved)
+                                    }
+                                    .padding(.horizontal, SpacingTokens.md)
+                                    .padding(.vertical, SpacingTokens.sm + 2)
+                                }
+                                .buttonStyle(.plain)
+
+                                // Character Widget
+                                Text(L10n.Settings.characterWidget)
+                                    .font(TypographyTokens.body.weight(.bold))
+                                    .foregroundStyle(ColorTokens.textPrimary)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .padding(.top, SpacingTokens.sm)
+                                    .padding(.bottom, SpacingTokens.xs)
+
+                                SettingsToggleRow(
+                                    iconName: nil,
+                                    iconColor: nil,
+                                    title: L10n.Settings.showPinyin,
+                                    subtitle: nil,
+                                    isOn: $preferences.charWidgetShowPinyin
+                                )
+                                SettingsToggleRow(
+                                    iconName: nil,
+                                    iconColor: nil,
+                                    title: L10n.Settings.showMeaning,
+                                    subtitle: nil,
+                                    isOn: $preferences.charWidgetShowMeaning
+                                )
+
+                                // Sentence Widget
+                                Text(L10n.Settings.sentenceWidget)
+                                    .font(TypographyTokens.body.weight(.bold))
+                                    .foregroundStyle(ColorTokens.textPrimary)
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .padding(.top, SpacingTokens.sm)
+                                    .padding(.bottom, SpacingTokens.xs)
+
+                                SettingsToggleRow(
+                                    iconName: nil,
+                                    iconColor: nil,
+                                    title: L10n.Settings.showPinyin,
+                                    subtitle: nil,
+                                    isOn: $preferences.sentenceWidgetShowPinyin
+                                )
+                                SettingsToggleRow(
+                                    iconName: nil,
+                                    iconColor: nil,
+                                    title: L10n.Settings.showMeaning,
+                                    subtitle: nil,
+                                    isOn: $preferences.sentenceWidgetShowMeaning
+                                )
+                                .padding(.bottom, SpacingTokens.xs)
+                            }
+                        }
+                    }
+
+                    // 4. Daily Sentence
+                    settingsSection(title: L10n.Settings.dailySentenceSection) {
+                        SettingsCard {
+                            VStack(alignment: .leading, spacing: SpacingTokens.md) {
+                                HStack {
+                                    Text(L10n.Settings.sentencesPerDay)
+                                        .font(TypographyTokens.body)
+                                        .foregroundStyle(ColorTokens.textSecondary)
+                                    Spacer()
+                                    Menu {
+                                        ForEach(sentenceOptions, id: \.self) { count in
+                                            Button("\(count)") {
+                                                preferences.dailySentencesPerDay = count
+                                            }
+                                        }
+                                    } label: {
+                                        HStack(spacing: 4) {
+                                            Text("\(preferences.dailySentencesPerDay)")
+                                                .font(TypographyTokens.body.weight(.semibold))
+                                            Image(systemName: "chevron.down")
+                                                .font(.system(size: 12, weight: .semibold))
+                                        }
+                                        .foregroundStyle(ColorTokens.accentSaved)
+                                    }
+                                }
+
+                                Text(L10n.Settings.deliveredHint)
+                                    .font(TypographyTokens.caption)
+                                    .foregroundStyle(ColorTokens.textSecondary)
+                            }
+                            .padding(SpacingTokens.md)
+                        }
+                    }
+
+                    // 5. Sound
+                    settingsSection(title: L10n.Settings.soundSection) {
+                        SettingsCard {
+                            SettingsToggleRow(
+                                iconName: "speaker.wave.2.fill",
+                                iconColor: ColorTokens.accentSaved,
+                                title: L10n.Settings.soundEffects,
+                                subtitle: nil,
+                                isOn: $preferences.soundEffectsEnabled
+                            )
+                        }
+                    }
+
+                    // 6. Notifications
+                    settingsSection(title: L10n.Settings.notificationsSection) {
+                        VStack(spacing: SpacingTokens.sm) {
+                            SettingsCard {
+                                SettingsToggleRow(
+                                    iconName: "book.fill",
+                                    iconColor: ColorTokens.accentSaved,
+                                    title: L10n.Settings.dailySentence,
+                                    subtitle: nil,
+                                    isOn: $preferences.notifyDailySentence
+                                )
+                            }
+
+                            SettingsCard {
+                                SettingsToggleRow(
+                                    iconName: "magazine.fill",
+                                    iconColor: ColorTokens.accentSaved,
+                                    title: L10n.Settings.dailyStory,
+                                    subtitle: nil,
+                                    isOn: $preferences.notifyDailyStory
+                                )
+                            }
+
+                            SettingsCard {
+                                SettingsToggleRow(
+                                    iconName: "person.2.fill",
+                                    iconColor: ColorTokens.accentSaved,
+                                    title: L10n.Settings.dailyPrompt,
+                                    subtitle: L10n.Settings.dailyPromptSubtitle,
+                                    isOn: $preferences.notifyDailyPrompt
+                                )
+                            }
+                        }
+                    }
+
+                    // 7. Feedback
+                    settingsSection(title: L10n.Settings.feedbackSection) {
+                        SettingsCard {
+                            VStack(spacing: 0) {
+                                SettingsLinkRow(
+                                    title: L10n.Settings.giveFeedback,
+                                    trailingIcon: "chevron.right"
+                                ) {
+                                    // 后续接入反馈页面
+                                }
+
+                                rowDivider
+
+                                SettingsLinkRow(
+                                    title: L10n.Settings.contactSupport,
+                                    trailingIcon: "doc.on.doc"
+                                ) {
+                                    UIPasteboard.general.string = "support@hanzilab.app"
+                                    showCopiedHint = true
+                                }
+
+                                rowDivider
+
+                                SettingsLinkRow(
+                                    title: L10n.Settings.followInstagram,
+                                    trailingIcon: "arrow.up.right.square"
+                                ) {
+                                    // 后续接入外部链接
+                                }
+                            }
+                        }
+                    }
+
+                    // 8. Legal
+                    settingsSection(title: L10n.Settings.legalSection) {
+                        SettingsCard {
+                            VStack(spacing: 0) {
+                                SettingsLinkRow(
+                                    title: L10n.Settings.termsOfUse,
+                                    trailingIcon: "arrow.up.right.square"
+                                ) {
+                                    // 后续接入条款链接
+                                }
+
+                                rowDivider
+
+                                SettingsLinkRow(
+                                    title: L10n.Settings.privacyPolicy,
+                                    trailingIcon: "arrow.up.right.square"
+                                ) {
+                                    // 后续接入隐私政策链接
+                                }
+                            }
+                        }
+                    }
+
+                    // 9. Account Actions
+                    VStack(spacing: SpacingTokens.lg) {
+                        Button {
+                            // 后续接入登出逻辑
+                        } label: {
+                            HStack(spacing: SpacingTokens.xs) {
+                                Image(systemName: "rectangle.portrait.and.arrow.right")
+                                    .font(.system(size: 16, weight: .semibold))
+                                Text(L10n.Settings.logOut)
+                                    .font(TypographyTokens.cardTitle)
+                            }
+                            .foregroundStyle(ColorTokens.accentSaved)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, SpacingTokens.md)
+                            .background(ColorTokens.bgCanvas)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .stroke(ColorTokens.accentSaved.opacity(0.65), lineWidth: 1)
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                        }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            // 后续接入注销确认弹窗
+                        } label: {
+                            Text(L10n.Settings.deleteAccount)
+                                .font(TypographyTokens.body.weight(.semibold))
+                                .foregroundStyle(ColorTokens.accentSaved)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.top, SpacingTokens.xs)
+                    .padding(.bottom, SpacingTokens.xxl)
+                }
+                .padding(.horizontal, SpacingTokens.md)
+                .padding(.top, SpacingTokens.md)
+            }
+        }
+        .navigationTitle(L10n.Settings.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbarBackground(ColorTokens.bgCanvas, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "arrow.left")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                }
+            }
+        }
+        .sheet(isPresented: $editingStartTime) {
+            TimePickerSheet(title: L10n.Settings.startTime, selection: $preferences.widgetStartTime)
+        }
+        .sheet(isPresented: $editingEndTime) {
+            TimePickerSheet(title: L10n.Settings.endTime, selection: $preferences.widgetEndTime)
+        }
+        .alert("Copied", isPresented: $showCopiedHint) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("support@hanzilab.app")
+        }
+    }
+
+    // MARK: - Helpers
+    private func settingsSection<Content: View>(
+        title: LocalizedStringKey,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: SpacingTokens.sm) {
+            Text(title)
+                .font(TypographyTokens.sectionTitle)
+                .foregroundStyle(ColorTokens.textPrimary)
+                .padding(.leading, 2)
+            content()
+        }
+    }
+
+    private var rowDivider: some View {
+        Divider()
+            .background(ColorTokens.borderSubtle)
+            .padding(.horizontal, SpacingTokens.md)
+    }
+
+    private func intervalLabel(_ hour: Int) -> String {
+        if preferences.language == .simplifiedChinese {
+            return "\(hour) 小时"
+        }
+        return hour == 1 ? "1 hour" : "\(hour) hours"
+    }
+}
+
+// MARK: - Reusable Components
+
+private struct SettingsCard<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        content()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(ColorTokens.surfaceCard)
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(ColorTokens.borderSubtle.opacity(0.65), lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+private struct SettingsToggleRow: View {
+    let iconName: String?
+    let iconColor: Color?
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey?
+    @Binding var isOn: Bool
+
+    var body: some View {
+        HStack(spacing: SpacingTokens.md) {
+            if let iconName, let iconColor {
+                Image(systemName: iconName)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(iconColor)
+                    .frame(width: 24)
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(TypographyTokens.body)
+                    .foregroundStyle(ColorTokens.textSecondary)
+
+                if let subtitle {
+                    Text(subtitle)
+                        .font(TypographyTokens.caption)
+                        .foregroundStyle(ColorTokens.textPrimary)
+                }
+            }
+
+            Spacer()
+
+            Toggle("", isOn: $isOn)
+                .labelsHidden()
+                .tint(ColorTokens.accentSaved)
+        }
+        .padding(.horizontal, SpacingTokens.md)
+        .padding(.vertical, SpacingTokens.sm + 2)
+    }
+}
+
+private struct SettingsLinkRow: View {
+    let title: LocalizedStringKey
+    let trailingIcon: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                    .font(TypographyTokens.body.weight(.medium))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                Spacer()
+                Image(systemName: trailingIcon)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(ColorTokens.textPrimary)
+            }
+            .padding(.horizontal, SpacingTokens.md)
+            .padding(.vertical, SpacingTokens.md + 2)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct DottedGoalSlider: View {
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+    let step: Int
+    let accentColor: Color
+
+    var body: some View {
+        GeometryReader { geo in
+            let totalWidth = geo.size.width
+            let thumbSize: CGFloat = 22
+            let span = CGFloat(range.upperBound - range.lowerBound)
+            let progress = CGFloat(value - range.lowerBound) / max(span, 1)
+            let thumbX = progress * max(totalWidth - thumbSize, 1)
+
+            ZStack(alignment: .leading) {
+                // 未填充轨道 + 圆点刻度
+                Capsule()
+                    .fill(accentColor.opacity(0.28))
+                    .frame(height: 6)
+
+                HStack(spacing: 0) {
+                    ForEach(0..<18, id: \.self) { _ in
+                        Circle()
+                            .fill(accentColor.opacity(0.45))
+                            .frame(width: 2.5, height: 2.5)
+                        Spacer(minLength: 0)
+                    }
+                }
+                .padding(.horizontal, 6)
+
+                // 已填充轨道
+                Capsule()
+                    .fill(accentColor)
+                    .frame(width: max(thumbX + thumbSize / 2, 6), height: 6)
+
+                // 拖拽圆点
+                Circle()
+                    .fill(accentColor)
+                    .frame(width: thumbSize, height: thumbSize)
+                    .offset(x: thumbX)
+            }
+            .frame(height: thumbSize)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { gesture in
+                        let clamped = min(max(gesture.location.x - thumbSize / 2, 0), totalWidth - thumbSize)
+                        let ratio = clamped / max(totalWidth - thumbSize, 1)
+                        let raw = CGFloat(range.lowerBound) + ratio * span
+                        let stepped = Int((raw / CGFloat(step)).rounded()) * step
+                        value = min(max(stepped, range.lowerBound), range.upperBound)
+                    }
+            )
+        }
+        .frame(height: 24)
+    }
+}
+
+private struct TimePickerSheet: View {
+    let title: LocalizedStringKey
+    @Binding var selection: Date
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            DatePicker(title, selection: $selection, displayedComponents: .hourAndMinute)
+                .datePickerStyle(.wheel)
+                .labelsHidden()
+                .padding()
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(L10n.Settings.done) {
+                            dismiss()
+                        }
+                    }
+                }
+        }
+        .presentationDetents([.height(300)])
+    }
+}
+
+// MARK: - Preview
+private struct SettingsViewPreviewHost: View {
+    @State private var env = AppEnvironment()
+
+    var body: some View {
+        NavigationStack {
+            SettingsView()
+                .environment(env)
+                .environment(env.preferences)
+                .preferredColorScheme(env.preferences.themeMode.colorScheme)
+                .environment(\.locale, env.preferences.language.locale ?? .autoupdatingCurrent)
+        }
+    }
+}
+
+#Preview {
+    SettingsViewPreviewHost()
+}
+
+
+============================================================
+FILE: Resources/Localizable.xcstrings
+============================================================
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "profile.preferences.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Manage your learning categories and level" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "管理你的学习分类与当前级别" } }
+      }
+    },
+    "profile.preferences.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learning Preferences" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "学习偏好" } }
+      }
+    },
+    "profile.reading.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Test your progress by reading sentences and stories" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通过阅读句子和短文检验学习进度" } }
+      }
+    },
+    "profile.reading.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Reading Challenge" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日阅读挑战" } }
+      }
+    },
+    "profile.seeAll" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "see all" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "查看全部" } }
+      }
+    },
+    "profile.stat.learned" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learned" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已学习" } }
+      }
+    },
+    "profile.stat.review" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Review" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "待复习" } }
+      }
+    },
+    "profile.stat.saved" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Saved" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已收藏" } }
+      }
+    },
+    "profile.stat.streak" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Streak" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "连续学习" } }
+      }
+    },
+    "profile.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your profile" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "个人主页" } }
+      }
+    },
+    "settings.account.deleteAccount" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete Account" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "注销账号" } }
+      }
+    },
+    "settings.account.logOut" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Log Out" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "退出登录" } }
+      }
+    },
+    "settings.characterType.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Character Type" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字形偏好" } }
+      }
+    },
+    "settings.characterType.traditional" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Traditional Characters" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "繁体中文" } }
+      }
+    },
+    "settings.dailyGoal.charactersPerDay" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Characters to review per day" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日复习汉字数" } }
+      }
+    },
+    "settings.dailyGoal.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Goal" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日目标" } }
+      }
+    },
+    "settings.dailySentence.hint" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delivered around noon and 6pm." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将在每天中午和傍晚 6 点左右推送。" } }
+      }
+    },
+    "settings.dailySentence.perDay" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sentences per day" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日例句数量" } }
+      }
+    },
+    "settings.dailySentence.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Sentence" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日例句" } }
+      }
+    },
+    "settings.done" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Done" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "完成" } }
+      }
+    },
+    "settings.feedback.contactSupport" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Contact Support" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "联系支持" } }
+      }
+    },
+    "settings.feedback.followInstagram" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Follow us on Instagram" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在 Instagram 上关注我们" } }
+      }
+    },
+    "settings.feedback.giveFeedback" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Give Us Feedback" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "提交反馈" } }
+      }
+    },
+    "settings.feedback.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Feedback" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "意见反馈" } }
+      }
+    },
+    "settings.language.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Language" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用语言" } }
+      }
+    },
+    "settings.legal.privacyPolicy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy Policy" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "隐私政策" } }
+      }
+    },
+    "settings.legal.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Legal" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "法律信息" } }
+      }
+    },
+    "settings.legal.termsOfUse" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Terms of Use" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "使用条款" } }
+      }
+    },
+    "settings.notifications.dailyPrompt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Prompt" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日提醒" } }
+      }
+    },
+    "settings.notifications.dailyPromptSubtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A daily nudge in your local time" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "按你的当地时间发送每日学习提醒" } }
+      }
+    },
+    "settings.notifications.dailySentence" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Sentence" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日例句" } }
+      }
+    },
+    "settings.notifications.dailyStory" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Story" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日短文" } }
+      }
+    },
+    "settings.notifications.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通知提醒" } }
+      }
+    },
+    "settings.sound.effects" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sound Effects" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音效" } }
+      }
+    },
+    "settings.sound.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sound" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "声音" } }
+      }
+    },
+    "settings.theme.dark" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dark" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "深色" } }
+      }
+    },
+    "settings.theme.light" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Light" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "浅色" } }
+      }
+    },
+    "settings.theme.system" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "System" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跟随系统" } }
+      }
+    },
+    "settings.theme.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Theme" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "外观主题" } }
+      }
+    },
+    "settings.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "设置" } }
+      }
+    },
+    "settings.widget.changeEvery" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Change character every" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "切换汉字频率" } }
+      }
+    },
+    "settings.widget.characterWidget" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Character Widget" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "汉字小组件" } }
+      }
+    },
+    "settings.widget.endTime" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "End Time" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "结束时间" } }
+      }
+    },
+    "settings.widget.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Home / Lock Screen Widget" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "主屏 / 锁屏小组件" } }
+      }
+    },
+    "settings.widget.sentenceWidget" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sentence Widget" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "例句小组件" } }
+      }
+    },
+    "settings.widget.showMeaning" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show Meaning" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示释义" } }
+      }
+    },
+    "settings.widget.showPinyin" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show Pinyin" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示拼音" } }
+      }
+    },
+    "settings.widget.startTime" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start Time" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开始时间" } }
+      }
+    },
+    "appearance.font.default" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "默认" } }
+      }
+    },
+    "appearance.font.heading" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Chinese Font" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "中文字体" } }
+      }
+    },
+    "appearance.font.kai" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Kai" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "楷体" } }
+      }
+    },
+    "appearance.font.sample" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "汉字" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "汉字" } }
+      }
+    },
+    "appearance.font.serif" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Serif" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "衬线" } }
+      }
+    },
+    "appearance.preview.char" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "学" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "学" } }
+      }
+    },
+    "appearance.preview.meaning" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "learn" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "学习" } }
+      }
+    },
+    "appearance.preview.pinyin" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "xué" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "xué" } }
+      }
+    },
+    "appearance.theme.heading" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Theme" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "主题" } }
+      }
+    },
+    "settings.theme.classic" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Classic" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "经典" } }
+      }
+    },
+  },
+  "version" : "1.0"
+}

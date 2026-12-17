@@ -1,0 +1,354 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "profile.preferences.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Manage your learning categories and level" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "管理你的学习分类与当前级别" } }
+      }
+    },
+    "profile.preferences.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learning Preferences" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "学习偏好" } }
+      }
+    },
+    "profile.reading.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Test your progress by reading sentences and stories" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通过阅读句子和短文检验学习进度" } }
+      }
+    },
+    "profile.reading.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Reading Challenge" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日阅读挑战" } }
+      }
+    },
+    "profile.seeAll" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "see all" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "查看全部" } }
+      }
+    },
+    "profile.stat.learned" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learned" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已学习" } }
+      }
+    },
+    "profile.stat.review" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Review" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "待复习" } }
+      }
+    },
+    "profile.stat.saved" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Saved" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已收藏" } }
+      }
+    },
+    "profile.stat.streak" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Streak" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "连续学习" } }
+      }
+    },
+    "profile.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your profile" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "个人主页" } }
+      }
+    },
+    "settings.account.deleteAccount" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete Account" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "注销账号" } }
+      }
+    },
+    "settings.account.logOut" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Log Out" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "退出登录" } }
+      }
+    },
+    "settings.characterType.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Character Type" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字形偏好" } }
+      }
+    },
+    "settings.characterType.traditional" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Traditional Characters" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "繁体中文" } }
+      }
+    },
+    "settings.dailyGoal.charactersPerDay" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Characters to review per day" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日复习汉字数" } }
+      }
+    },
+    "settings.dailyGoal.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Goal" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日目标" } }
+      }
+    },
+    "settings.dailySentence.hint" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delivered around noon and 6pm." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将在每天中午和傍晚 6 点左右推送。" } }
+      }
+    },
+    "settings.dailySentence.perDay" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sentences per day" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日例句数量" } }
+      }
+    },
+    "settings.dailySentence.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Sentence" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日例句" } }
+      }
+    },
+    "settings.done" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Done" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "完成" } }
+      }
+    },
+    "settings.feedback.contactSupport" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Contact Support" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "联系支持" } }
+      }
+    },
+    "settings.feedback.followInstagram" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Follow us on Instagram" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在 Instagram 上关注我们" } }
+      }
+    },
+    "settings.feedback.giveFeedback" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Give Us Feedback" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "提交反馈" } }
+      }
+    },
+    "settings.feedback.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Feedback" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "意见反馈" } }
+      }
+    },
+    "settings.language.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Language" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用语言" } }
+      }
+    },
+    "settings.legal.privacyPolicy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy Policy" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "隐私政策" } }
+      }
+    },
+    "settings.legal.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Legal" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "法律信息" } }
+      }
+    },
+    "settings.legal.termsOfUse" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Terms of Use" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "使用条款" } }
+      }
+    },
+    "settings.notifications.dailyPrompt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Prompt" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日提醒" } }
+      }
+    },
+    "settings.notifications.dailyPromptSubtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A daily nudge in your local time" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "按你的当地时间发送每日学习提醒" } }
+      }
+    },
+    "settings.notifications.dailySentence" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Sentence" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日例句" } }
+      }
+    },
+    "settings.notifications.dailyStory" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Story" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日短文" } }
+      }
+    },
+    "settings.notifications.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通知提醒" } }
+      }
+    },
+    "settings.sound.effects" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sound Effects" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音效" } }
+      }
+    },
+    "settings.sound.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sound" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "声音" } }
+      }
+    },
+    "settings.theme.dark" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dark" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "深色" } }
+      }
+    },
+    "settings.theme.light" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Light" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "浅色" } }
+      }
+    },
+    "settings.theme.system" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "System" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跟随系统" } }
+      }
+    },
+    "settings.theme.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Theme" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "外观主题" } }
+      }
+    },
+    "settings.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "设置" } }
+      }
+    },
+    "settings.widget.changeEvery" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Change character every" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "切换汉字频率" } }
+      }
+    },
+    "settings.widget.characterWidget" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Character Widget" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "汉字小组件" } }
+      }
+    },
+    "settings.widget.endTime" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "End Time" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "结束时间" } }
+      }
+    },
+    "settings.widget.section" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Home / Lock Screen Widget" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "主屏 / 锁屏小组件" } }
+      }
+    },
+    "settings.widget.sentenceWidget" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sentence Widget" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "例句小组件" } }
+      }
+    },
+    "settings.widget.showMeaning" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show Meaning" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示释义" } }
+      }
+    },
+    "settings.widget.showPinyin" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show Pinyin" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示拼音" } }
+      }
+    },
+    "settings.widget.startTime" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start Time" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开始时间" } }
+      }
+    },
+    "appearance.font.default" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "默认" } }
+      }
+    },
+    "appearance.font.heading" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Chinese Font" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "中文字体" } }
+      }
+    },
+    "appearance.font.kai" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Kai" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "楷体" } }
+      }
+    },
+    "appearance.font.sample" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "汉字" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "汉字" } }
+      }
+    },
+    "appearance.font.serif" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Serif" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "衬线" } }
+      }
+    },
+    "appearance.preview.char" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "学" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "学" } }
+      }
+    },
+    "appearance.preview.meaning" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "learn" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "学习" } }
+      }
+    },
+    "appearance.preview.pinyin" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "xué" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "xué" } }
+      }
+    },
+    "appearance.theme.heading" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Theme" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "主题" } }
+      }
+    },
+    "settings.theme.classic" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Classic" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "经典" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -16,9 +16,21 @@ HanziLab/
   - DesignSystem/Tokens/SpacingTokens.swift
   - DesignSystem/Tokens/TypographyTokens.swift
   - Features/Home/HomeView.swift
+  - Features/Learn/LearnView.swift
   - Features/Profile/ProfileSettingsSheet.swift
   - Features/Profile/ProfileView.swift
+  - Features/Review/ReviewView.swift
   - Features/Settings/SettingsView.swift
+  - Features/Streak/Data/StreakRepository.swift
+  - Features/Streak/Models/StreakModels.swift
+  - Features/Streak/ViewModels/StreakHistoryViewModel.swift
+  - Features/Streak/Views/Components/DailyGoalShortcutCard.swift
+  - Features/Streak/Views/Components/StreakDayDetailStrip.swift
+  - Features/Streak/Views/Components/StreakHeroCard.swift
+  - Features/Streak/Views/Components/StreakMilestonesCard.swift
+  - Features/Streak/Views/Components/StreakRibbonCalendarCard.swift
+  - Features/Streak/Views/Components/WeeklyReviewChartCard.swift
+  - Features/Streak/Views/StreakHistoryView.swift
   - Resources/Localizable.xcstrings
 
 # FILE CONTENTS
@@ -345,6 +357,36 @@ enum L10n {
         static let learn: LocalizedStringKey = "tab.learn"
         static let review: LocalizedStringKey = "tab.review"
         static let me: LocalizedStringKey = "tab.me"
+    }
+    
+    enum Streak {
+        static let title: LocalizedStringKey = "streak.title"
+        static let heroUnit: LocalizedStringKey = "streak.hero.unit"
+        static let heroDistanceHint: LocalizedStringKey = "streak.hero.distanceHint"
+        static let heroMonthSummary: LocalizedStringKey = "streak.hero.monthSummary"
+        static let statGoalDays: LocalizedStringKey = "streak.stat.goalDays"
+        static let statLongest: LocalizedStringKey = "streak.stat.longest"
+        static let statFreezes: LocalizedStringKey = "streak.stat.freezes"
+        static let daysUnit: LocalizedStringKey = "streak.unit.days"
+        static let ticketsUnit: LocalizedStringKey = "streak.unit.tickets"
+
+        static let goalLabel: LocalizedStringKey = "streak.calendar.goal"
+        static let legendNone: LocalizedStringKey = "streak.calendar.legend.none"
+        static let legendFull: LocalizedStringKey = "streak.calendar.legend.full"
+        static let todayTag: LocalizedStringKey = "streak.detail.today"
+        static let durationLabel: LocalizedStringKey = "streak.detail.duration"
+        static let readingLabel: LocalizedStringKey = "streak.detail.reading"
+        static let readingDone: LocalizedStringKey = "streak.detail.reading.done"
+        static let readingPending: LocalizedStringKey = "streak.detail.reading.pending"
+
+        static let weeklyTitle: LocalizedStringKey = "streak.weekly.title"
+        static let weeklyTargetHint: LocalizedStringKey = "streak.weekly.targetHint"
+        static let milestonesTitle: LocalizedStringKey = "streak.milestones.title"
+        static let milestonesSubtitle: LocalizedStringKey = "streak.milestones.subtitle"
+        static let milestoneActive: LocalizedStringKey = "streak.milestones.active"
+
+        static let adjustGoalTitle: LocalizedStringKey = "streak.shortcut.adjustGoal.title"
+        static let adjustGoalSubtitle: LocalizedStringKey = "streak.shortcut.adjustGoal.subtitle"
     }
 }
 
@@ -783,6 +825,33 @@ struct HomeView: View {
             ZStack {
                 ColorTokens.bgCanvas.ignoresSafeArea()
                 Text(L10n.Tab.home)
+                    .font(TypographyTokens.sectionTitle)
+                    .foregroundStyle(ColorTokens.textPrimary)
+            }
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+}
+
+
+============================================================
+FILE: Features/Learn/LearnView.swift
+============================================================
+//
+//  LearnView.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import SwiftUI
+
+struct LearnView: View {
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                ColorTokens.bgCanvas.ignoresSafeArea()
+                Text(L10n.Tab.learn)
                     .font(TypographyTokens.sectionTitle)
                     .foregroundStyle(ColorTokens.textPrimary)
             }
@@ -1286,6 +1355,33 @@ private struct ProfileViewPreviewHost: View {
 
 #Preview {
     ProfileViewPreviewHost()
+}
+
+
+============================================================
+FILE: Features/Review/ReviewView.swift
+============================================================
+//
+//  ReviewView.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import SwiftUI
+
+struct ReviewView: View {
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                ColorTokens.bgCanvas.ignoresSafeArea()
+                Text(L10n.Tab.review)
+                    .font(TypographyTokens.sectionTitle)
+                    .foregroundStyle(ColorTokens.textPrimary)
+            }
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
 }
 
 
@@ -1901,381 +1997,1962 @@ private struct SettingsViewPreviewHost: View {
 
 
 ============================================================
+FILE: Features/Streak/Data/StreakRepository.swift
+============================================================
+//
+//  StreakRepository.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import Foundation
+
+protocol StreakRepositoryProtocol {
+    func fetchStreakOverview() -> StreakOverview
+}
+
+struct MockStreakRepository: StreakRepositoryProtocol {
+    func fetchStreakOverview() -> StreakOverview {
+        StreakOverview(
+            currentStreak: 2,
+            freezeCardsRemaining: 2,
+            todayYear: 2026,
+            todayMonth: 12,
+            todayDay: 17,
+            months: [october2026, november2026, december2026],
+            milestones: [
+                StreakMilestone(id: "m3", emoji: "🔥", title: "3天起步", targetDays: 3),
+                StreakMilestone(id: "m7", emoji: "🌱", title: "7天习惯养成", targetDays: 7),
+                StreakMilestone(id: "m30", emoji: "🏆", title: "30天月度徽章", targetDays: 30)
+            ]
+        )
+    }
+
+    private var october2026: MonthStreakData {
+        MonthStreakData(
+            year: 2026, month: 10, daysInMonth: 31, firstWeekdayOffset: 3,
+            longestStreak: 6, weeklyAverages: [18, 22, 16, 24, 14],
+            records: [
+                1: .init(status: .goalMet, newCharacters: 8, reviewedCharacters: 14, durationMinutes: 18, completedReading: true),
+                2: .init(status: .goalMet, newCharacters: 6, reviewedCharacters: 16, durationMinutes: 20, completedReading: true),
+                3: .init(status: .partial, newCharacters: 4, reviewedCharacters: 8, durationMinutes: 9, completedReading: false),
+                6: .init(status: .goalMet, newCharacters: 10, reviewedCharacters: 15, durationMinutes: 24, completedReading: true),
+                7: .init(status: .goalMet, newCharacters: 7, reviewedCharacters: 14, durationMinutes: 19, completedReading: false),
+                8: .init(status: .goalMet, newCharacters: 9, reviewedCharacters: 12, durationMinutes: 21, completedReading: true),
+                9: .init(status: .freeze, newCharacters: 0, reviewedCharacters: 0, durationMinutes: 0, completedReading: false),
+                10: .init(status: .goalMet, newCharacters: 8, reviewedCharacters: 15, durationMinutes: 22, completedReading: true),
+                11: .init(status: .goalMet, newCharacters: 5, reviewedCharacters: 17, durationMinutes: 19, completedReading: true)
+            ]
+        )
+    }
+
+    private var november2026: MonthStreakData {
+        MonthStreakData(
+            year: 2026, month: 11, daysInMonth: 30, firstWeekdayOffset: 6,
+            longestStreak: 8, weeklyAverages: [21, 25, 19, 23, 18],
+            records: [
+                1: .init(status: .goalMet, newCharacters: 8, reviewedCharacters: 14, durationMinutes: 19, completedReading: true),
+                2: .init(status: .goalMet, newCharacters: 7, reviewedCharacters: 15, durationMinutes: 20, completedReading: true),
+                3: .init(status: .goalMet, newCharacters: 6, reviewedCharacters: 16, durationMinutes: 18, completedReading: false),
+                4: .init(status: .goalMet, newCharacters: 9, reviewedCharacters: 13, durationMinutes: 22, completedReading: true),
+                5: .init(status: .goalMet, newCharacters: 8, reviewedCharacters: 14, durationMinutes: 21, completedReading: true),
+                6: .init(status: .freeze, newCharacters: 0, reviewedCharacters: 0, durationMinutes: 0, completedReading: false),
+                7: .init(status: .goalMet, newCharacters: 7, reviewedCharacters: 15, durationMinutes: 20, completedReading: true),
+                8: .init(status: .goalMet, newCharacters: 6, reviewedCharacters: 14, durationMinutes: 18, completedReading: false)
+            ]
+        )
+    }
+
+    private var december2026: MonthStreakData {
+        MonthStreakData(
+            year: 2026, month: 12, daysInMonth: 31, firstWeekdayOffset: 1,
+            longestStreak: 9, weeklyAverages: [24, 19, 22, 0],
+            records: [
+                1: .init(status: .goalMet, newCharacters: 8, reviewedCharacters: 14, durationMinutes: 19, completedReading: true),
+                2: .init(status: .goalMet, newCharacters: 7, reviewedCharacters: 15, durationMinutes: 21, completedReading: true),
+                3: .init(status: .goalMet, newCharacters: 9, reviewedCharacters: 13, durationMinutes: 22, completedReading: false),
+                4: .init(status: .freeze, newCharacters: 0, reviewedCharacters: 0, durationMinutes: 0, completedReading: false),
+                5: .init(status: .goalMet, newCharacters: 6, reviewedCharacters: 16, durationMinutes: 20, completedReading: true),
+                6: .init(status: .goalMet, newCharacters: 10, reviewedCharacters: 14, durationMinutes: 25, completedReading: true),
+                7: .init(status: .goalMet, newCharacters: 8, reviewedCharacters: 15, durationMinutes: 21, completedReading: true),
+                8: .init(status: .goalMet, newCharacters: 7, reviewedCharacters: 14, durationMinutes: 19, completedReading: false),
+                9: .init(status: .goalMet, newCharacters: 8, reviewedCharacters: 13, durationMinutes: 20, completedReading: true),
+                11: .init(status: .partial, newCharacters: 4, reviewedCharacters: 8, durationMinutes: 10, completedReading: false),
+                12: .init(status: .goalMet, newCharacters: 6, reviewedCharacters: 16, durationMinutes: 21, completedReading: true),
+                14: .init(status: .partial, newCharacters: 3, reviewedCharacters: 5, durationMinutes: 7, completedReading: false),
+                16: .init(status: .goalMet, newCharacters: 8, reviewedCharacters: 14, durationMinutes: 20, completedReading: true),
+                17: .init(status: .goalMet, newCharacters: 6, reviewedCharacters: 16, durationMinutes: 18, completedReading: true)
+            ]
+        )
+    }
+}
+
+
+============================================================
+FILE: Features/Streak/Models/StreakModels.swift
+============================================================
+//
+//  StreakModels.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import Foundation
+
+enum DayStudyStatus: Equatable, Hashable {
+    case none
+    case partial
+    case goalMet
+    case freeze
+}
+
+enum RibbonPosition: Equatable {
+    case none
+    case solo
+    case start
+    case middle
+    case end
+}
+
+struct DayStudyRecord: Equatable, Hashable {
+    let status: DayStudyStatus
+    let newCharacters: Int
+    let reviewedCharacters: Int
+    let durationMinutes: Int
+    let completedReading: Bool
+
+    var totalCharacters: Int { newCharacters + reviewedCharacters }
+    var isActiveForRibbon: Bool { status == .goalMet || status == .freeze }
+
+    static let empty = DayStudyRecord(
+        status: .none,
+        newCharacters: 0,
+        reviewedCharacters: 0,
+        durationMinutes: 0,
+        completedReading: false
+    )
+}
+
+struct MonthStreakData: Identifiable, Equatable {
+    let year: Int
+    let month: Int
+    let daysInMonth: Int
+    /// Monday = 0 ... Sunday = 6
+    let firstWeekdayOffset: Int
+    let longestStreak: Int
+    let weeklyAverages: [Int]
+    let records: [Int: DayStudyRecord]
+
+    var id: String { "\(year)-\(month)" }
+    var monthTitle: String { "\(year)年\(month)月" }
+
+    var goalMetDayCount: Int {
+        records.values.filter { $0.status == .goalMet }.count
+    }
+
+    func record(for day: Int) -> DayStudyRecord {
+        records[day] ?? .empty
+    }
+}
+
+struct StreakMilestone: Identifiable, Equatable {
+    let id: String
+    let emoji: String
+    let title: String
+    let targetDays: Int
+}
+
+struct StreakOverview: Equatable {
+    let currentStreak: Int
+    let freezeCardsRemaining: Int
+    let todayYear: Int
+    let todayMonth: Int
+    let todayDay: Int
+    let months: [MonthStreakData]
+    let milestones: [StreakMilestone]
+}
+
+
+============================================================
+FILE: Features/Streak/ViewModels/StreakHistoryViewModel.swift
+============================================================
+//
+//  StreakHistoryViewModel.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import Observation
+import Foundation
+
+@Observable
+final class StreakHistoryViewModel {
+    private let repository: StreakRepositoryProtocol
+    let overview: StreakOverview
+
+    var currentMonthIndex: Int
+    var selectedDay: Int
+
+    init(repository: StreakRepositoryProtocol = MockStreakRepository()) {
+        self.repository = repository
+        let data = repository.fetchStreakOverview()
+        self.overview = data
+        self.currentMonthIndex = max(0, data.months.count - 1)
+        self.selectedDay = data.todayDay
+    }
+
+    var currentMonth: MonthStreakData {
+        overview.months[currentMonthIndex]
+    }
+
+    var selectedRecord: DayStudyRecord {
+        currentMonth.record(for: selectedDay)
+    }
+
+    var canGoPrevious: Bool { currentMonthIndex > 0 }
+    var canGoNext: Bool { currentMonthIndex < overview.months.count - 1 }
+
+    var heroSubtitle: String {
+        if currentMonth.month == overview.todayMonth && currentMonth.year == overview.todayYear {
+            let remaining = max(0, currentMonth.longestStreak - overview.currentStreak)
+            return "距离本月最长记录 \(currentMonth.longestStreak) 天还差 \(remaining) 天"
+        }
+        return "\(currentMonth.monthTitle) 共达标 \(currentMonth.goalMetDayCount) 天，最长连胜 \(currentMonth.longestStreak) 天"
+    }
+
+    func isToday(_ day: Int) -> Bool {
+        currentMonth.year == overview.todayYear &&
+        currentMonth.month == overview.todayMonth &&
+        day == overview.todayDay
+    }
+
+    func ribbonPosition(for day: Int) -> RibbonPosition {
+        let rec = currentMonth.record(for: day)
+        guard rec.isActiveForRibbon else { return .none }
+
+        let colIndex = (currentMonth.firstWeekdayOffset + day - 1) % 7
+        let prevActive = day > 1 && colIndex != 0 && currentMonth.record(for: day - 1).isActiveForRibbon
+        let nextActive = day < currentMonth.daysInMonth && colIndex != 6 && currentMonth.record(for: day + 1).isActiveForRibbon
+
+        switch (prevActive, nextActive) {
+        case (false, false): return .solo
+        case (false, true): return .start
+        case (true, false): return .end
+        case (true, true): return .middle
+        }
+    }
+
+    func selectDay(_ day: Int) {
+        selectedDay = day
+    }
+
+    func changeMonth(by delta: Int) {
+        let next = currentMonthIndex + delta
+        guard next >= 0 && next < overview.months.count else { return }
+        currentMonthIndex = next
+        let month = overview.months[next]
+        if month.year == overview.todayYear && month.month == overview.todayMonth {
+            selectedDay = overview.todayDay
+        } else {
+            selectedDay = min(selectedDay, month.daysInMonth)
+        }
+    }
+}
+
+
+============================================================
+FILE: Features/Streak/Views/Components/DailyGoalShortcutCard.swift
+============================================================
+//
+//  DailyGoalShortcutCard.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import SwiftUI
+
+struct DailyGoalShortcutCard: View {
+    let dailyGoal: Int
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: SpacingTokens.md) {
+                RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                    .fill(ColorTokens.accentPreferences)
+                    .frame(width: 40, height: 40)
+                    .overlay(
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(ColorTokens.textOnAccent)
+                    )
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("调整每日目标 (\(dailyGoal)字/天)")
+                        .font(TypographyTokens.body.weight(.semibold))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                    Text(L10n.Streak.adjustGoalSubtitle)
+                        .font(.system(size: 11))
+                        .foregroundStyle(ColorTokens.textSecondary)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(ColorTokens.textSecondary)
+            }
+            .padding(SpacingTokens.md)
+            .background(ColorTokens.surfaceCard)
+            .overlay(
+                RoundedRectangle(cornerRadius: RadiusTokens.card)
+                    .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+
+============================================================
+FILE: Features/Streak/Views/Components/StreakDayDetailStrip.swift
+============================================================
+//
+//  StreakDayDetailStrip.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import SwiftUI
+
+struct StreakDayDetailStrip: View {
+    let month: Int
+    let day: Int
+    let isToday: Bool
+    let record: DayStudyRecord
+    let dailyGoal: Int
+
+    private var progress: Double {
+        guard dailyGoal > 0 else { return 0 }
+        return min(Double(record.totalCharacters) / Double(dailyGoal), 1.0)
+    }
+
+    private var accentColor: Color {
+        record.status == .freeze ? ColorTokens.accentPreferences : ColorTokens.accentStreak
+    }
+
+    var body: some View {
+        VStack(spacing: SpacingTokens.xs) {
+            HStack {
+                Text("\(month)月\(day)日" + (isToday ? " · 今天" : ""))
+                    .font(TypographyTokens.caption.weight(.bold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                Spacer()
+                Text("\(record.totalCharacters) / \(dailyGoal) 字")
+                    .font(.system(.caption, design: .rounded).weight(.semibold))
+                    .foregroundStyle(record.totalCharacters >= dailyGoal ? ColorTokens.accentStreak : ColorTokens.textSecondary)
+            }
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(ColorTokens.surfaceCard)
+                    Capsule()
+                        .fill(accentColor)
+                        .frame(width: max(0, geo.size.width * progress))
+                        .animation(.easeInOut(duration: 0.25), value: progress)
+                }
+            }
+            .frame(height: 8)
+
+            HStack {
+                Text("时长：\(record.durationMinutes) 分钟")
+                    .font(.system(size: 11))
+                    .foregroundStyle(ColorTokens.textSecondary)
+                Spacer()
+                Text(record.completedReading ? "阅读挑战：✓ 已完成" : "阅读挑战：未完成")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(record.completedReading ? ColorTokens.accentReading : ColorTokens.textTertiary)
+            }
+        }
+        .padding(SpacingTokens.sm)
+        .background(ColorTokens.bgCanvas)
+        .overlay(
+            RoundedRectangle(cornerRadius: 14)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+
+============================================================
+FILE: Features/Streak/Views/Components/StreakHeroCard.swift
+============================================================
+//
+//  StreakHeroCard.swift.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import SwiftUI
+
+struct StreakHeroCard: View {
+    let currentStreak: Int
+    let subtitle: String
+    let goalDays: Int
+    let longestStreak: Int
+    let freezeCardsRemaining: Int
+
+    var body: some View {
+        VStack(spacing: SpacingTokens.xs) {
+            RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                .fill(ColorTokens.accentStreak)
+                .frame(width: 64, height: 64)
+                .shadow(color: ColorTokens.accentStreak.opacity(0.32), radius: 12, y: 6)
+                .overlay(
+                    Image(systemName: "flame.fill")
+                        .font(.system(size: 30, weight: .semibold))
+                        .foregroundStyle(ColorTokens.textOnAccent)
+                )
+                .padding(.bottom, SpacingTokens.xxs)
+
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("\(currentStreak)")
+                    .font(.system(size: 38, weight: .heavy, design: .rounded))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                Text(L10n.Streak.heroUnit)
+                    .font(TypographyTokens.sectionTitle)
+                    .foregroundStyle(ColorTokens.textPrimary)
+            }
+
+            Text(subtitle)
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.textSecondary)
+
+            Divider()
+                .overlay(ColorTokens.borderSubtle)
+                .padding(.vertical, SpacingTokens.xs)
+
+            HStack(spacing: 0) {
+                summaryItem(value: "\(goalDays)", label: L10n.Streak.statGoalDays, color: ColorTokens.textPrimary)
+
+                Rectangle()
+                    .fill(ColorTokens.borderSubtle)
+                    .frame(width: 1, height: 34)
+
+                summaryItem(value: "\(longestStreak) 天", label: L10n.Streak.statLongest, color: ColorTokens.accentStreak)
+
+                Rectangle()
+                    .fill(ColorTokens.borderSubtle)
+                    .frame(width: 1, height: 34)
+
+                summaryItem(value: "\(freezeCardsRemaining) 张", label: L10n.Streak.statFreezes, color: ColorTokens.accentPreferences)
+            }
+        }
+        .padding(SpacingTokens.lg)
+        .frame(maxWidth: .infinity)
+        .background(ColorTokens.surfaceCard)
+        .overlay(
+            RoundedRectangle(cornerRadius: RadiusTokens.card)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+    }
+
+    private func summaryItem(value: String, label: LocalizedStringKey, color: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.system(.title3, design: .rounded).weight(.bold))
+                .foregroundStyle(color)
+            Text(label)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(ColorTokens.textTertiary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+
+============================================================
+FILE: Features/Streak/Views/Components/StreakMilestonesCard.swift
+============================================================
+//
+//  StreakMilestonesCard.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import SwiftUI
+
+struct StreakMilestonesCard: View {
+    let milestones: [StreakMilestone]
+    let currentStreak: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SpacingTokens.sm) {
+            HStack {
+                Text(L10n.Streak.milestonesTitle)
+                    .font(TypographyTokens.body.weight(.bold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                Spacer()
+                Text(L10n.Streak.milestonesSubtitle)
+                    .font(.system(size: 11))
+                    .foregroundStyle(ColorTokens.textTertiary)
+            }
+
+            ForEach(Array(milestones.enumerated()), id: \.element.id) { index, item in
+                let progress = min(Double(currentStreak) / Double(max(1, item.targetDays)), 1.0)
+                VStack(spacing: 6) {
+                    HStack {
+                        HStack(spacing: 6) {
+                            Text(item.emoji)
+                            Text(item.title)
+                                .font(TypographyTokens.caption.weight(.semibold))
+                                .foregroundStyle(ColorTokens.textPrimary)
+
+                            if index == 0 && currentStreak < item.targetDays {
+                                Text(L10n.Streak.milestoneActive)
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .foregroundStyle(ColorTokens.accentStreak)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(ColorTokens.accentStreak.opacity(0.18))
+                                    .clipShape(Capsule())
+                            }
+                        }
+                        Spacer()
+                        Text("\(min(currentStreak, item.targetDays)) / \(item.targetDays) 天")
+                            .font(.system(.caption, design: .rounded).weight(.semibold))
+                            .foregroundStyle(ColorTokens.textSecondary)
+                    }
+
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(ColorTokens.bgCanvas)
+                            Capsule()
+                                .fill(ColorTokens.accentStreak)
+                                .frame(width: max(0, geo.size.width * progress))
+                        }
+                    }
+                    .frame(height: 8)
+                }
+            }
+        }
+        .padding(SpacingTokens.md)
+        .background(ColorTokens.surfaceCard)
+        .overlay(
+            RoundedRectangle(cornerRadius: RadiusTokens.card)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+    }
+}
+
+
+============================================================
+FILE: Features/Streak/Views/Components/StreakRibbonCalendarCard.swift
+============================================================
+//
+//  StreakRibbonCalendarCard.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import SwiftUI
+
+struct StreakRibbonCalendarCard: View {
+    let viewModel: StreakHistoryViewModel
+    let dailyGoal: Int
+
+    private let weekdays = ["一", "二", "三", "四", "五", "六", "日"]
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
+
+    var body: some View {
+        VStack(spacing: SpacingTokens.sm) {
+            // Month Header
+            HStack {
+                monthNavButton(systemName: "chevron.left", enabled: viewModel.canGoPrevious) {
+                    viewModel.changeMonth(by: -1)
+                }
+                Spacer()
+                Text(viewModel.currentMonth.monthTitle)
+                    .font(TypographyTokens.body.weight(.bold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                Spacer()
+                monthNavButton(systemName: "chevron.right", enabled: viewModel.canGoNext) {
+                    viewModel.changeMonth(by: 1)
+                }
+            }
+
+            // Weekday Headers
+            LazyVGrid(columns: columns, spacing: 0) {
+                ForEach(weekdays, id: \.self) { label in
+                    Text(label)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(ColorTokens.textTertiary)
+                        .frame(height: 20)
+                }
+            }
+
+            // Ribbon Calendar Grid
+            LazyVGrid(columns: columns, spacing: SpacingTokens.xs) {
+                ForEach(0..<viewModel.currentMonth.firstWeekdayOffset, id: \.self) { _ in
+                    Color.clear.frame(height: 44)
+                }
+
+                ForEach(1...viewModel.currentMonth.daysInMonth, id: \.self) { day in
+                    dayCell(for: day)
+                }
+            }
+
+            Divider()
+                .overlay(ColorTokens.borderSubtle)
+                .padding(.top, SpacingTokens.xxs)
+
+            // Plan B Inline Goal & Legend Footer
+            HStack {
+                Text("目标：\(dailyGoal) 字/天")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(ColorTokens.textTertiary)
+
+                Spacer()
+
+                HStack(spacing: 6) {
+                    Text(L10n.Streak.legendNone)
+                    swatch(ColorTokens.bgCanvas, bordered: true)
+                    swatch(ColorTokens.accentStreak.opacity(0.22))
+                    swatch(ColorTokens.accentStreak.opacity(0.48))
+                    swatch(ColorTokens.accentStreak)
+                    Text(L10n.Streak.legendFull)
+                }
+                .font(.system(size: 10))
+                .foregroundStyle(ColorTokens.textTertiary)
+            }
+
+            // Plan B Inline Selected Day Detail Strip
+            StreakDayDetailStrip(
+                month: viewModel.currentMonth.month,
+                day: viewModel.selectedDay,
+                isToday: viewModel.isToday(viewModel.selectedDay),
+                record: viewModel.selectedRecord,
+                dailyGoal: dailyGoal
+            )
+        }
+        .padding(SpacingTokens.md)
+        .background(ColorTokens.surfaceCard)
+        .overlay(
+            RoundedRectangle(cornerRadius: RadiusTokens.card)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+    }
+
+    private func monthNavButton(systemName: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(enabled ? ColorTokens.textPrimary : ColorTokens.textTertiary)
+                .frame(width: 32, height: 32)
+                .background(ColorTokens.bgCanvas)
+                .overlay(Circle().stroke(ColorTokens.borderSubtle, lineWidth: 1))
+                .clipShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+    }
+
+    private func swatch(_ color: Color, bordered: Bool = false) -> some View {
+        RoundedRectangle(cornerRadius: 4)
+            .fill(color)
+            .frame(width: 12, height: 12)
+            .overlay(
+                RoundedRectangle(cornerRadius: 4)
+                    .stroke(bordered ? ColorTokens.borderSubtle : .clear, lineWidth: 1)
+            )
+    }
+
+    private func dayCell(for day: Int) -> some View {
+        let rec = viewModel.currentMonth.record(for: day)
+        let ribbonPos = viewModel.ribbonPosition(for: day)
+        let isSelected = day == viewModel.selectedDay
+        let isToday = viewModel.isToday(day)
+
+        return Button {
+            withAnimation(.easeInOut(duration: 0.16)) {
+                viewModel.selectDay(day)
+            }
+        } label: {
+            ZStack {
+                if ribbonPos != .none {
+                    ribbonBackground(pos: ribbonPos, isFreeze: rec.status == .freeze)
+                }
+
+                Text("\(day)")
+                    .font(.system(size: 13, weight: (rec.status == .goalMet || isToday || isSelected) ? .bold : .medium))
+                    .foregroundStyle(dayTextColor(rec: rec, isSelected: isSelected, isToday: isToday))
+                    .frame(width: 34, height: 34)
+                    .background(
+                        Circle()
+                            .fill(isSelected ? (rec.status == .freeze ? ColorTokens.accentPreferences : ColorTokens.accentStreak) : .clear)
+                    )
+                    .overlay(
+                        Circle()
+                            .stroke(isToday && !isSelected ? ColorTokens.accentStreak : .clear, lineWidth: 2)
+                    )
+            }
+            .frame(height: 44)
+            .overlay(alignment: .topTrailing) {
+                if rec.status == .goalMet {
+                    Text("🔥").font(.system(size: 9)).padding(.top, 1).padding(.trailing, 2)
+                } else if rec.status == .freeze {
+                    Text("❄️").font(.system(size: 9)).padding(.top, 1).padding(.trailing, 2)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func ribbonBackground(pos: RibbonPosition, isFreeze: Bool) -> some View {
+        let fillColor = isFreeze ? ColorTokens.accentPreferences.opacity(0.20) : ColorTokens.accentStreak.opacity(0.22)
+        let radii: RectangleCornerRadii = switch pos {
+        case .solo:
+            .init(topLeading: 999, bottomLeading: 999, bottomTrailing: 999, topTrailing: 999)
+        case .start:
+            .init(topLeading: 999, bottomLeading: 999, bottomTrailing: 0, topTrailing: 0)
+        case .end:
+            .init(topLeading: 0, bottomLeading: 0, bottomTrailing: 999, topTrailing: 999)
+        case .middle, .none:
+            .init()
+        }
+        let leadingPad: CGFloat = (pos == .solo || pos == .start) ? 4 : 0
+        let trailingPad: CGFloat = (pos == .solo || pos == .end) ? 4 : 0
+
+        return UnevenRoundedRectangle(cornerRadii: radii)
+            .fill(fillColor)
+            .padding(.vertical, 4)
+            .padding(.leading, leadingPad)
+            .padding(.trailing, trailingPad)
+    }
+
+    private func dayTextColor(rec: DayStudyRecord, isSelected: Bool, isToday: Bool) -> Color {
+        if isSelected { return ColorTokens.textOnAccent }
+        if rec.status == .goalMet || isToday { return ColorTokens.textPrimary }
+        return ColorTokens.textSecondary
+    }
+}
+
+
+============================================================
+FILE: Features/Streak/Views/Components/WeeklyReviewChartCard.swift
+============================================================
+//
+//  WeeklyReviewChartCard.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import SwiftUI
+
+struct WeeklyReviewChartCard: View {
+    let weeklyAverages: [Int]
+    let dailyGoal: Int
+
+    private var maxValue: Double {
+        Double(max(30, dailyGoal + 10, weeklyAverages.max() ?? 30))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SpacingTokens.sm) {
+            HStack {
+                Text(L10n.Streak.weeklyTitle)
+                    .font(TypographyTokens.body.weight(.bold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                Spacer()
+                Text("虚线 = \(dailyGoal)字/天目标")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(ColorTokens.accentStreak)
+            }
+
+            GeometryReader { geo in
+                let barAreaHeight = geo.size.height - 28
+                let targetY = barAreaHeight * (1 - CGFloat(dailyGoal) / CGFloat(maxValue))
+
+                ZStack(alignment: .top) {
+                    // Dashed Goal Line
+                    Path { path in
+                        path.move(to: CGPoint(x: 0, y: max(0, targetY)))
+                        path.addLine(to: CGPoint(x: geo.size.width, y: max(0, targetY)))
+                    }
+                    .stroke(
+                        ColorTokens.accentStreak.opacity(0.65),
+                        style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])
+                    )
+
+                    HStack(alignment: .bottom, spacing: 0) {
+                        ForEach(Array(weeklyAverages.enumerated()), id: \.offset) { index, value in
+                            let isMet = value >= dailyGoal
+                            let heightRatio = CGFloat(value) / CGFloat(maxValue)
+                            let barHeight = max(value > 0 ? 8 : 3, barAreaHeight * heightRatio)
+
+                            VStack(spacing: 4) {
+                                Text(value > 0 ? "\(value)" : "-")
+                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .foregroundStyle(isMet ? ColorTokens.accentStreak : ColorTokens.textSecondary)
+
+                                UnevenRoundedRectangle(
+                                    topLeadingRadius: 8, bottomLeadingRadius: 0,
+                                    bottomTrailingRadius: 0, topTrailingRadius: 8
+                                )
+                                .fill(isMet ? ColorTokens.accentStreak : ColorTokens.accentStreak.opacity(value > 0 ? 0.45 : 0.18))
+                                .frame(width: 28, height: barHeight)
+
+                                Text("第\(index + 1)周")
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(ColorTokens.textTertiary)
+                                    .padding(.top, 2)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
+                }
+            }
+            .frame(height: 132)
+        }
+        .padding(SpacingTokens.md)
+        .background(ColorTokens.surfaceCard)
+        .overlay(
+            RoundedRectangle(cornerRadius: RadiusTokens.card)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+    }
+}
+
+
+============================================================
+FILE: Features/Streak/Views/StreakHistoryView.swift
+============================================================
+//
+//  StreakHistoryView.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import SwiftUI
+
+struct StreakHistoryView: View {
+    @Environment(AppPreferences.self) private var preferences
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var viewModel: StreakHistoryViewModel
+    let onAdjustDailyGoal: () -> Void
+
+    init(
+        repository: StreakRepositoryProtocol = MockStreakRepository(),
+        onAdjustDailyGoal: @escaping () -> Void = {}
+    ) {
+        _viewModel = State(initialValue: StreakHistoryViewModel(repository: repository))
+        self.onAdjustDailyGoal = onAdjustDailyGoal
+    }
+
+    var body: some View {
+        ZStack {
+            ColorTokens.bgCanvas.ignoresSafeArea()
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: SpacingTokens.md) {
+                    StreakHeroCard(
+                        currentStreak: viewModel.overview.currentStreak,
+                        subtitle: viewModel.heroSubtitle,
+                        goalDays: viewModel.currentMonth.goalMetDayCount,
+                        longestStreak: viewModel.currentMonth.longestStreak,
+                        freezeCardsRemaining: viewModel.overview.freezeCardsRemaining
+                    )
+
+                    StreakRibbonCalendarCard(
+                        viewModel: viewModel,
+                        dailyGoal: preferences.dailyGoalCount
+                    )
+
+                    WeeklyReviewChartCard(
+                        weeklyAverages: viewModel.currentMonth.weeklyAverages,
+                        dailyGoal: preferences.dailyGoalCount
+                    )
+
+                    StreakMilestonesCard(
+                        milestones: viewModel.overview.milestones,
+                        currentStreak: viewModel.overview.currentStreak
+                    )
+
+                    DailyGoalShortcutCard(
+                        dailyGoal: preferences.dailyGoalCount,
+                        action: onAdjustDailyGoal
+                    )
+                }
+                .padding(.horizontal, SpacingTokens.md)
+                .padding(.top, SpacingTokens.sm)
+                .padding(.bottom, SpacingTokens.xl)
+            }
+        }
+        .navigationTitle(L10n.Streak.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbarBackground(ColorTokens.bgCanvas, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button { dismiss() } label: {
+                    Image(systemName: "arrow.left")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    // Hook up share sheet later
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                }
+            }
+        }
+    }
+}
+
+
+============================================================
 FILE: Resources/Localizable.xcstrings
 ============================================================
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "profile.preferences.subtitle" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Manage your learning categories and level" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "管理你的学习分类与当前级别" } }
-      }
+    "" : {
+
     },
-    "profile.preferences.title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learning Preferences" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "学习偏好" } }
-      }
+    "@owenmurphy2022" : {
+
     },
-    "profile.reading.subtitle" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Test your progress by reading sentences and stories" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通过阅读句子和短文检验学习进度" } }
-      }
-    },
-    "profile.reading.title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Reading Challenge" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日阅读挑战" } }
-      }
-    },
-    "profile.seeAll" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "see all" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "查看全部" } }
-      }
-    },
-    "profile.stat.learned" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learned" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已学习" } }
-      }
-    },
-    "profile.stat.review" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Review" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "待复习" } }
-      }
-    },
-    "profile.stat.saved" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Saved" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已收藏" } }
-      }
-    },
-    "profile.stat.streak" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Streak" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "连续学习" } }
-      }
-    },
-    "profile.title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your profile" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "个人主页" } }
-      }
-    },
-    "settings.account.deleteAccount" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete Account" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "注销账号" } }
-      }
-    },
-    "settings.account.logOut" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Log Out" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "退出登录" } }
-      }
-    },
-    "settings.characterType.section" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Character Type" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "字形偏好" } }
-      }
-    },
-    "settings.characterType.traditional" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Traditional Characters" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "繁体中文" } }
-      }
-    },
-    "settings.dailyGoal.charactersPerDay" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Characters to review per day" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日复习汉字数" } }
-      }
-    },
-    "settings.dailyGoal.section" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Goal" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日目标" } }
-      }
-    },
-    "settings.dailySentence.hint" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delivered around noon and 6pm." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将在每天中午和傍晚 6 点左右推送。" } }
-      }
-    },
-    "settings.dailySentence.perDay" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sentences per day" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日例句数量" } }
-      }
-    },
-    "settings.dailySentence.section" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Sentence" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日例句" } }
-      }
-    },
-    "settings.done" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Done" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "完成" } }
-      }
-    },
-    "settings.feedback.contactSupport" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Contact Support" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "联系支持" } }
-      }
-    },
-    "settings.feedback.followInstagram" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Follow us on Instagram" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在 Instagram 上关注我们" } }
-      }
-    },
-    "settings.feedback.giveFeedback" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Give Us Feedback" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "提交反馈" } }
-      }
-    },
-    "settings.feedback.section" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Feedback" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "意见反馈" } }
-      }
-    },
-    "settings.language.title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Language" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用语言" } }
-      }
-    },
-    "settings.legal.privacyPolicy" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy Policy" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "隐私政策" } }
-      }
-    },
-    "settings.legal.section" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Legal" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "法律信息" } }
-      }
-    },
-    "settings.legal.termsOfUse" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Terms of Use" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "使用条款" } }
-      }
-    },
-    "settings.notifications.dailyPrompt" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Prompt" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日提醒" } }
-      }
-    },
-    "settings.notifications.dailyPromptSubtitle" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "A daily nudge in your local time" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "按你的当地时间发送每日学习提醒" } }
-      }
-    },
-    "settings.notifications.dailySentence" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Sentence" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日例句" } }
-      }
-    },
-    "settings.notifications.dailyStory" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Story" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每日短文" } }
-      }
-    },
-    "settings.notifications.section" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通知提醒" } }
-      }
-    },
-    "settings.sound.effects" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sound Effects" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "音效" } }
-      }
-    },
-    "settings.sound.section" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sound" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "声音" } }
-      }
-    },
-    "settings.theme.dark" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dark" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "深色" } }
-      }
-    },
-    "settings.theme.light" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Light" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "浅色" } }
-      }
-    },
-    "settings.theme.system" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "System" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跟随系统" } }
-      }
-    },
-    "settings.theme.title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Theme" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "外观主题" } }
-      }
-    },
-    "settings.title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "设置" } }
-      }
-    },
-    "settings.widget.changeEvery" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Change character every" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "切换汉字频率" } }
-      }
-    },
-    "settings.widget.characterWidget" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Character Widget" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "汉字小组件" } }
-      }
-    },
-    "settings.widget.endTime" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "End Time" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "结束时间" } }
-      }
-    },
-    "settings.widget.section" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Home / Lock Screen Widget" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "主屏 / 锁屏小组件" } }
-      }
-    },
-    "settings.widget.sentenceWidget" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sentence Widget" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "例句小组件" } }
-      }
-    },
-    "settings.widget.showMeaning" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show Meaning" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示释义" } }
-      }
-    },
-    "settings.widget.showPinyin" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show Pinyin" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示拼音" } }
-      }
-    },
-    "settings.widget.startTime" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start Time" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开始时间" } }
-      }
+    "%lld" : {
+
     },
     "appearance.font.default" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "默认" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认"
+          }
+        }
       }
     },
     "appearance.font.heading" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Chinese Font" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "中文字体" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chinese Font"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中文字体"
+          }
+        }
       }
     },
     "appearance.font.kai" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Kai" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "楷体" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kai"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "楷体"
+          }
+        }
       }
     },
     "appearance.font.sample" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "汉字" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "汉字" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "汉字"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "汉字"
+          }
+        }
       }
     },
     "appearance.font.serif" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Serif" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "衬线" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serif"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "衬线"
+          }
+        }
       }
     },
     "appearance.preview.char" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "学" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "学" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学"
+          }
+        }
       }
     },
     "appearance.preview.meaning" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "learn" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "学习" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "learn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学习"
+          }
+        }
       }
     },
     "appearance.preview.pinyin" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "xué" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "xué" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xué"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xué"
+          }
+        }
       }
     },
     "appearance.theme.heading" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Theme" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "主题" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主题"
+          }
+        }
+      }
+    },
+    "Copied" : {
+
+    },
+    "OK" : {
+
+    },
+    "owenmurphy2022" : {
+
+    },
+    "profile.preferences.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage your learning categories and level"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理你的学习分类与当前级别"
+          }
+        }
+      }
+    },
+    "profile.preferences.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learning Preferences"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学习偏好"
+          }
+        }
+      }
+    },
+    "profile.reading.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test your progress by reading sentences and stories"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过阅读句子和短文检验学习进度"
+          }
+        }
+      }
+    },
+    "profile.reading.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily Reading Challenge"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日阅读挑战"
+          }
+        }
+      }
+    },
+    "profile.seeAll" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "see all"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看全部"
+          }
+        }
+      }
+    },
+    "profile.stat.learned" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learned"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已学习"
+          }
+        }
+      }
+    },
+    "profile.stat.review" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待复习"
+          }
+        }
+      }
+    },
+    "profile.stat.saved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收藏"
+          }
+        }
+      }
+    },
+    "profile.stat.streak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续学习"
+          }
+        }
+      }
+    },
+    "profile.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个人主页"
+          }
+        }
+      }
+    },
+    "settings.account.deleteAccount" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Account"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注销账号"
+          }
+        }
+      }
+    },
+    "settings.account.logOut" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log Out"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出登录"
+          }
+        }
+      }
+    },
+    "settings.characterType.section" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Character Type"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字形偏好"
+          }
+        }
+      }
+    },
+    "settings.characterType.traditional" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traditional Characters"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繁体中文"
+          }
+        }
+      }
+    },
+    "settings.dailyGoal.charactersPerDay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Characters to review per day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日复习汉字数"
+          }
+        }
+      }
+    },
+    "settings.dailyGoal.section" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily Goal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日目标"
+          }
+        }
+      }
+    },
+    "settings.dailySentence.hint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivered around noon and 6pm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将在每天中午和傍晚 6 点左右推送。"
+          }
+        }
+      }
+    },
+    "settings.dailySentence.perDay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sentences per day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日例句数量"
+          }
+        }
+      }
+    },
+    "settings.dailySentence.section" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily Sentence"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日例句"
+          }
+        }
+      }
+    },
+    "settings.done" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        }
+      }
+    },
+    "settings.feedback.contactSupport" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact Support"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "联系支持"
+          }
+        }
+      }
+    },
+    "settings.feedback.followInstagram" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow us on Instagram"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Instagram 上关注我们"
+          }
+        }
+      }
+    },
+    "settings.feedback.giveFeedback" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give Us Feedback"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提交反馈"
+          }
+        }
+      }
+    },
+    "settings.feedback.section" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "意见反馈"
+          }
+        }
+      }
+    },
+    "settings.language.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用语言"
+          }
+        }
+      }
+    },
+    "settings.legal.privacyPolicy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策"
+          }
+        }
+      }
+    },
+    "settings.legal.section" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "法律信息"
+          }
+        }
+      }
+    },
+    "settings.legal.termsOfUse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms of Use"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用条款"
+          }
+        }
+      }
+    },
+    "settings.notifications.dailyPrompt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily Prompt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日提醒"
+          }
+        }
+      }
+    },
+    "settings.notifications.dailyPromptSubtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A daily nudge in your local time"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按你的当地时间发送每日学习提醒"
+          }
+        }
+      }
+    },
+    "settings.notifications.dailySentence" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily Sentence"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日例句"
+          }
+        }
+      }
+    },
+    "settings.notifications.dailyStory" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily Story"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日短文"
+          }
+        }
+      }
+    },
+    "settings.notifications.section" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知提醒"
+          }
+        }
+      }
+    },
+    "settings.sound.effects" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound Effects"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音效"
+          }
+        }
+      }
+    },
+    "settings.sound.section" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声音"
+          }
+        }
       }
     },
     "settings.theme.classic" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Classic" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "经典" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classic"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "经典"
+          }
+        }
       }
+    },
+    "settings.theme.dark" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深色"
+          }
+        }
+      }
+    },
+    "settings.theme.light" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浅色"
+          }
+        }
+      }
+    },
+    "settings.theme.system" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟随系统"
+          }
+        }
+      }
+    },
+    "settings.theme.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外观主题"
+          }
+        }
+      }
+    },
+    "settings.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
+        }
+      }
+    },
+    "settings.widget.changeEvery" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change character every"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换汉字频率"
+          }
+        }
+      }
+    },
+    "settings.widget.characterWidget" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Character Widget"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "汉字小组件"
+          }
+        }
+      }
+    },
+    "settings.widget.endTime" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End Time"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束时间"
+          }
+        }
+      }
+    },
+    "settings.widget.section" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home / Lock Screen Widget"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主屏 / 锁屏小组件"
+          }
+        }
+      }
+    },
+    "settings.widget.sentenceWidget" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sentence Widget"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例句小组件"
+          }
+        }
+      }
+    },
+    "settings.widget.showMeaning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Meaning"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示释义"
+          }
+        }
+      }
+    },
+    "settings.widget.showPinyin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Pinyin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示拼音"
+          }
+        }
+      }
+    },
+    "settings.widget.startTime" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Time"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始时间"
+          }
+        }
+      }
+    },
+    "support@hanzilab.app" : {
+
     },
     "tab.home" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Home" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "首页" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首页"
+          }
+        }
       }
     },
     "tab.learn" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learn" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "学习" } }
-      }
-    },
-    "tab.review" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Review" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "复习" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学习"
+          }
+        }
       }
     },
     "tab.me" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Me" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "我" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我"
+          }
+        }
+      }
+    },
+    "tab.review" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复习"
+          }
+        }
       }
     }
   },

@@ -4,10 +4,39 @@
     "" : {
 
     },
+    "-" : {
+
+    },
     "@owenmurphy2022" : {
 
     },
     "%lld" : {
+
+    },
+    "%lld / %lld 天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld 天"
+          }
+        }
+      }
+    },
+    "%lld / %lld 字" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld 字"
+          }
+        }
+      }
+    },
+    "❄️" : {
+
+    },
+    "🔥" : {
 
     },
     "appearance.font.default" : {
@@ -949,6 +978,234 @@
         }
       }
     },
+    "streak.calendar.goal" : {
+
+    },
+    "streak.calendar.legend.full" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "满额"
+          }
+        }
+      }
+    },
+    "streak.calendar.legend.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未学"
+          }
+        }
+      }
+    },
+    "streak.detail.duration" : {
+
+    },
+    "streak.detail.reading" : {
+
+    },
+    "streak.detail.reading.done" : {
+
+    },
+    "streak.detail.reading.pending" : {
+
+    },
+    "streak.detail.today" : {
+
+    },
+    "streak.hero.distanceHint" : {
+
+    },
+    "streak.hero.monthSummary" : {
+
+    },
+    "streak.hero.unit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "day streak"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天连续学习"
+          }
+        }
+      }
+    },
+    "streak.milestones.active" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进行中"
+          }
+        }
+      }
+    },
+    "streak.milestones.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the rhythm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续保持节奏"
+          }
+        }
+      }
+    },
+    "streak.milestones.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak Milestones"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连胜里程碑"
+          }
+        }
+      }
+    },
+    "streak.shortcut.adjustGoal.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Settings to adjust pace & reminders"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往设置修改复习节奏与提醒时间"
+          }
+        }
+      }
+    },
+    "streak.shortcut.adjustGoal.title" : {
+
+    },
+    "streak.stat.freezes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freezes left"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "冻结卡剩余"
+          }
+        }
+      }
+    },
+    "streak.stat.goalDays" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal days"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月达标天数"
+          }
+        }
+      }
+    },
+    "streak.stat.longest" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longest"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长连胜"
+          }
+        }
+      }
+    },
+    "streak.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续学习"
+          }
+        }
+      }
+    },
+    "streak.unit.days" : {
+
+    },
+    "streak.unit.tickets" : {
+
+    },
+    "streak.weekly.targetHint" : {
+
+    },
+    "streak.weekly.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly Average Reviews"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周平均复习量"
+          }
+        }
+      }
+    },
     "support@hanzilab.app" : {
 
     },
@@ -1015,6 +1272,27 @@
           }
         }
       }
+    },
+    "时长：%lld 分钟" : {
+
+    },
+    "目标：%lld 字/天" : {
+
+    },
+    "第%lld周" : {
+
+    },
+    "虚线 = %lld字/天目标" : {
+
+    },
+    "调整每日目标 (%lld字/天)" : {
+
+    },
+    "阅读挑战：✓ 已完成" : {
+
+    },
+    "阅读挑战：未完成" : {
+
     }
   },
   "version" : "1.0"

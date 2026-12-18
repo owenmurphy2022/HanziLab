@@ -8,6 +8,11 @@
 import Observation
 import SwiftUI
 
+enum ProfileRoute: Hashable {
+    case streakHistory
+    case settings
+}
+
 @Observable
 final class AppRouter {
     var selectedTab: AppTab = .home

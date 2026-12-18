@@ -76,4 +76,34 @@ enum L10n {
         static let review: LocalizedStringKey = "tab.review"
         static let me: LocalizedStringKey = "tab.me"
     }
+    
+    enum Streak {
+        static let title: LocalizedStringKey = "streak.title"
+        static let heroUnit: LocalizedStringKey = "streak.hero.unit"
+        static let heroDistanceHint: LocalizedStringKey = "streak.hero.distanceHint"
+        static let heroMonthSummary: LocalizedStringKey = "streak.hero.monthSummary"
+        static let statGoalDays: LocalizedStringKey = "streak.stat.goalDays"
+        static let statLongest: LocalizedStringKey = "streak.stat.longest"
+        static let statFreezes: LocalizedStringKey = "streak.stat.freezes"
+        static let daysUnit: LocalizedStringKey = "streak.unit.days"
+        static let ticketsUnit: LocalizedStringKey = "streak.unit.tickets"
+
+        static let goalLabel: LocalizedStringKey = "streak.calendar.goal"
+        static let legendNone: LocalizedStringKey = "streak.calendar.legend.none"
+        static let legendFull: LocalizedStringKey = "streak.calendar.legend.full"
+        static let todayTag: LocalizedStringKey = "streak.detail.today"
+        static let durationLabel: LocalizedStringKey = "streak.detail.duration"
+        static let readingLabel: LocalizedStringKey = "streak.detail.reading"
+        static let readingDone: LocalizedStringKey = "streak.detail.reading.done"
+        static let readingPending: LocalizedStringKey = "streak.detail.reading.pending"
+
+        static let weeklyTitle: LocalizedStringKey = "streak.weekly.title"
+        static let weeklyTargetHint: LocalizedStringKey = "streak.weekly.targetHint"
+        static let milestonesTitle: LocalizedStringKey = "streak.milestones.title"
+        static let milestonesSubtitle: LocalizedStringKey = "streak.milestones.subtitle"
+        static let milestoneActive: LocalizedStringKey = "streak.milestones.active"
+
+        static let adjustGoalTitle: LocalizedStringKey = "streak.shortcut.adjustGoal.title"
+        static let adjustGoalSubtitle: LocalizedStringKey = "streak.shortcut.adjustGoal.subtitle"
+    }
 }

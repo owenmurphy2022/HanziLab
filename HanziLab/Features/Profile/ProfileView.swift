@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct ProfileView: View {
+    @Environment(AppRouter.self) private var router
     @State private var showAppearanceSheet = false
-    @State private var navigateToSettings = false
 
     private let gridColumns = [
         GridItem(.flexible(), spacing: SpacingTokens.md),
@@ -17,7 +17,7 @@ struct ProfileView: View {
     ]
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: router.pathBinding(for: .me)) {
             ZStack {
                 ColorTokens.bgCanvas.ignoresSafeArea()
 
@@ -34,7 +34,9 @@ struct ProfileView: View {
                                 accentColor: ColorTokens.accentStreak,
                                 value: "2",
                                 label: L10n.Profile.statStreak
-                            )
+                            ) {
+                                router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.streakHistory)
+                            }
                             StatMetricCard(
                                 iconName: "clock.arrow.circlepath",
                                 accentColor: ColorTokens.accentReview,
@@ -72,7 +74,6 @@ struct ProfileView: View {
                             title: L10n.Profile.preferencesTitle,
                             subtitle: L10n.Profile.preferencesSubtitle
                         ) {
-                            // 还原截图里的三角 + 方块 + 圆形组合图标
                             VStack(spacing: 2) {
                                 Image(systemName: "triangle.fill")
                                     .font(.system(size: 9))
@@ -94,8 +95,15 @@ struct ProfileView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $navigateToSettings) {
-                SettingsView()
+            .navigationDestination(for: ProfileRoute.self) { route in
+                switch route {
+                case .streakHistory:
+                    StreakHistoryView {
+                        router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.settings)
+                    }
+                case .settings:
+                    SettingsView()
+                }
             }
             .sheet(isPresented: $showAppearanceSheet) {
                 ProfileSettingsSheet()
@@ -133,7 +141,7 @@ struct ProfileView: View {
                     }
 
                     Button {
-                        navigateToSettings = true
+                        router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.settings)
                     } label: {
                         Image(systemName: "gearshape.fill")
                             .font(.system(size: 20, weight: .medium))
@@ -195,45 +203,52 @@ private struct StatMetricCard: View {
     let accentColor: Color
     let value: String
     let label: LocalizedStringKey
+    var action: (() -> Void)? = nil
 
     var body: some View {
-        VStack(spacing: SpacingTokens.sm) {
-            HStack {
-                Spacer()
-                Text(L10n.Profile.seeAll)
-                    .font(TypographyTokens.caption)
-                    .foregroundStyle(ColorTokens.textTertiary)
+        Button {
+            action?()
+        } label: {
+            VStack(spacing: SpacingTokens.sm) {
+                HStack {
+                    Spacer()
+                    Text(L10n.Profile.seeAll)
+                        .font(TypographyTokens.caption)
+                        .foregroundStyle(ColorTokens.textTertiary)
+                }
+
+                RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                    .fill(accentColor)
+                    .frame(width: 52, height: 52)
+                    .overlay(
+                        Image(systemName: iconName)
+                            .font(.system(size: 24, weight: .semibold))
+                            .foregroundStyle(ColorTokens.textOnAccent)
+                    )
+                    .padding(.top, SpacingTokens.xs)
+
+                Text(value)
+                    .font(TypographyTokens.statDisplay)
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .padding(.top, SpacingTokens.xxs)
+
+                Text(label)
+                    .font(TypographyTokens.body)
+                    .foregroundStyle(ColorTokens.textSecondary)
+                    .padding(.bottom, SpacingTokens.xs)
             }
-
-            RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
-                .fill(accentColor)
-                .frame(width: 52, height: 52)
-                .overlay(
-                    Image(systemName: iconName)
-                        .font(.system(size: 24, weight: .semibold))
-                        .foregroundStyle(ColorTokens.textOnAccent)
-                )
-                .padding(.top, SpacingTokens.xs)
-
-            Text(value)
-                .font(TypographyTokens.statDisplay)
-                .foregroundStyle(ColorTokens.textPrimary)
-                .padding(.top, SpacingTokens.xxs)
-
-            Text(label)
-                .font(TypographyTokens.body)
-                .foregroundStyle(ColorTokens.textSecondary)
-                .padding(.bottom, SpacingTokens.xs)
+            .padding(.horizontal, SpacingTokens.md)
+            .padding(.vertical, SpacingTokens.sm)
+            .frame(maxWidth: .infinity)
+            .background(ColorTokens.surfaceCard)
+            .overlay(
+                RoundedRectangle(cornerRadius: RadiusTokens.card)
+                    .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
         }
-        .padding(.horizontal, SpacingTokens.md)
-        .padding(.vertical, SpacingTokens.sm)
-        .frame(maxWidth: .infinity)
-        .background(ColorTokens.surfaceCard)
-        .overlay(
-            RoundedRectangle(cornerRadius: RadiusTokens.card)
-                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+        .buttonStyle(.plain)
+        .disabled(action == nil)
     }
 }
 

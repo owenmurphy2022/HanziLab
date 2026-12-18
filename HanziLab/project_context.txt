@@ -2,15 +2,20 @@
 HanziLab/
   - App/AppEnvironment.swift
   - App/HanziLabApp.swift
+  - App/MainTabView.swift
+  - App/Navigation/AppRouter.swift
+  - App/Navigation/AppTab.swift
   - Core/Localization/L10n.swift
   - Core/Preferences/AppLanguage.swift
   - Core/Preferences/AppPreferences.swift
+  - Core/Preferences/ChineseFontStyle.swift
   - Core/Preferences/ThemeMode.swift
   - DesignSystem/Extensions/Color+Adaptive.swift
   - DesignSystem/Tokens/ColorTokens.swift
   - DesignSystem/Tokens/RadiusTokens.swift
   - DesignSystem/Tokens/SpacingTokens.swift
   - DesignSystem/Tokens/TypographyTokens.swift
+  - Features/Home/HomeView.swift
   - Features/Profile/ProfileSettingsSheet.swift
   - Features/Profile/ProfileView.swift
   - Features/Settings/SettingsView.swift
@@ -33,9 +38,14 @@ import Foundation
 @Observable
 final class AppEnvironment {
     let preferences: AppPreferences
+    let router: AppRouter
 
-    init(preferences: AppPreferences = AppPreferences()) {
+    init(
+        preferences: AppPreferences = AppPreferences(),
+        router: AppRouter = AppRouter()
+    ) {
         self.preferences = preferences
+        self.router = router
     }
 }
 
@@ -58,12 +68,199 @@ struct HanziLabApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ProfileView()
+            MainTabView()
                 .environment(env)
                 .environment(env.preferences)
+                .environment(env.router)
                 .preferredColorScheme(env.preferences.themeMode.colorScheme)
                 .environment(\.locale, env.preferences.language.locale ?? .autoupdatingCurrent)
         }
+    }
+}
+
+
+============================================================
+FILE: App/MainTabView.swift
+============================================================
+//
+//  MainTabView.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import SwiftUI
+
+struct MainTabView: View {
+    @Environment(AppRouter.self) private var router
+
+    var body: some View {
+        @Bindable var router = router
+
+        TabView(selection: $router.selectedTab) {
+            HomeView()
+                .tag(AppTab.home)
+                .toolbar(.hidden, for: .tabBar)
+
+            LearnView()
+                .tag(AppTab.learn)
+                .toolbar(.hidden, for: .tabBar)
+
+            ReviewView()
+                .tag(AppTab.review)
+                .toolbar(.hidden, for: .tabBar)
+
+            ProfileView()
+                .tag(AppTab.me)
+                .toolbar(.hidden, for: .tabBar)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            TabBarChrome(selectedTab: router.selectedTab) { tab in
+                withAnimation(.easeInOut(duration: 0.16)) {
+                    router.select(tab)
+                }
+            }
+        }
+    }
+}
+
+private struct TabBarChrome: View {
+    let selectedTab: AppTab
+    let onSelect: (AppTab) -> Void
+
+    var body: some View {
+        HStack(spacing: SpacingTokens.xs) {
+            ForEach(AppTab.allCases) { tab in
+                let isSelected = tab == selectedTab
+
+                Button {
+                    onSelect(tab)
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: isSelected ? tab.selectedSystemImage : tab.systemImage)
+                            .font(.system(size: 18, weight: isSelected ? .semibold : .medium))
+                            .frame(width: 56, height: 32)
+                            .background(
+                                Capsule()
+                                    .fill(isSelected ? ColorTokens.surfaceTabActive : Color.clear)
+                            )
+
+                        Text(tab.titleKey)
+                            .font(TypographyTokens.caption)
+                    }
+                    .foregroundStyle(isSelected ? ColorTokens.accentSaved : ColorTokens.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, SpacingTokens.xs)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(tab.accessibilityIdentifier)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, SpacingTokens.sm)
+        .padding(.top, SpacingTokens.xs)
+        .background(
+            ColorTokens.surfaceTabBar
+                .ignoresSafeArea(edges: .bottom)
+        )
+        .overlay(alignment: .top) {
+            Divider()
+                .overlay(ColorTokens.borderSubtle)
+        }
+    }
+}
+
+
+============================================================
+FILE: App/Navigation/AppRouter.swift
+============================================================
+//
+//  Untitled.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import Observation
+import SwiftUI
+
+@Observable
+final class AppRouter {
+    var selectedTab: AppTab = .home
+    var paths: [AppTab: NavigationPath] = [:]
+
+    /// Selects a tab, or pops it to root if it is already active.
+    func select(_ tab: AppTab) {
+        if selectedTab == tab {
+            popToRoot(tab)
+        } else {
+            selectedTab = tab
+        }
+    }
+
+    func popToRoot(_ tab: AppTab) {
+        paths[tab] = NavigationPath()
+    }
+
+    func pathBinding(for tab: AppTab) -> Binding<NavigationPath> {
+        Binding(
+            get: { self.paths[tab] ?? NavigationPath() },
+            set: { self.paths[tab] = $0 }
+        )
+    }
+}
+
+
+============================================================
+FILE: App/Navigation/AppTab.swift
+============================================================
+//
+//  AppTab.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+import SwiftUI
+
+enum AppTab: String, CaseIterable, Identifiable, Hashable {
+    case home
+    case learn
+    case review
+    case me
+
+    var id: String { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .home: return L10n.Tab.home
+        case .learn: return L10n.Tab.learn
+        case .review: return L10n.Tab.review
+        case .me: return L10n.Tab.me
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .home: return "house"
+        case .learn: return "book"
+        case .review: return "clock.arrow.circlepath"
+        case .me: return "person"
+        }
+    }
+
+    var selectedSystemImage: String {
+        switch self {
+        case .home: return "house.fill"
+        case .learn: return "book.fill"
+        case .review: return "clock.arrow.circlepath"
+        case .me: return "person.fill"
+        }
+    }
+
+    var accessibilityIdentifier: String {
+        "tab.\(rawValue)"
     }
 }
 
@@ -141,6 +338,13 @@ enum L10n {
         static let previewPinyin: LocalizedStringKey = "appearance.preview.pinyin"
         static let previewMeaning: LocalizedStringKey = "appearance.preview.meaning"
         static let fontSample: LocalizedStringKey = "appearance.font.sample"
+    }
+    
+    enum Tab {
+        static let home: LocalizedStringKey = "tab.home"
+        static let learn: LocalizedStringKey = "tab.learn"
+        static let review: LocalizedStringKey = "tab.review"
+        static let me: LocalizedStringKey = "tab.me"
     }
 }
 
@@ -339,6 +543,46 @@ final class AppPreferences {
 
 
 ============================================================
+FILE: Core/Preferences/ChineseFontStyle.swift
+============================================================
+//
+//  ChineseFontStyle.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/17.
+//
+
+import SwiftUI
+
+enum ChineseFontStyle: String, CaseIterable, Identifiable {
+    case `default`
+    case kai
+    case serif
+
+    var id: String { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .default: return "appearance.font.default"
+        case .kai: return "appearance.font.kai"
+        case .serif: return "appearance.font.serif"
+        }
+    }
+
+    func font(size: CGFloat, weight: Font.Weight = .medium) -> Font {
+        switch self {
+        case .default:
+            return .system(size: size, weight: weight, design: .default)
+        case .kai:
+            return .custom("Kaiti SC", size: size).weight(weight)
+        case .serif:
+            return .system(size: size, weight: weight, design: .serif)
+        }
+    }
+}
+
+
+============================================================
 FILE: Core/Preferences/ThemeMode.swift
 ============================================================
 import SwiftUI
@@ -517,6 +761,34 @@ enum TypographyTokens {
     static let caption = Font.system(.caption, design: .default).weight(.medium)
     /// 汉字大号展示（后续学习页可扩展自定义字体）
     static let hanziDisplay = Font.system(size: 56, weight: .medium, design: .serif)
+}
+
+
+============================================================
+FILE: Features/Home/HomeView.swift
+============================================================
+//
+//  Untitled.swift
+//  HanziLab
+//
+//  Created by Owen Li Murphy on 2026/12/18.
+//
+
+// Features/Home/HomeView.swift
+import SwiftUI
+
+struct HomeView: View {
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                ColorTokens.bgCanvas.ignoresSafeArea()
+                Text(L10n.Tab.home)
+                    .font(TypographyTokens.sectionTitle)
+                    .foregroundStyle(ColorTokens.textPrimary)
+            }
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
 }
 
 
@@ -1982,6 +2254,30 @@ FILE: Resources/Localizable.xcstrings
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "经典" } }
       }
     },
+    "tab.home" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Home" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "首页" } }
+      }
+    },
+    "tab.learn" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learn" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "学习" } }
+      }
+    },
+    "tab.review" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Review" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "复习" } }
+      }
+    },
+    "tab.me" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Me" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "我" } }
+      }
+    }
   },
   "version" : "1.0"
 }

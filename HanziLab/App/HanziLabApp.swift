@@ -13,9 +13,10 @@ struct HanziLabApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ProfileView()
+            MainTabView()
                 .environment(env)
                 .environment(env.preferences)
+                .environment(env.router)
                 .preferredColorScheme(env.preferences.themeMode.colorScheme)
                 .environment(\.locale, env.preferences.language.locale ?? .autoupdatingCurrent)
         }

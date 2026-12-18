@@ -69,4 +69,11 @@ enum L10n {
         static let previewMeaning: LocalizedStringKey = "appearance.preview.meaning"
         static let fontSample: LocalizedStringKey = "appearance.font.sample"
     }
+    
+    enum Tab {
+        static let home: LocalizedStringKey = "tab.home"
+        static let learn: LocalizedStringKey = "tab.learn"
+        static let review: LocalizedStringKey = "tab.review"
+        static let me: LocalizedStringKey = "tab.me"
+    }
 }

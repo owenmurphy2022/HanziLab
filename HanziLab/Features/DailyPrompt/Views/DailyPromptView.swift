@@ -56,7 +56,12 @@ struct DailyPromptView: View {
                                             useTraditional: preferences.useTraditionalCharacters
                                         )
                                     },
-                                    onReact: { reactionTargetID = post.id },
+                                    onReact: {
+                                        reactionTargetID = post.id;
+                                        withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
+                                            reactionTargetID = post.id
+                                        }
+                                    },
                                     onComments: { activeSheet = .conversation(postID: post.id) },
                                     onMore: viewModel.showMoreNotice
                                 )
@@ -130,18 +135,25 @@ struct DailyPromptView: View {
         .padding(.vertical, SpacingTokens.xs)
     }
 
+    // reactionPicker 方法
     private func reactionPicker(for postID: String) -> some View {
         ZStack(alignment: .bottom) {
             ColorTokens.overlayScrim
                 .ignoresSafeArea()
-                .onTapGesture { reactionTargetID = nil }
+                .onTapGesture {
+                    withAnimation(.easeOut(duration: 0.18)) {
+                        reactionTargetID = nil
+                    }
+                }
                 .accessibilityLabel(L10n.DailyPrompt.dismiss)
 
             HStack(spacing: SpacingTokens.xs) {
                 ForEach(["❤️", "👏", "💡", "😊", "🎉"], id: \.self) { emoji in
                     Button {
                         viewModel.addReaction(emoji, to: postID)
-                        reactionTargetID = nil
+                        withAnimation(.easeOut(duration: 0.18)) {
+                            reactionTargetID = nil
+                        }
                     } label: {
                         Text(emoji)
                             .font(TypographyTokens.sectionTitle)
@@ -176,7 +188,6 @@ struct DailyPromptView: View {
             .padding(.horizontal, SpacingTokens.md)
             .padding(.bottom, SpacingTokens.md)
         }
-        .ignoresSafeArea(edges: .bottom)
     }
 
     @ViewBuilder

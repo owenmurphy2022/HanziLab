@@ -10,7 +10,7 @@ protocol DailyPromptRepositoryProtocol {
 
 final class MockDailyPromptRepository: DailyPromptRepositoryProtocol {
     private let currentUser = "owenmurphy2022"
-    private var posts = Self.makePosts()
+    private var posts = MockDailyPromptRepository.makePosts()
 
     func fetchPrompt() throws -> DailyPrompt {
         DailyPrompt(

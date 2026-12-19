@@ -165,6 +165,9 @@ struct DailyPromptPostCard: View {
                             .font(TypographyTokens.caption)
                     }
                     .foregroundStyle(ColorTokens.textPrimary)
+                    .padding(.vertical, SpacingTokens.xxs)
+                    .padding(.trailing, SpacingTokens.xs)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L10n.DailyPrompt.reaction)

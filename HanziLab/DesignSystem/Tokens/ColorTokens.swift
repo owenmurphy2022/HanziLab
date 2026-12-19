@@ -4,6 +4,7 @@ enum ColorTokens {
     // MARK: - Surfaces & Backgrounds
     /// 页面主背景（深色暖炭黑 / 浅色暖米白）
     static let bgCanvas = Color(light: "#F7F5F2", dark: "#1B1717")
+    static let overlayScrim = Color(light: "#000000", dark: "#000000").opacity(0.56)
     /// 一级卡片背景（截图中的 Streak / Review 等卡片）
     static let surfaceCard = Color(light: "#FFFFFF", dark: "#2C2827")
     /// 卡片内部柔和底色

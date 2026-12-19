@@ -15,8 +15,23 @@ HanziLab/
   - DesignSystem/Tokens/RadiusTokens.swift
   - DesignSystem/Tokens/SpacingTokens.swift
   - DesignSystem/Tokens/TypographyTokens.swift
+  - Features/DailyPrompt/Data/DailyPromptRepository.swift
+  - Features/DailyPrompt/Models/DailyPromptModels.swift
+  - Features/DailyPrompt/ViewModels/DailyPromptViewModel.swift
+  - Features/DailyPrompt/Views/Components/DailyPromptCards.swift
+  - Features/DailyPrompt/Views/Components/DailyPromptSheets.swift
+  - Features/DailyPrompt/Views/DailyPromptView.swift
   - Features/Home/HomeView.swift
+  - Features/Learn/Data/LearnRepository.swift
   - Features/Learn/LearnView.swift
+  - Features/Learn/Models/LearnModels.swift
+  - Features/Learn/ViewModels/LearnViewModel.swift
+  - Features/Learn/Views/Components/LearnCompletionView.swift
+  - Features/Learn/Views/Components/LearnFlashcardView.swift
+  - Features/Learn/Views/Components/LearnPreviewQueueView.swift
+  - Features/Learn/Views/Components/LearnProgressView.swift
+  - Features/Learn/Views/Components/LearnRatingBar.swift
+  - Features/Learn/Views/Components/LearnSpeechPlayer.swift
   - Features/Profile/ProfileSettingsSheet.swift
   - Features/Profile/ProfileView.swift
   - Features/Review/ReviewView.swift
@@ -362,6 +377,81 @@ enum L10n {
         static let learn: LocalizedStringKey = "tab.learn"
         static let review: LocalizedStringKey = "tab.review"
         static let me: LocalizedStringKey = "tab.me"
+    }
+
+    enum Learn {
+        static let forYou: LocalizedStringKey = "learn.forYou"
+        static let forYouPlaceholder: LocalizedStringKey = "learn.forYou.placeholder"
+        static let review: LocalizedStringKey = "learn.kind.review"
+        static let new: LocalizedStringKey = "learn.kind.new"
+        static let progress: LocalizedStringKey = "learn.progress"
+        static let cloze: LocalizedStringKey = "learn.cloze"
+        static let preview: LocalizedStringKey = "learn.preview"
+        static let partOfSpeechNoun: LocalizedStringKey = "learn.partOfSpeech.noun"
+        static let partOfSpeechVerb: LocalizedStringKey = "learn.partOfSpeech.verb"
+        static let partOfSpeechAdjective: LocalizedStringKey = "learn.partOfSpeech.adjective"
+        static let partOfSpeechNounVerb: LocalizedStringKey = "learn.partOfSpeech.nounVerb"
+        static let stillLearning: LocalizedStringKey = "learn.rating.still"
+        static let stillLearningSubtitle: LocalizedStringKey = "learn.rating.still.subtitle"
+        static let almostGotIt: LocalizedStringKey = "learn.rating.almost"
+        static let almostGotItSubtitle: LocalizedStringKey = "learn.rating.almost.subtitle"
+        static let learned: LocalizedStringKey = "learn.rating.learned"
+        static let learnedSubtitle: LocalizedStringKey = "learn.rating.learned.subtitle"
+        static let alreadyKnow: LocalizedStringKey = "learn.rating.known"
+        static let alreadyKnowSubtitle: LocalizedStringKey = "learn.rating.known.subtitle"
+        static let favorite: LocalizedStringKey = "learn.favorite"
+        static let report: LocalizedStringKey = "learn.report"
+        static let reportTitle: LocalizedStringKey = "learn.report.title"
+        static let reportPlaceholder: LocalizedStringKey = "learn.report.placeholder"
+        static let slowAudio: LocalizedStringKey = "learn.audio.slow"
+        static let slowAudioRate: LocalizedStringKey = "learn.audio.rate"
+        static let example: LocalizedStringKey = "learn.example"
+        static let reveal: LocalizedStringKey = "learn.reveal"
+        static let showAnswer: LocalizedStringKey = "learn.showAnswer"
+        static let undo: LocalizedStringKey = "learn.undo"
+        static let undoKnownMessage: LocalizedStringKey = "learn.undo.knownMessage"
+        static let undoRatingMessage: LocalizedStringKey = "learn.undo.ratingMessage"
+        static let finishedTitle: LocalizedStringKey = "learn.finished.title"
+        static let finishedSubtitle: LocalizedStringKey = "learn.finished.subtitle"
+        static let completed: LocalizedStringKey = "learn.finished.completed"
+        static let reviewCompleted: LocalizedStringKey = "learn.finished.review"
+        static let newCompleted: LocalizedStringKey = "learn.finished.new"
+        static let knownCompleted: LocalizedStringKey = "learn.finished.known"
+        static let startAgain: LocalizedStringKey = "learn.finished.startAgain"
+        static let errorTitle: LocalizedStringKey = "learn.error.title"
+        static let dismiss: LocalizedStringKey = "learn.dismiss"
+    }
+
+    enum DailyPrompt {
+        static let title: LocalizedStringKey = "dailyPrompt.title"
+        static let history: LocalizedStringKey = "dailyPrompt.history"
+        static let members: LocalizedStringKey = "dailyPrompt.members"
+        static let banner: LocalizedStringKey = "dailyPrompt.banner"
+        static let viewCommunity: LocalizedStringKey = "dailyPrompt.viewCommunity"
+        static let typeAnswer: LocalizedStringKey = "dailyPrompt.typeAnswer"
+        static let playAudio: LocalizedStringKey = "dailyPrompt.playAudio"
+        static let reactions: LocalizedStringKey = "dailyPrompt.reactions"
+        static let comments: LocalizedStringKey = "dailyPrompt.comments"
+        static let reaction: LocalizedStringKey = "dailyPrompt.reaction"
+        static let noReactions: LocalizedStringKey = "dailyPrompt.noReactions"
+        static let noComments: LocalizedStringKey = "dailyPrompt.noComments"
+        static let addComment: LocalizedStringKey = "dailyPrompt.addComment"
+        static let sendComment: LocalizedStringKey = "dailyPrompt.sendComment"
+        static let postAnswer: LocalizedStringKey = "dailyPrompt.postAnswer"
+        static let answerPlaceholder: LocalizedStringKey = "dailyPrompt.answerPlaceholder"
+        static let postUnavailable: LocalizedStringKey = "dailyPrompt.postUnavailable"
+        static let justNow: LocalizedStringKey = "dailyPrompt.justNow"
+        static let moreOptions: LocalizedStringKey = "dailyPrompt.moreOptions"
+        static let moreEmojis: LocalizedStringKey = "dailyPrompt.moreEmojis"
+        static let dismiss: LocalizedStringKey = "dailyPrompt.dismiss"
+        static let historyTitle: LocalizedStringKey = "dailyPrompt.history.title"
+        static let historyMessage: LocalizedStringKey = "dailyPrompt.history.message"
+        static let communityTitle: LocalizedStringKey = "dailyPrompt.community.title"
+        static let communityMessage: LocalizedStringKey = "dailyPrompt.community.message"
+        static let membersTitle: LocalizedStringKey = "dailyPrompt.members.title"
+        static let membersMessage: LocalizedStringKey = "dailyPrompt.members.message"
+        static let moreTitle: LocalizedStringKey = "dailyPrompt.more.title"
+        static let moreMessage: LocalizedStringKey = "dailyPrompt.more.message"
     }
     
     enum Streak {
@@ -715,8 +805,13 @@ enum ColorTokens {
     // MARK: - Surfaces & Backgrounds
     /// 页面主背景（深色暖炭黑 / 浅色暖米白）
     static let bgCanvas = Color(light: "#F7F5F2", dark: "#1B1717")
+    static let overlayScrim = Color(light: "#000000", dark: "#000000").opacity(0.56)
     /// 一级卡片背景（截图中的 Streak / Review 等卡片）
     static let surfaceCard = Color(light: "#FFFFFF", dark: "#2C2827")
+    /// 卡片内部柔和底色
+    static let surfaceInset = Color(light: "#F1EDE7", dark: "#221E1D")
+    /// 浮层与交互悬停底色
+    static let surfaceElevated = Color(light: "#ECE7E0", dark: "#363130")
     /// 卡片内部柔和描边
     static let borderSubtle = Color(light: "#E6E0DA", dark: "#463F3E")
     /// 底部导航栏背景
@@ -747,6 +842,12 @@ enum ColorTokens {
     static let accentReading = Color(light: "#B3464E", dark: "#C24E56")
     /// Preferences（青黛蓝绿）
     static let accentPreferences = Color(light: "#387F87", dark: "#458F97")
+
+    // MARK: - Learn Rating Actions
+    static let ratingStill = Color(hex: "#C93A35")
+    static let ratingAlmost = Color(light: "#F0AD2E", dark: "#F5B73B")
+    static let ratingLearned = Color(hex: "#2D8056")
+    static let ratingAlmostForeground = Color(hex: "#1C1917")
     
     // MARK: - Appearance Sheet Tokens
     /// 未选中主题按钮底色（暖白纸感）
@@ -792,6 +893,7 @@ enum SpacingTokens {
 FILE: DesignSystem/Tokens/TypographyTokens.swift
 ============================================================
 import SwiftUI
+import CoreFoundation
 
 enum TypographyTokens {
     /// 大数字统计（例如 2 / 92 / 67 / 0）
@@ -808,6 +910,1135 @@ enum TypographyTokens {
     static let caption = Font.system(.caption, design: .default).weight(.medium)
     /// 汉字大号展示（后续学习页可扩展自定义字体）
     static let hanziDisplay = Font.system(size: 56, weight: .medium, design: .serif)
+    static let learnHanziDisplaySize: CGFloat = 56
+    static let learnPreviewSize: CGFloat = 16
+    static let learnExampleSize: CGFloat = 18
+    static let learnPinyin = Font.system(.title3, design: .rounded).weight(.semibold)
+    static let learnPreview = Font.system(.callout, design: .serif)
+    static let learnExample = Font.system(.body, design: .serif)
+}
+
+
+============================================================
+FILE: Features/DailyPrompt/Data/DailyPromptRepository.swift
+============================================================
+import Foundation
+
+protocol DailyPromptRepositoryProtocol {
+    func fetchPrompt() throws -> DailyPrompt
+    func fetchPosts() throws -> [DailyPromptPost]
+    func createPost(text: String) throws -> DailyPromptPost
+    func createComment(text: String, for postID: String) throws -> DailyPromptComment
+    func addReaction(_ emoji: String, to postID: String) throws
+}
+
+final class MockDailyPromptRepository: DailyPromptRepositoryProtocol {
+    private let currentUser = "owenmurphy2022"
+    private var posts = Self.makePosts()
+
+    func fetchPrompt() throws -> DailyPrompt {
+        DailyPrompt(
+            content: DailyPromptContent(
+                simplified: "你最近买了什么？花了多少钱？",
+                traditional: "你最近買了什麼？花了多少錢？",
+                pinyin: "nǐ zuì jìn mǎi le shén me? huā le duō shao qián?",
+                englishMeaning: "What did you buy recently? How much did you spend?",
+                simplifiedMeaning: "你最近买了什么？花了多少钱？",
+                traditionalMeaning: "你最近買了什麼？花了多少錢？"
+            )
+        )
+    }
+
+    func fetchPosts() throws -> [DailyPromptPost] {
+        posts
+    }
+
+    func createPost(text: String) throws -> DailyPromptPost {
+        let post = DailyPromptPost(
+            id: UUID().uuidString,
+            author: currentUser,
+            content: DailyPromptContent(
+                simplified: text,
+                traditional: text,
+                pinyin: "—",
+                englishMeaning: "Your response to today's prompt.",
+                simplifiedMeaning: "你对今日提问的回答。",
+                traditionalMeaning: "你對今日提問的回答。"
+            ),
+            hoursAgo: 0,
+            reactions: [],
+            comments: []
+        )
+        posts.insert(post, at: 0)
+        return post
+    }
+
+    func createComment(text: String, for postID: String) throws -> DailyPromptComment {
+        guard let index = posts.firstIndex(where: { $0.id == postID }) else {
+            throw DailyPromptRepositoryError.postNotFound
+        }
+
+        let comment = DailyPromptComment(
+            id: UUID().uuidString,
+            author: currentUser,
+            content: DailyPromptContent(
+                simplified: text,
+                traditional: text,
+                pinyin: "—",
+                englishMeaning: "A comment on this response.",
+                simplifiedMeaning: "对这条回答的评论。",
+                traditionalMeaning: "對這則回答的評論。"
+            ),
+            hoursAgo: 0
+        )
+        posts[index].comments.append(comment)
+        return comment
+    }
+
+    func addReaction(_ emoji: String, to postID: String) throws {
+        guard let index = posts.firstIndex(where: { $0.id == postID }) else {
+            throw DailyPromptRepositoryError.postNotFound
+        }
+        posts[index].reactions.insert(
+            DailyPromptReaction(id: UUID().uuidString, emoji: emoji, author: currentUser),
+            at: 0
+        )
+    }
+
+    private static func makePosts() -> [DailyPromptPost] {
+        [
+            DailyPromptPost(
+                id: "matt",
+                author: "matt",
+                content: DailyPromptContent(
+                    simplified: "我最近买了一杯咖啡，花了三十多块钱。",
+                    traditional: "我最近買了一杯咖啡，花了三十多塊錢。",
+                    pinyin: "wǒ zuì jìn mǎi le yī bēi kā fēi, huā le sān shí duō kuài qián.",
+                    englishMeaning: "I bought a cup of coffee recently. It cost me over thirty dollars.",
+                    simplifiedMeaning: "我最近买了一杯咖啡，花了三十多块钱。",
+                    traditionalMeaning: "我最近買了一杯咖啡，花了三十多塊錢。"
+                ),
+                hoursAgo: 17,
+                reactions: [DailyPromptReaction(id: "matt-heart", emoji: "😱", author: "sarah")],
+                comments: [
+                    DailyPromptComment(
+                        id: "matt-comment",
+                        author: "linwei",
+                        content: DailyPromptContent(
+                            simplified: "咖啡确实越来越贵了。",
+                            traditional: "咖啡確實越來越貴了。",
+                            pinyin: "kā fēi què shí yuè lái yuè guì le.",
+                            englishMeaning: "Coffee really is getting more and more expensive.",
+                            simplifiedMeaning: "咖啡确实越来越贵了。",
+                            traditionalMeaning: "咖啡確實越來越貴了。"
+                        ),
+                        hoursAgo: 12
+                    )
+                ]
+            ),
+            DailyPromptPost(
+                id: "owen",
+                author: "owenmurphy2022",
+                content: DailyPromptContent(
+                    simplified: "我最近买了一顶帽子，两边可以盖住耳朵，戴着特别舒服、特别暖和。",
+                    traditional: "我最近買了一頂帽子，兩邊可以蓋住耳朵，戴著特別舒服、特別暖和。",
+                    pinyin: "wǒ zuì jìn mǎi le yī dǐng mào zi, liǎng biān kě yǐ gài zhù ěr duo, dài zhe tè bié shū fu, tè bié nuǎn huo.",
+                    englishMeaning: "I recently bought a hat with ear flaps. It's really comfortable and warm.",
+                    simplifiedMeaning: "我最近买了一顶带护耳的帽子，戴着特别舒服、特别暖和。",
+                    traditionalMeaning: "我最近買了一頂帶護耳的帽子，戴著特別舒服、特別暖和。"
+                ),
+                hoursAgo: 22,
+                reactions: [],
+                comments: []
+            )
+        ]
+    }
+}
+
+enum DailyPromptRepositoryError: LocalizedError {
+    case postNotFound
+
+    var errorDescription: String? {
+        switch self {
+        case .postNotFound:
+            return String(localized: "dailyPrompt.error.postNotFound")
+        }
+    }
+}
+
+
+============================================================
+FILE: Features/DailyPrompt/Models/DailyPromptModels.swift
+============================================================
+import SwiftUI
+
+struct DailyPromptContent: Equatable {
+    let simplified: String
+    let traditional: String
+    let pinyin: String
+    let englishMeaning: String
+    let simplifiedMeaning: String
+    let traditionalMeaning: String
+
+    func text(useTraditional: Bool) -> String {
+        useTraditional ? traditional : simplified
+    }
+
+    func meaning(useTraditional: Bool, usesChinese: Bool) -> String {
+        guard usesChinese else { return englishMeaning }
+        return useTraditional ? traditionalMeaning : simplifiedMeaning
+    }
+}
+
+struct DailyPrompt: Equatable {
+    let content: DailyPromptContent
+}
+
+struct DailyPromptComment: Identifiable, Equatable {
+    let id: String
+    let author: String
+    let content: DailyPromptContent
+    let hoursAgo: Int
+}
+
+struct DailyPromptReaction: Identifiable, Equatable {
+    let id: String
+    let emoji: String
+    let author: String
+}
+
+struct DailyPromptPost: Identifiable, Equatable {
+    let id: String
+    let author: String
+    let content: DailyPromptContent
+    let hoursAgo: Int
+    var reactions: [DailyPromptReaction]
+    var comments: [DailyPromptComment]
+
+    var reactionCount: Int { reactions.count }
+    var commentCount: Int { comments.count }
+}
+
+enum DailyPromptSheetTab: String, CaseIterable, Identifiable {
+    case reactions
+    case comments
+
+    var id: String { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .reactions: return L10n.DailyPrompt.reactions
+        case .comments: return L10n.DailyPrompt.comments
+        }
+    }
+}
+
+enum DailyPromptSheet: Identifiable {
+    case answer
+    case conversation(postID: String)
+
+    var id: String {
+        switch self {
+        case .answer: return "answer"
+        case let .conversation(postID): return "conversation-\(postID)"
+        }
+    }
+}
+
+
+============================================================
+FILE: Features/DailyPrompt/ViewModels/DailyPromptViewModel.swift
+============================================================
+import Foundation
+import Observation
+import SwiftUI
+
+@Observable
+final class DailyPromptViewModel {
+    private let repository: DailyPromptRepositoryProtocol
+    private(set) var prompt: DailyPrompt?
+    private(set) var posts: [DailyPromptPost] = []
+    private(set) var hasLoaded = false
+    private(set) var promptRevealStep = 0
+    private(set) var postRevealSteps: [String: Int] = [:]
+    private(set) var commentRevealSteps: [String: Int] = [:]
+    var alert: DailyPromptAlert?
+
+    init(repository: DailyPromptRepositoryProtocol = MockDailyPromptRepository()) {
+        self.repository = repository
+    }
+
+    func loadIfNeeded() {
+        guard !hasLoaded else { return }
+        do {
+            prompt = try repository.fetchPrompt()
+            posts = try repository.fetchPosts()
+            hasLoaded = true
+        } catch {
+            alert = .error(error.localizedDescription)
+        }
+    }
+
+    func post(withID id: String) -> DailyPromptPost? {
+        posts.first { $0.id == id }
+    }
+
+    func revealPrompt() {
+        promptRevealStep = (promptRevealStep + 1) % 3
+    }
+
+    func revealPost(withID id: String) {
+        postRevealSteps[id] = ((postRevealSteps[id] ?? 0) + 1) % 3
+    }
+
+    func revealComment(withID id: String) {
+        commentRevealSteps[id] = ((commentRevealSteps[id] ?? 0) + 1) % 3
+    }
+
+    @discardableResult
+    func createPost(text: String) -> Bool {
+        do {
+            let post = try repository.createPost(text: text)
+            posts.insert(post, at: 0)
+            postRevealSteps[post.id] = 0
+            return true
+        } catch {
+            alert = .error(error.localizedDescription)
+            return false
+        }
+    }
+
+    @discardableResult
+    func createComment(text: String, for postID: String) -> Bool {
+        do {
+            let comment = try repository.createComment(text: text, for: postID)
+            guard let index = posts.firstIndex(where: { $0.id == postID }) else {
+                alert = .error(DailyPromptRepositoryError.postNotFound.localizedDescription)
+                return false
+            }
+            posts[index].comments.append(comment)
+            return true
+        } catch {
+            alert = .error(error.localizedDescription)
+            return false
+        }
+    }
+
+    func addReaction(_ emoji: String, to postID: String) {
+        do {
+            try repository.addReaction(emoji, to: postID)
+            guard let updatedPost = try repository.fetchPosts().first(where: { $0.id == postID }),
+                  let index = posts.firstIndex(where: { $0.id == postID }) else {
+                alert = .error(DailyPromptRepositoryError.postNotFound.localizedDescription)
+                return
+            }
+            posts[index] = updatedPost
+        } catch {
+            alert = .error(error.localizedDescription)
+        }
+    }
+
+    func showHistoryNotice() {
+        alert = .history
+    }
+
+    func showCommunityNotice() {
+        alert = .community
+    }
+
+    func showMembersNotice() {
+        alert = .members
+    }
+
+    func showMoreNotice() {
+        alert = .more
+    }
+}
+
+struct DailyPromptAlert: Identifiable {
+    enum Kind {
+        case history
+        case community
+        case members
+        case more
+        case error(String)
+    }
+
+    let id = UUID()
+    let kind: Kind
+
+    static var history: DailyPromptAlert { DailyPromptAlert(kind: .history) }
+    static var community: DailyPromptAlert { DailyPromptAlert(kind: .community) }
+    static var members: DailyPromptAlert { DailyPromptAlert(kind: .members) }
+    static var more: DailyPromptAlert { DailyPromptAlert(kind: .more) }
+    static func error(_ message: String) -> DailyPromptAlert { DailyPromptAlert(kind: .error(message)) }
+
+    var titleKey: LocalizedStringKey {
+        switch kind {
+        case .history: return L10n.DailyPrompt.historyTitle
+        case .community: return L10n.DailyPrompt.communityTitle
+        case .members: return L10n.DailyPrompt.membersTitle
+        case .more: return L10n.DailyPrompt.moreTitle
+        case .error: return L10n.Learn.errorTitle
+        }
+    }
+
+    var messageKey: LocalizedStringKey {
+        switch kind {
+        case .history: return L10n.DailyPrompt.historyMessage
+        case .community: return L10n.DailyPrompt.communityMessage
+        case .members: return L10n.DailyPrompt.membersMessage
+        case .more: return L10n.DailyPrompt.moreMessage
+        case .error: return ""
+        }
+    }
+
+    var errorMessage: String? {
+        guard case let .error(message) = kind else { return nil }
+        return message
+    }
+}
+
+
+============================================================
+FILE: Features/DailyPrompt/Views/Components/DailyPromptCards.swift
+============================================================
+import SwiftUI
+
+struct DailyPromptCommunityBanner: View {
+    let onViewCommunity: () -> Void
+
+    var body: some View {
+        VStack(spacing: SpacingTokens.sm) {
+            Text(L10n.DailyPrompt.banner)
+                .font(TypographyTokens.body)
+                .foregroundStyle(ColorTokens.textSecondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: SpacingTokens.xxl * 9)
+
+            Button(action: onViewCommunity) {
+                Text(L10n.DailyPrompt.viewCommunity)
+                    .font(TypographyTokens.cardTitle)
+                    .foregroundStyle(ColorTokens.textOnAccent)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, SpacingTokens.sm)
+                    .background(ColorTokens.accentSaved, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(SpacingTokens.lg)
+        .frame(maxWidth: .infinity)
+        .background(ColorTokens.surfaceCard, in: RoundedRectangle(cornerRadius: RadiusTokens.card))
+        .overlay {
+            RoundedRectangle(cornerRadius: RadiusTokens.card)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        }
+    }
+}
+
+struct DailyPromptPromptCard: View {
+    let prompt: DailyPrompt
+    let revealStep: Int
+    let chineseFont: ChineseFontStyle
+    let useTraditionalCharacters: Bool
+    let usesChinese: Bool
+    let onReveal: () -> Void
+    let onCompose: () -> Void
+    let onSpeak: () -> Void
+
+    var body: some View {
+        VStack(spacing: SpacingTokens.md) {
+            HStack(spacing: SpacingTokens.xs) {
+                Button(action: onCompose) {
+                    Image(systemName: "square.and.pencil")
+                        .font(TypographyTokens.cardTitle)
+                        .foregroundStyle(ColorTokens.accentSaved)
+                        .frame(width: SpacingTokens.xl, height: SpacingTokens.xl)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.DailyPrompt.typeAnswer)
+
+                Button(action: onCompose) {
+                    Text(L10n.DailyPrompt.typeAnswer)
+                        .font(TypographyTokens.body)
+                        .foregroundStyle(ColorTokens.textTertiary)
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                Button(action: onSpeak) {
+                    Image(systemName: "speaker.wave.2")
+                        .font(TypographyTokens.cardTitle)
+                        .foregroundStyle(ColorTokens.textSecondary)
+                        .frame(width: SpacingTokens.xl, height: SpacingTokens.xl)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.DailyPrompt.playAudio)
+            }
+
+            Button(action: onReveal) {
+                DailyPromptTextBlock(
+                    content: prompt.content,
+                    revealStep: revealStep,
+                    chineseFont: chineseFont,
+                    useTraditionalCharacters: useTraditionalCharacters,
+                    usesChinese: usesChinese,
+                    isPrompt: true
+                )
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(SpacingTokens.lg)
+        .frame(maxWidth: .infinity)
+        .background(ColorTokens.surfaceCard, in: RoundedRectangle(cornerRadius: RadiusTokens.card))
+        .overlay {
+            RoundedRectangle(cornerRadius: RadiusTokens.card)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        }
+    }
+}
+
+struct DailyPromptPostCard: View {
+    let post: DailyPromptPost
+    let revealStep: Int
+    let chineseFont: ChineseFontStyle
+    let useTraditionalCharacters: Bool
+    let usesChinese: Bool
+    let onReveal: () -> Void
+    let onSpeak: () -> Void
+    let onReact: () -> Void
+    let onComments: () -> Void
+    let onMore: () -> Void
+
+    var body: some View {
+        VStack(spacing: SpacingTokens.sm) {
+            HStack(spacing: SpacingTokens.xs) {
+                DailyPromptAvatar(author: post.author)
+
+                Text(post.author)
+                    .font(TypographyTokens.body.weight(.semibold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .lineLimit(1)
+
+                Spacer()
+
+                Button(action: onSpeak) {
+                    Image(systemName: "speaker.wave.2")
+                        .font(TypographyTokens.cardTitle)
+                        .foregroundStyle(ColorTokens.textSecondary)
+                        .frame(width: SpacingTokens.xl, height: SpacingTokens.xl)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.DailyPrompt.playAudio)
+
+                Menu {
+                    Button(action: onMore) {
+                        Label(L10n.DailyPrompt.moreOptions, systemImage: "ellipsis")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(TypographyTokens.cardTitle)
+                        .foregroundStyle(ColorTokens.textSecondary)
+                        .frame(width: SpacingTokens.xl, height: SpacingTokens.xl)
+                }
+                .accessibilityLabel(L10n.DailyPrompt.moreOptions)
+            }
+
+            Button(action: onReveal) {
+                DailyPromptTextBlock(
+                    content: post.content,
+                    revealStep: revealStep,
+                    chineseFont: chineseFont,
+                    useTraditionalCharacters: useTraditionalCharacters,
+                    usesChinese: usesChinese
+                )
+            }
+            .buttonStyle(.plain)
+
+            HStack(spacing: SpacingTokens.md) {
+                Button(action: onReact) {
+                    HStack(spacing: SpacingTokens.xxs) {
+                        if let reaction = post.reactions.first {
+                            Text(reaction.emoji)
+                                .font(TypographyTokens.cardTitle)
+                        } else {
+                            Image(systemName: "face.smiling")
+                                .font(TypographyTokens.cardTitle)
+                        }
+                        Text("\(post.reactionCount)")
+                            .font(TypographyTokens.caption)
+                    }
+                    .foregroundStyle(ColorTokens.textPrimary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.DailyPrompt.reaction)
+
+                Button(action: onComments) {
+                    Label("\(post.commentCount)", systemImage: "bubble.right")
+                        .font(TypographyTokens.caption)
+                        .foregroundStyle(ColorTokens.textPrimary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.DailyPrompt.comments)
+                .accessibilityValue("\(post.commentCount)")
+
+                Spacer()
+
+                timeAgoLabel(post.hoursAgo)
+            }
+            .padding(.top, SpacingTokens.xxs)
+        }
+        .padding(.horizontal, SpacingTokens.lg)
+        .padding(.vertical, SpacingTokens.md)
+        .background(ColorTokens.surfaceCard, in: RoundedRectangle(cornerRadius: RadiusTokens.card))
+        .overlay {
+            RoundedRectangle(cornerRadius: RadiusTokens.card)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        }
+    }
+
+    @ViewBuilder
+    private func timeAgoLabel(_ hours: Int) -> some View {
+        if hours == 0 {
+            Text(L10n.DailyPrompt.justNow)
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.textTertiary)
+        } else {
+            Text("\(hours) hours ago")
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.textTertiary)
+        }
+    }
+}
+
+struct DailyPromptTextBlock: View {
+    let content: DailyPromptContent
+    let revealStep: Int
+    let chineseFont: ChineseFontStyle
+    let useTraditionalCharacters: Bool
+    let usesChinese: Bool
+    var isPrompt = false
+
+    var body: some View {
+        VStack(spacing: SpacingTokens.xs) {
+            Text(content.text(useTraditional: useTraditionalCharacters))
+                .font(chineseFont.font(size: isPrompt ? TypographyTokens.learnExampleSize : TypographyTokens.learnPreviewSize))
+                .foregroundStyle(ColorTokens.textPrimary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+
+            if revealStep >= 1 {
+                Text(content.pinyin)
+                    .font(TypographyTokens.caption)
+                    .foregroundStyle(ColorTokens.accentSaved)
+                    .multilineTextAlignment(.center)
+            }
+
+            if revealStep >= 2 {
+                Text(content.meaning(useTraditional: useTraditionalCharacters, usesChinese: usesChinese))
+                    .font(TypographyTokens.body)
+                    .foregroundStyle(ColorTokens.textSecondary)
+                    .multilineTextAlignment(.center)
+            } else {
+                Text(L10n.Learn.reveal)
+                    .font(TypographyTokens.caption)
+                    .foregroundStyle(ColorTokens.textTertiary)
+                    .padding(.top, revealStep == 0 ? SpacingTokens.xxs : 0)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+    }
+}
+
+struct DailyPromptAvatar: View {
+    let author: String
+
+    var body: some View {
+        Text(String(author.prefix(1)).uppercased())
+            .font(TypographyTokens.caption)
+            .foregroundStyle(ColorTokens.textOnAccent)
+            .frame(width: SpacingTokens.xl, height: SpacingTokens.xl)
+            .background(ColorTokens.accentPreferences, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+
+============================================================
+FILE: Features/DailyPrompt/Views/Components/DailyPromptSheets.swift
+============================================================
+import SwiftUI
+
+struct DailyPromptAnswerSheet: View {
+    let prompt: String
+    let chineseFont: ChineseFontStyle
+    let onPost: (String) -> Void
+
+    @State private var answer = ""
+    @FocusState private var isAnswerFocused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SpacingTokens.md) {
+            Text(L10n.DailyPrompt.typeAnswer)
+                .font(TypographyTokens.sectionTitle)
+                .foregroundStyle(ColorTokens.textPrimary)
+
+            Text(prompt)
+                .font(chineseFont.font(size: TypographyTokens.learnPreviewSize))
+                .foregroundStyle(ColorTokens.textSecondary)
+
+            ZStack(alignment: .topLeading) {
+                TextEditor(text: $answer)
+                    .font(chineseFont.font(size: TypographyTokens.learnPreviewSize, weight: .regular))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .scrollContentBackground(.hidden)
+                    .padding(SpacingTokens.sm)
+                    .focused($isAnswerFocused)
+
+                if answer.isEmpty {
+                    Text(L10n.DailyPrompt.answerPlaceholder)
+                        .font(TypographyTokens.body)
+                        .foregroundStyle(ColorTokens.textTertiary)
+                        .padding(SpacingTokens.md)
+                        .allowsHitTesting(false)
+                }
+            }
+            .frame(minHeight: SpacingTokens.xxl * 4)
+            .background(ColorTokens.surfaceInset, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+            .accessibilityLabel(L10n.DailyPrompt.answerPlaceholder)
+
+            Button {
+                let text = answer.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !text.isEmpty else { return }
+                onPost(text)
+            } label: {
+                Text(L10n.DailyPrompt.postAnswer)
+                    .font(TypographyTokens.cardTitle)
+                    .foregroundStyle(ColorTokens.textOnAccent)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, SpacingTokens.sm)
+                    .background(ColorTokens.accentSaved, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+            }
+            .buttonStyle(.plain)
+            .disabled(answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .opacity(answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.6 : 1)
+        }
+        .padding(SpacingTokens.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(ColorTokens.surfaceCard)
+        .task {
+            isAnswerFocused = true
+        }
+    }
+}
+
+struct DailyPromptConversationSheet: View {
+    let postID: String
+    let viewModel: DailyPromptViewModel
+    let chineseFont: ChineseFontStyle
+    let useTraditionalCharacters: Bool
+    let usesChinese: Bool
+
+    @State private var selectedTab: DailyPromptSheetTab = .comments
+    @State private var commentDraft = ""
+    @FocusState private var isCommentFocused: Bool
+
+    private var post: DailyPromptPost? {
+        viewModel.post(withID: postID)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                ForEach(DailyPromptSheetTab.allCases) { tab in
+                    Button {
+                        selectedTab = tab
+                        isCommentFocused = false
+                    } label: {
+                        VStack(spacing: SpacingTokens.xs) {
+                            Text(tab.titleKey)
+                                .font(TypographyTokens.cardTitle)
+                                .foregroundStyle(selectedTab == tab ? ColorTokens.accentSaved : ColorTokens.textSecondary)
+                            Rectangle()
+                                .fill(selectedTab == tab ? ColorTokens.accentSaved : Color.clear)
+                                .frame(height: SpacingTokens.xxs)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, SpacingTokens.lg)
+            .padding(.top, SpacingTokens.xl)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(ColorTokens.borderSubtle).frame(height: 1)
+            }
+
+            if let post {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: SpacingTokens.md) {
+                        if selectedTab == .reactions {
+                            reactions(for: post)
+                        } else {
+                            comments(for: post)
+                        }
+                    }
+                    .padding(SpacingTokens.lg)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .scrollIndicators(.hidden)
+
+                if selectedTab == .comments {
+                    commentComposer
+                }
+            } else {
+                ContentUnavailableView(
+                    L10n.DailyPrompt.postUnavailable,
+                    systemImage: "text.bubble"
+                )
+            }
+        }
+        .background(ColorTokens.surfaceCard)
+    }
+
+    @ViewBuilder
+    private func reactions(for post: DailyPromptPost) -> some View {
+        if post.reactions.isEmpty {
+            Text(L10n.DailyPrompt.noReactions)
+                .font(TypographyTokens.body)
+                .foregroundStyle(ColorTokens.textTertiary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, SpacingTokens.xxl)
+        } else {
+            ForEach(post.reactions) { reaction in
+                HStack(spacing: SpacingTokens.sm) {
+                    Text(reaction.emoji)
+                        .font(TypographyTokens.sectionTitle)
+                    DailyPromptAvatar(author: reaction.author)
+                    Text(reaction.author)
+                        .font(TypographyTokens.body.weight(.semibold))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func comments(for post: DailyPromptPost) -> some View {
+        if post.comments.isEmpty {
+            Text(L10n.DailyPrompt.noComments)
+                .font(TypographyTokens.body)
+                .foregroundStyle(ColorTokens.textTertiary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, SpacingTokens.xxl)
+        } else {
+            ForEach(post.comments) { comment in
+                HStack(alignment: .top, spacing: SpacingTokens.sm) {
+                    DailyPromptAvatar(author: comment.author)
+
+                    Button {
+                        viewModel.revealComment(withID: comment.id)
+                    } label: {
+                        VStack(alignment: .leading, spacing: SpacingTokens.xs) {
+                            HStack(spacing: SpacingTokens.xs) {
+                                Text(comment.author)
+                                    .font(TypographyTokens.body.weight(.semibold))
+                                    .foregroundStyle(ColorTokens.textPrimary)
+
+                                timeAgoLabel(comment.hoursAgo)
+                            }
+
+                            DailyPromptTextBlock(
+                                content: comment.content,
+                                revealStep: viewModel.commentRevealSteps[comment.id, default: 0],
+                                chineseFont: chineseFont,
+                                useTraditionalCharacters: useTraditionalCharacters,
+                                usesChinese: usesChinese
+                            )
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var commentComposer: some View {
+        HStack(spacing: SpacingTokens.sm) {
+            TextField(L10n.DailyPrompt.addComment, text: $commentDraft, axis: .vertical)
+                .font(TypographyTokens.body)
+                .foregroundStyle(ColorTokens.textPrimary)
+                .lineLimit(1...4)
+                .padding(.horizontal, SpacingTokens.sm)
+                .padding(.vertical, SpacingTokens.xs)
+                .background(ColorTokens.surfaceInset, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+                .focused($isCommentFocused)
+                .submitLabel(.send)
+                .onSubmit(sendComment)
+
+            Button(action: sendComment) {
+                Image(systemName: "arrow.up")
+                    .font(TypographyTokens.cardTitle)
+                    .foregroundStyle(ColorTokens.textOnAccent)
+                    .frame(width: SpacingTokens.xxl, height: SpacingTokens.xxl)
+                    .background(
+                        commentDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                            ? ColorTokens.textTertiary
+                            : ColorTokens.accentSaved,
+                        in: Circle()
+                    )
+            }
+            .buttonStyle(.plain)
+            .disabled(commentDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .accessibilityLabel(L10n.DailyPrompt.sendComment)
+        }
+        .padding(.horizontal, SpacingTokens.md)
+        .padding(.vertical, SpacingTokens.sm)
+        .overlay(alignment: .top) {
+            Rectangle().fill(ColorTokens.borderSubtle).frame(height: 1)
+        }
+    }
+
+    private func sendComment() {
+        let text = commentDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        if viewModel.createComment(text: text, for: postID) {
+            commentDraft = ""
+            isCommentFocused = false
+        }
+    }
+
+    @ViewBuilder
+    private func timeAgoLabel(_ hours: Int) -> some View {
+        if hours == 0 {
+            Text(L10n.DailyPrompt.justNow)
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.textTertiary)
+        } else {
+            Text("\(hours) hours ago")
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.textTertiary)
+        }
+    }
+}
+
+
+============================================================
+FILE: Features/DailyPrompt/Views/DailyPromptView.swift
+============================================================
+import SwiftUI
+
+struct DailyPromptView: View {
+    @Environment(AppPreferences.self) private var preferences
+    @Environment(\.locale) private var locale
+    @State private var viewModel = DailyPromptViewModel()
+    @State private var speechPlayer = LearnSpeechPlayer()
+    @State private var activeSheet: DailyPromptSheet?
+    @State private var reactionTargetID: String?
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                ColorTokens.bgCanvas.ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    header
+
+                    ScrollView {
+                        LazyVStack(spacing: SpacingTokens.md) {
+                            DailyPromptCommunityBanner {
+                                viewModel.showCommunityNotice()
+                            }
+
+                            if let prompt = viewModel.prompt {
+                                DailyPromptPromptCard(
+                                    prompt: prompt,
+                                    revealStep: viewModel.promptRevealStep,
+                                    chineseFont: preferences.chineseFont,
+                                    useTraditionalCharacters: preferences.useTraditionalCharacters,
+                                    usesChinese: locale.identifier.hasPrefix("zh"),
+                                    onReveal: viewModel.revealPrompt,
+                                    onCompose: { activeSheet = .answer },
+                                    onSpeak: {
+                                        speechPlayer.speak(
+                                            prompt.content.text(useTraditional: preferences.useTraditionalCharacters),
+                                            slowly: false,
+                                            useTraditional: preferences.useTraditionalCharacters
+                                        )
+                                    }
+                                )
+                            }
+
+                            ForEach(viewModel.posts) { post in
+                                DailyPromptPostCard(
+                                    post: post,
+                                    revealStep: viewModel.postRevealSteps[post.id, default: 0],
+                                    chineseFont: preferences.chineseFont,
+                                    useTraditionalCharacters: preferences.useTraditionalCharacters,
+                                    usesChinese: locale.identifier.hasPrefix("zh"),
+                                    onReveal: { viewModel.revealPost(withID: post.id) },
+                                    onSpeak: {
+                                        speechPlayer.speak(
+                                            post.content.text(useTraditional: preferences.useTraditionalCharacters),
+                                            slowly: false,
+                                            useTraditional: preferences.useTraditionalCharacters
+                                        )
+                                    },
+                                    onReact: { reactionTargetID = post.id },
+                                    onComments: { activeSheet = .conversation(postID: post.id) },
+                                    onMore: viewModel.showMoreNotice
+                                )
+                            }
+                        }
+                        .padding(.horizontal, SpacingTokens.md)
+                        .padding(.top, SpacingTokens.sm)
+                        .padding(.bottom, SpacingTokens.xl)
+                        .frame(maxWidth: 560)
+                        .frame(maxWidth: .infinity)
+                    }
+                    .scrollIndicators(.hidden)
+                }
+
+                if let reactionTargetID {
+                    reactionPicker(for: reactionTargetID)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .zIndex(1)
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .onAppear(perform: viewModel.loadIfNeeded)
+            .sheet(item: $activeSheet) { destination in
+                sheet(for: destination)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackground(ColorTokens.surfaceCard)
+            }
+            .alert(item: $viewModel.alert) { alert in
+                let message = alert.errorMessage.map { Text(verbatim: $0) } ?? Text(alert.messageKey)
+                return Alert(
+                    title: Text(alert.titleKey),
+                    message: message,
+                    dismissButton: .default(Text(L10n.Learn.dismiss))
+                )
+            }
+        }
+    }
+
+    private var header: some View {
+        HStack {
+            Button(action: viewModel.showHistoryNotice) {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(TypographyTokens.cardTitle)
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .frame(width: SpacingTokens.xl, height: SpacingTokens.xl)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.DailyPrompt.history)
+
+            Spacer()
+
+            Text(L10n.DailyPrompt.title)
+                .font(TypographyTokens.pageTitle)
+                .foregroundStyle(ColorTokens.textPrimary)
+
+            Spacer()
+
+            Button(action: viewModel.showMembersNotice) {
+                Image(systemName: "person.2.fill")
+                    .font(TypographyTokens.cardTitle)
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .frame(width: SpacingTokens.xl, height: SpacingTokens.xl)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.DailyPrompt.members)
+        }
+        .padding(.horizontal, SpacingTokens.md)
+        .padding(.vertical, SpacingTokens.xs)
+    }
+
+    private func reactionPicker(for postID: String) -> some View {
+        ZStack(alignment: .bottom) {
+            ColorTokens.overlayScrim
+                .ignoresSafeArea()
+                .onTapGesture { reactionTargetID = nil }
+                .accessibilityLabel(L10n.DailyPrompt.dismiss)
+
+            HStack(spacing: SpacingTokens.xs) {
+                ForEach(["❤️", "👏", "💡", "😊", "🎉"], id: \.self) { emoji in
+                    Button {
+                        viewModel.addReaction(emoji, to: postID)
+                        reactionTargetID = nil
+                    } label: {
+                        Text(emoji)
+                            .font(TypographyTokens.sectionTitle)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: SpacingTokens.xxl + SpacingTokens.xl)
+                            .background(ColorTokens.surfaceElevated, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(emoji)
+                }
+
+                Button {
+                    reactionTargetID = nil
+                    viewModel.showMoreNotice()
+                } label: {
+                    Image(systemName: "plus")
+                        .font(TypographyTokens.sectionTitle)
+                        .foregroundStyle(ColorTokens.textPrimary)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: SpacingTokens.xxl + SpacingTokens.xl)
+                        .background(ColorTokens.surfaceElevated, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.DailyPrompt.moreEmojis)
+            }
+            .padding(.horizontal, SpacingTokens.sm)
+            .padding(.vertical, SpacingTokens.xs)
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay {
+                Capsule().stroke(ColorTokens.borderSubtle, lineWidth: 1)
+            }
+            .padding(.horizontal, SpacingTokens.md)
+            .padding(.bottom, SpacingTokens.md)
+        }
+        .ignoresSafeArea(edges: .bottom)
+    }
+
+    @ViewBuilder
+    private func sheet(for destination: DailyPromptSheet) -> some View {
+        switch destination {
+        case .answer:
+            if let prompt = viewModel.prompt {
+                DailyPromptAnswerSheet(
+                    prompt: prompt.content.text(useTraditional: preferences.useTraditionalCharacters),
+                    chineseFont: preferences.chineseFont,
+                    onPost: { text in
+                        if viewModel.createPost(text: text) {
+                            activeSheet = nil
+                        }
+                    }
+                )
+            }
+        case let .conversation(postID):
+            if let post = viewModel.post(withID: postID) {
+                DailyPromptConversationSheet(
+                    postID: post.id,
+                    viewModel: viewModel,
+                    chineseFont: preferences.chineseFont,
+                    useTraditionalCharacters: preferences.useTraditionalCharacters,
+                    usesChinese: locale.identifier.hasPrefix("zh")
+                )
+            }
+        }
+    }
 }
 
 
@@ -826,15 +2057,156 @@ import SwiftUI
 
 struct HomeView: View {
     var body: some View {
-        NavigationStack {
-            ZStack {
-                ColorTokens.bgCanvas.ignoresSafeArea()
-                Text(L10n.Tab.home)
-                    .font(TypographyTokens.sectionTitle)
-                    .foregroundStyle(ColorTokens.textPrimary)
-            }
-            .toolbar(.hidden, for: .navigationBar)
+        DailyPromptView()
+    }
+}
+
+
+============================================================
+FILE: Features/Learn/Data/LearnRepository.swift
+============================================================
+import Foundation
+
+protocol LearnRepositoryProtocol {
+    func fetchCards() throws -> [LearnCard]
+    func recordRating(_ rating: LearnRating, for card: LearnCard) throws
+    func undoRating(_ rating: LearnRating, for card: LearnCard) throws
+}
+
+final class MockLearnRepository: LearnRepositoryProtocol {
+    private static let knownCardIDsKey = "learn.mock.knownCardIDs"
+
+    private static let cards: [LearnCard] = [
+        LearnCard(
+            id: "study",
+            kind: .review,
+            simplified: "学习",
+            traditional: "學習",
+            pinyin: "xué xí",
+            meaning: LearnMeaning(
+                english: "to study; to learn",
+                simplifiedChinese: "学习；掌握知识",
+                traditionalChinese: "學習；掌握知識"
+            ),
+            partOfSpeech: .verb,
+            example: LearnExample(
+                id: "study-example",
+                simplifiedText: "我每天学习中文。",
+                traditionalText: "我每天學習中文。",
+                pinyin: "Wǒ měitiān xuéxí Zhōngwén.",
+                translation: "I study Chinese every day."
+            )
+        ),
+        LearnCard(
+            id: "friend",
+            kind: .review,
+            simplified: "朋友",
+            traditional: "朋友",
+            pinyin: "péng you",
+            meaning: LearnMeaning(
+                english: "friend",
+                simplifiedChinese: "朋友",
+                traditionalChinese: "朋友"
+            ),
+            partOfSpeech: .noun,
+            example: LearnExample(
+                id: "friend-example",
+                simplifiedText: "她是我的好朋友。",
+                traditionalText: "她是我的好朋友。",
+                pinyin: "Tā shì wǒ de hǎo péngyou.",
+                translation: "She is a good friend of mine."
+            )
+        ),
+        LearnCard(
+            id: "quiet",
+            kind: .new,
+            simplified: "安静",
+            traditional: "安靜",
+            pinyin: "ān jìng",
+            meaning: LearnMeaning(
+                english: "quiet; peaceful",
+                simplifiedChinese: "安静；宁静",
+                traditionalChinese: "安靜；寧靜"
+            ),
+            partOfSpeech: .adjective,
+            example: LearnExample(
+                id: "quiet-example",
+                simplifiedText: "图书馆里很安静。",
+                traditionalText: "圖書館裡很安靜。",
+                pinyin: "Túshūguǎn lǐ hěn ānjìng.",
+                translation: "It is very quiet in the library."
+            )
+        ),
+        LearnCard(
+            id: "discover",
+            kind: .new,
+            simplified: "发现",
+            traditional: "發現",
+            pinyin: "fā xiàn",
+            meaning: LearnMeaning(
+                english: "to discover; to notice",
+                simplifiedChinese: "发现；察觉",
+                traditionalChinese: "發現；察覺"
+            ),
+            partOfSpeech: .verb,
+            example: LearnExample(
+                id: "discover-example",
+                simplifiedText: "我发现了一家新咖啡馆。",
+                traditionalText: "我發現了一家新咖啡館。",
+                pinyin: "Wǒ fāxiàn le yì jiā xīn kāfēiguǎn.",
+                translation: "I found a new café."
+            )
+        ),
+        LearnCard(
+            id: "habit",
+            kind: .new,
+            simplified: "习惯",
+            traditional: "習慣",
+            pinyin: "xí guàn",
+            meaning: LearnMeaning(
+                english: "habit; to be used to",
+                simplifiedChinese: "习惯；适应",
+                traditionalChinese: "習慣；適應"
+            ),
+            partOfSpeech: .nounVerb,
+            example: LearnExample(
+                id: "habit-example",
+                simplifiedText: "早起是一个好习惯。",
+                traditionalText: "早起是一個好習慣。",
+                pinyin: "Zǎoqǐ shì yí ge hǎo xíguàn.",
+                translation: "Getting up early is a good habit."
+            )
+        )
+    ]
+
+    private let defaults: UserDefaults
+    private var knownCardIDs: Set<String>
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        self.knownCardIDs = Set(defaults.stringArray(forKey: Self.knownCardIDsKey) ?? [])
+    }
+
+    func fetchCards() throws -> [LearnCard] {
+        Self.cards.filter { !knownCardIDs.contains($0.id) }
+    }
+
+    func recordRating(_ rating: LearnRating, for card: LearnCard) throws {
+        if rating == .alreadyKnow {
+            knownCardIDs.insert(card.id)
+            persistKnownCardIDs()
         }
+    }
+
+    func undoRating(_ rating: LearnRating, for card: LearnCard) throws {
+        if rating == .alreadyKnow {
+            knownCardIDs.remove(card.id)
+            persistKnownCardIDs()
+        }
+    }
+
+    private func persistKnownCardIDs() {
+        defaults.set(Array(knownCardIDs), forKey: Self.knownCardIDsKey)
     }
 }
 
@@ -842,26 +2214,984 @@ struct HomeView: View {
 ============================================================
 FILE: Features/Learn/LearnView.swift
 ============================================================
-//
-//  LearnView.swift
-//  HanziLab
-//
-//  Created by Owen Li Murphy on 2026/12/18.
-//
-
 import SwiftUI
 
 struct LearnView: View {
+    @Environment(AppPreferences.self) private var preferences
+    @State private var viewModel = LearnViewModel()
+    @State private var speechPlayer = LearnSpeechPlayer()
+
     var body: some View {
         NavigationStack {
             ZStack {
                 ColorTokens.bgCanvas.ignoresSafeArea()
-                Text(L10n.Tab.learn)
-                    .font(TypographyTokens.sectionTitle)
-                    .foregroundStyle(ColorTokens.textPrimary)
+
+                ScrollView {
+                    VStack(spacing: SpacingTokens.md) {
+                        forYouButton
+                        LearnProgressView(viewModel: viewModel)
+                        quickToggles
+
+                        if viewModel.isPreviewVisible, !viewModel.previewCards.isEmpty {
+                            LearnPreviewQueueView(
+                                cards: viewModel.previewCards,
+                                chineseFont: preferences.chineseFont,
+                                useTraditionalCharacters: preferences.useTraditionalCharacters
+                            )
+                        }
+
+                        if let card = viewModel.currentCard {
+                            LearnFlashcardView(
+                                card: card,
+                                chineseFont: preferences.chineseFont,
+                                useTraditionalCharacters: preferences.useTraditionalCharacters,
+                                isClozeEnabled: viewModel.isClozeEnabled,
+                                isFavorite: viewModel.favoriteCardIDs.contains(card.id),
+                                revealStep: viewModel.revealStep,
+                                isClozeAnswerRevealed: viewModel.clozeAnswerRevealed,
+                                isSlowAudioEnabled: viewModel.isSlowAudioEnabled,
+                                onReveal: viewModel.reveal,
+                                onToggleClozeAnswer: viewModel.toggleClozeAnswer,
+                                onToggleFavorite: { viewModel.toggleFavorite(for: card) },
+                                onReport: viewModel.showReportPlaceholder,
+                                onToggleSlowAudio: { viewModel.isSlowAudioEnabled.toggle() },
+                                onSpeak: { slowly in
+                                    speechPlayer.speak(
+                                        card.text(useTraditional: preferences.useTraditionalCharacters),
+                                        slowly: slowly,
+                                        useTraditional: preferences.useTraditionalCharacters
+                                    )
+                                },
+                                onSwipeRating: viewModel.rateCurrentCard
+                            )
+                            .frame(minHeight: SpacingTokens.xxl * 10)
+
+                            LearnRatingBar(onRate: viewModel.rateCurrentCard)
+                        } else if viewModel.isComplete {
+                            LearnCompletionView(
+                                summary: viewModel.summary,
+                                onStartAgain: viewModel.startNewSession
+                            )
+                        } else {
+                            ProgressView()
+                                .tint(ColorTokens.accentSaved)
+                                .frame(maxWidth: .infinity, minHeight: SpacingTokens.xxl * 10)
+                        }
+
+                        if viewModel.canUndo {
+                            undoBanner
+                        }
+                    }
+                    .frame(maxWidth: 560)
+                    .padding(.horizontal, SpacingTokens.lg)
+                    .padding(.top, SpacingTokens.sm)
+                    .padding(.bottom, SpacingTokens.md)
+                    .frame(maxWidth: .infinity)
+                }
+                .scrollIndicators(.hidden)
             }
             .toolbar(.hidden, for: .navigationBar)
+            .alert(item: $viewModel.alert) { alert in
+                let message = alert.errorMessage.map { Text(verbatim: $0) } ?? Text(alert.messageKey)
+                return Alert(
+                    title: Text(alert.titleKey),
+                    message: message,
+                    dismissButton: .default(Text(L10n.Learn.dismiss))
+                )
+            }
         }
+        .onAppear(perform: viewModel.loadSessionIfNeeded)
+    }
+
+    private var forYouButton: some View {
+        Button(action: viewModel.showForYouPlaceholder) {
+            HStack(spacing: SpacingTokens.xs) {
+                Text(L10n.Learn.forYou)
+                    .font(TypographyTokens.cardTitle)
+                Image(systemName: "chevron.down")
+                    .font(TypographyTokens.caption)
+            }
+            .foregroundStyle(ColorTokens.textPrimary)
+            .padding(.horizontal, SpacingTokens.md)
+            .padding(.vertical, SpacingTokens.xs)
+            .background(ColorTokens.surfaceCard, in: Capsule())
+            .overlay {
+                Capsule()
+                    .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+            }
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+        .accessibilityHint(L10n.Learn.forYouPlaceholder)
+    }
+
+    private var quickToggles: some View {
+        HStack(spacing: SpacingTokens.xs) {
+            Button {
+                viewModel.isClozeEnabled.toggle()
+            } label: {
+                Label(L10n.Learn.cloze, systemImage: viewModel.isClozeEnabled ? "text.quote" : "text.alignleft")
+                    .font(TypographyTokens.caption)
+                    .foregroundStyle(viewModel.isClozeEnabled ? ColorTokens.accentReview : ColorTokens.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, SpacingTokens.xs)
+                    .background(
+                        viewModel.isClozeEnabled ? ColorTokens.surfaceElevated : ColorTokens.surfaceCard,
+                        in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                    )
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                viewModel.isPreviewVisible.toggle()
+            } label: {
+                Label(
+                    L10n.Learn.preview,
+                    systemImage: viewModel.isPreviewVisible ? "rectangle.compress.vertical" : "rectangle.expand.vertical"
+                )
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.textSecondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, SpacingTokens.xs)
+                .background(ColorTokens.surfaceCard, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var undoBanner: some View {
+        HStack(spacing: SpacingTokens.sm) {
+            Text(viewModel.undoMessageKey)
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.textSecondary)
+            Spacer()
+            Button(action: viewModel.undoLastAction) {
+                Text(L10n.Learn.undo)
+                    .font(TypographyTokens.cardTitle)
+                    .foregroundStyle(ColorTokens.accentSaved)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, SpacingTokens.md)
+        .padding(.vertical, SpacingTokens.xs)
+        .background(ColorTokens.surfaceCard, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+        .overlay {
+            RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        }
+    }
+}
+
+
+============================================================
+FILE: Features/Learn/Models/LearnModels.swift
+============================================================
+import SwiftUI
+
+enum LearnCardKind: String, Identifiable, Equatable {
+    case review
+    case new
+
+    var id: String { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .review: return L10n.Learn.review
+        case .new: return L10n.Learn.new
+        }
+    }
+}
+
+struct LearnExample: Identifiable, Equatable {
+    let id: String
+    let simplifiedText: String
+    let traditionalText: String
+    let pinyin: String
+    let translation: String
+
+    func text(useTraditional: Bool) -> String {
+        useTraditional ? traditionalText : simplifiedText
+    }
+}
+
+struct LearnMeaning: Equatable {
+    let english: String
+    let simplifiedChinese: String
+    let traditionalChinese: String
+
+    func text(useTraditional: Bool, usesChinese: Bool) -> String {
+        guard usesChinese else { return english }
+        return useTraditional ? traditionalChinese : simplifiedChinese
+    }
+}
+
+enum LearnPartOfSpeech: Equatable {
+    case noun
+    case verb
+    case adjective
+    case nounVerb
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .noun: return L10n.Learn.partOfSpeechNoun
+        case .verb: return L10n.Learn.partOfSpeechVerb
+        case .adjective: return L10n.Learn.partOfSpeechAdjective
+        case .nounVerb: return L10n.Learn.partOfSpeechNounVerb
+        }
+    }
+}
+
+struct LearnCard: Identifiable, Equatable {
+    let id: String
+    let kind: LearnCardKind
+    let simplified: String
+    let traditional: String
+    let pinyin: String
+    let meaning: LearnMeaning
+    let partOfSpeech: LearnPartOfSpeech
+    let example: LearnExample
+
+    func text(useTraditional: Bool) -> String {
+        useTraditional ? traditional : simplified
+    }
+}
+
+enum LearnRating: String, CaseIterable, Identifiable, Hashable {
+    case stillLearning
+    case almostGotIt
+    case learned
+    case alreadyKnow
+
+    var id: String { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .stillLearning: return L10n.Learn.stillLearning
+        case .almostGotIt: return L10n.Learn.almostGotIt
+        case .learned: return L10n.Learn.learned
+        case .alreadyKnow: return L10n.Learn.alreadyKnow
+        }
+    }
+
+    var subtitleKey: LocalizedStringKey {
+        switch self {
+        case .stillLearning: return L10n.Learn.stillLearningSubtitle
+        case .almostGotIt: return L10n.Learn.almostGotItSubtitle
+        case .learned: return L10n.Learn.learnedSubtitle
+        case .alreadyKnow: return L10n.Learn.alreadyKnowSubtitle
+        }
+    }
+}
+
+struct LearnSessionSummary {
+    let completedCount: Int
+    let reviewCount: Int
+    let newCount: Int
+    let alreadyKnownCount: Int
+}
+
+
+============================================================
+FILE: Features/Learn/ViewModels/LearnViewModel.swift
+============================================================
+import Observation
+import Foundation
+import SwiftUI
+
+@Observable
+final class LearnViewModel {
+    private struct Snapshot {
+        let queue: [LearnCard]
+        let completedCardIDs: Set<String>
+        let outcomes: [String: LearnRating]
+        let repeatCounts: [String: [LearnRating: Int]]
+        let revealStep: Int
+        let clozeAnswerRevealed: Bool
+    }
+
+    private struct LastAction {
+        let card: LearnCard
+        let rating: LearnRating
+        let snapshot: Snapshot
+    }
+
+    private let repository: LearnRepositoryProtocol
+    private var allCards: [LearnCard] = []
+    private var queue: [LearnCard] = []
+    private var completedCardIDs: Set<String> = []
+    private var outcomes: [String: LearnRating] = [:]
+    private var repeatCounts: [String: [LearnRating: Int]] = [:]
+    private var lastAction: LastAction?
+    private(set) var hasLoaded = false
+
+    var revealStep = 0
+    var isClozeEnabled = false
+    var isPreviewVisible = true
+    var isSlowAudioEnabled = false
+    var clozeAnswerRevealed = false
+    var favoriteCardIDs: Set<String> = []
+    var alert: LearnAlert?
+
+    init(repository: LearnRepositoryProtocol = MockLearnRepository()) {
+        self.repository = repository
+    }
+
+    var currentCard: LearnCard? { queue.first }
+    var previewCards: [LearnCard] { Array(queue.prefix(5)) }
+    var isComplete: Bool { hasLoaded && queue.isEmpty }
+    var totalCount: Int { allCards.count }
+    var completedCount: Int { completedCardIDs.count }
+    var reviewCount: Int { allCards.filter { $0.kind == .review }.count }
+    var newCount: Int { allCards.filter { $0.kind == .new }.count }
+    var completedReviewCount: Int {
+        completedCardIDs.filter { id in allCards.first { $0.id == id }?.kind == .review }.count
+    }
+    var completedNewCount: Int {
+        completedCardIDs.filter { id in allCards.first { $0.id == id }?.kind == .new }.count
+    }
+    var canUndo: Bool { lastAction != nil }
+    var undoMessageKey: LocalizedStringKey {
+        lastAction?.rating == .alreadyKnow ? L10n.Learn.undoKnownMessage : L10n.Learn.undoRatingMessage
+    }
+
+    var summary: LearnSessionSummary {
+        LearnSessionSummary(
+            completedCount: completedCount,
+            reviewCount: completedReviewCount,
+            newCount: completedNewCount,
+            alreadyKnownCount: outcomes.values.filter { $0 == .alreadyKnow }.count
+        )
+    }
+
+    func loadSessionIfNeeded() {
+        guard !hasLoaded else { return }
+        startNewSession()
+    }
+
+    func startNewSession() {
+        do {
+            allCards = try repository.fetchCards()
+            queue = allCards
+            completedCardIDs = []
+            outcomes = [:]
+            repeatCounts = [:]
+            lastAction = nil
+            revealStep = 0
+            clozeAnswerRevealed = false
+            hasLoaded = true
+        } catch {
+            alert = .error(error.localizedDescription)
+        }
+    }
+
+    func reveal(_ step: Int) {
+        revealStep = min(max(step, 0), 2)
+        clozeAnswerRevealed = false
+    }
+
+    func toggleClozeAnswer() {
+        clozeAnswerRevealed.toggle()
+    }
+
+    func toggleFavorite(for card: LearnCard) {
+        if favoriteCardIDs.contains(card.id) {
+            favoriteCardIDs.remove(card.id)
+        } else {
+            favoriteCardIDs.insert(card.id)
+        }
+    }
+
+    func rateCurrentCard(_ rating: LearnRating) {
+        guard let card = currentCard else { return }
+        let snapshot = Snapshot(
+            queue: queue,
+            completedCardIDs: completedCardIDs,
+            outcomes: outcomes,
+            repeatCounts: repeatCounts,
+            revealStep: revealStep,
+            clozeAnswerRevealed: clozeAnswerRevealed
+        )
+
+        do {
+            try repository.recordRating(rating, for: card)
+        } catch {
+            alert = .error(error.localizedDescription)
+            return
+        }
+
+        lastAction = LastAction(card: card, rating: rating, snapshot: snapshot)
+        queue.removeFirst()
+
+        let previousRepeats = repeatCounts[card.id, default: [:]][rating, default: 0]
+        if (rating == .stillLearning || rating == .almostGotIt) && previousRepeats == 0 {
+            var cardRepeatCounts = repeatCounts[card.id, default: [:]]
+            cardRepeatCounts[rating, default: 0] += 1
+            repeatCounts[card.id] = cardRepeatCounts
+            if rating == .almostGotIt, !queue.isEmpty {
+                queue.insert(card, at: min(1, queue.count))
+            } else {
+                queue.append(card)
+            }
+        } else {
+            completedCardIDs.insert(card.id)
+            outcomes[card.id] = rating
+        }
+
+        revealStep = 0
+        clozeAnswerRevealed = false
+    }
+
+    func undoLastAction() {
+        guard let action = lastAction else { return }
+        do {
+            try repository.undoRating(action.rating, for: action.card)
+        } catch {
+            alert = .error(error.localizedDescription)
+            return
+        }
+
+        queue = action.snapshot.queue
+        completedCardIDs = action.snapshot.completedCardIDs
+        outcomes = action.snapshot.outcomes
+        repeatCounts = action.snapshot.repeatCounts
+        revealStep = action.snapshot.revealStep
+        clozeAnswerRevealed = action.snapshot.clozeAnswerRevealed
+        lastAction = nil
+    }
+
+    func showForYouPlaceholder() {
+        alert = .forYou
+    }
+
+    func showReportPlaceholder() {
+        alert = .report
+    }
+}
+
+struct LearnAlert: Identifiable {
+    enum Kind {
+        case forYou
+        case report
+        case error(String)
+    }
+
+    let id = UUID()
+    let kind: Kind
+
+    static var forYou: LearnAlert { LearnAlert(kind: .forYou) }
+    static var report: LearnAlert { LearnAlert(kind: .report) }
+    static func error(_ message: String) -> LearnAlert { LearnAlert(kind: .error(message)) }
+
+    var titleKey: LocalizedStringKey {
+        switch kind {
+        case .forYou: return L10n.Learn.forYou
+        case .report: return L10n.Learn.reportTitle
+        case .error: return L10n.Learn.errorTitle
+        }
+    }
+
+    var messageKey: LocalizedStringKey {
+        switch kind {
+        case .forYou: return L10n.Learn.forYouPlaceholder
+        case .report: return L10n.Learn.reportPlaceholder
+        case .error: return ""
+        }
+    }
+
+    var errorMessage: String? {
+        guard case let .error(message) = kind else { return nil }
+        return message
+    }
+}
+
+
+============================================================
+FILE: Features/Learn/Views/Components/LearnCompletionView.swift
+============================================================
+import SwiftUI
+
+struct LearnCompletionView: View {
+    let summary: LearnSessionSummary
+    let onStartAgain: () -> Void
+
+    private let columns = [GridItem(.flexible()), GridItem(.flexible())]
+
+    var body: some View {
+        VStack(spacing: SpacingTokens.lg) {
+            Image(systemName: "checkmark")
+                .font(TypographyTokens.sectionTitle)
+                .foregroundStyle(ColorTokens.textOnAccent)
+                .frame(width: SpacingTokens.xxl * 2, height: SpacingTokens.xxl * 2)
+                .background(ColorTokens.accentLearned, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+
+            VStack(spacing: SpacingTokens.xs) {
+                Text(L10n.Learn.finishedTitle)
+                    .font(TypographyTokens.sectionTitle)
+                    .foregroundStyle(ColorTokens.textPrimary)
+                Text(L10n.Learn.finishedSubtitle)
+                    .font(TypographyTokens.body)
+                    .foregroundStyle(ColorTokens.textSecondary)
+            }
+
+            LazyVGrid(columns: columns, spacing: SpacingTokens.sm) {
+                summaryStat(value: summary.completedCount, title: L10n.Learn.completed)
+                summaryStat(value: summary.reviewCount, title: L10n.Learn.reviewCompleted)
+                summaryStat(value: summary.newCount, title: L10n.Learn.newCompleted)
+                summaryStat(value: summary.alreadyKnownCount, title: L10n.Learn.knownCompleted)
+            }
+
+            Button(action: onStartAgain) {
+                Text(L10n.Learn.startAgain)
+                    .font(TypographyTokens.cardTitle)
+                    .foregroundStyle(ColorTokens.textOnAccent)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, SpacingTokens.sm)
+                    .background(ColorTokens.accentLearned, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(SpacingTokens.lg)
+        .frame(maxWidth: .infinity)
+        .background(ColorTokens.surfaceCard, in: RoundedRectangle(cornerRadius: RadiusTokens.card))
+        .overlay {
+            RoundedRectangle(cornerRadius: RadiusTokens.card)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        }
+    }
+
+    private func summaryStat(value: Int, title: LocalizedStringKey) -> some View {
+        VStack(spacing: SpacingTokens.xxs) {
+            Text("\(value)")
+                .font(TypographyTokens.statDisplay)
+                .foregroundStyle(ColorTokens.textPrimary)
+                .monospacedDigit()
+            Text(title)
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.textSecondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(SpacingTokens.sm)
+        .background(ColorTokens.surfaceInset, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+    }
+}
+
+
+============================================================
+FILE: Features/Learn/Views/Components/LearnFlashcardView.swift
+============================================================
+import AVFoundation
+import SwiftUI
+
+struct LearnFlashcardView: View {
+    let card: LearnCard
+    let chineseFont: ChineseFontStyle
+    let useTraditionalCharacters: Bool
+    let isClozeEnabled: Bool
+    let isFavorite: Bool
+    let revealStep: Int
+    let isClozeAnswerRevealed: Bool
+    let isSlowAudioEnabled: Bool
+    let onReveal: (Int) -> Void
+    let onToggleClozeAnswer: () -> Void
+    let onToggleFavorite: () -> Void
+    let onReport: () -> Void
+    let onToggleSlowAudio: () -> Void
+    let onSpeak: (Bool) -> Void
+    let onSwipeRating: (LearnRating) -> Void
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        VStack(spacing: SpacingTokens.md) {
+            HStack {
+                Text(card.kind.titleKey)
+                    .font(TypographyTokens.caption)
+                    .foregroundStyle(card.kind == .review ? ColorTokens.accentReview : ColorTokens.accentLearned)
+                    .padding(.horizontal, SpacingTokens.sm)
+                    .padding(.vertical, SpacingTokens.xxs)
+                    .background(ColorTokens.surfaceInset, in: Capsule())
+
+                Spacer()
+
+                Button(action: onToggleFavorite) {
+                    Image(systemName: isFavorite ? "bookmark.fill" : "bookmark")
+                        .foregroundStyle(isFavorite ? ColorTokens.accentSaved : ColorTokens.textSecondary)
+                }
+                .accessibilityLabel(L10n.Learn.favorite)
+                .buttonStyle(.plain)
+
+                Button(action: onReport) {
+                    Image(systemName: "flag")
+                        .foregroundStyle(ColorTokens.textSecondary)
+                }
+                .accessibilityLabel(L10n.Learn.report)
+                .buttonStyle(.plain)
+            }
+
+            HStack(spacing: SpacingTokens.xs) {
+                ForEach(0..<3) { step in
+                    Button {
+                        onReveal(step)
+                    } label: {
+                        Capsule()
+                            .fill(revealStep >= step ? ColorTokens.accentSaved : ColorTokens.borderSubtle)
+                            .frame(width: revealStep == step ? SpacingTokens.md : SpacingTokens.xs, height: SpacingTokens.xxs)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(L10n.Learn.reveal))
+                    .accessibilityValue(Text("\(step + 1)"))
+                }
+            }
+
+            VStack(spacing: SpacingTokens.sm) {
+                Text(card.text(useTraditional: useTraditionalCharacters))
+                    .font(chineseFont.font(size: TypographyTokens.learnHanziDisplaySize, weight: .medium))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
+
+                if revealStep >= 1 {
+                    Text(card.pinyin)
+                        .font(TypographyTokens.learnPinyin)
+                        .foregroundStyle(ColorTokens.accentSaved)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
+
+                if revealStep >= 2 {
+                    Text(card.partOfSpeech.titleKey)
+                        .font(TypographyTokens.caption)
+                        .foregroundStyle(ColorTokens.textSecondary)
+                        .padding(.horizontal, SpacingTokens.sm)
+                        .padding(.vertical, SpacingTokens.xxs)
+                        .background(ColorTokens.surfaceInset, in: Capsule())
+
+                    Text(card.meaning.text(
+                        useTraditional: useTraditionalCharacters,
+                        usesChinese: locale.identifier.hasPrefix("zh")
+                    ))
+                    .font(TypographyTokens.body)
+                    .foregroundStyle(ColorTokens.textSecondary)
+                    .multilineTextAlignment(.center)
+
+                    exampleSection
+                        .padding(SpacingTokens.sm)
+                        .frame(maxWidth: .infinity)
+                        .background(ColorTokens.surfaceInset, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+                } else {
+                    Button {
+                        onReveal(revealStep + 1)
+                    } label: {
+                        Label(L10n.Learn.reveal, systemImage: "hand.tap")
+                            .font(TypographyTokens.caption)
+                            .foregroundStyle(ColorTokens.textTertiary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            HStack(spacing: SpacingTokens.sm) {
+                Button {
+                    onSpeak(isSlowAudioEnabled)
+                } label: {
+                    Label(card.pinyin, systemImage: "speaker.wave.2")
+                        .font(TypographyTokens.caption)
+                        .foregroundStyle(ColorTokens.textSecondary)
+                }
+                .buttonStyle(.plain)
+
+                Button(action: onToggleSlowAudio) {
+                    Text(L10n.Learn.slowAudioRate)
+                        .font(TypographyTokens.caption)
+                        .foregroundStyle(isSlowAudioEnabled ? ColorTokens.accentPreferences : ColorTokens.textTertiary)
+                        .padding(.horizontal, SpacingTokens.xs)
+                        .padding(.vertical, SpacingTokens.xxs)
+                        .background(isSlowAudioEnabled ? ColorTokens.surfaceElevated : Color.clear, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.Learn.slowAudio)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(SpacingTokens.md)
+        .background(ColorTokens.surfaceCard, in: RoundedRectangle(cornerRadius: RadiusTokens.card))
+        .overlay {
+            RoundedRectangle(cornerRadius: RadiusTokens.card)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: SpacingTokens.md)
+                .onEnded { value in
+                    if value.translation.width <= -SpacingTokens.xxl * 2 {
+                        onSwipeRating(.stillLearning)
+                    } else if value.translation.width >= SpacingTokens.xxl * 2 {
+                        onSwipeRating(.learned)
+                    } else if value.translation.height <= -SpacingTokens.xxl * 2 {
+                        onSwipeRating(.almostGotIt)
+                    }
+                }
+        )
+    }
+
+    private var exampleSection: some View {
+        VStack(spacing: SpacingTokens.xs) {
+            Text(L10n.Learn.example)
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.textTertiary)
+
+            Text(exampleText)
+                .font(chineseFont.font(size: TypographyTokens.learnExampleSize, weight: .regular))
+                .foregroundStyle(ColorTokens.textPrimary)
+                .multilineTextAlignment(.center)
+
+            if showsClozeAnswerButton {
+                Button(action: onToggleClozeAnswer) {
+                    Label(L10n.Learn.showAnswer, systemImage: "eye")
+                        .font(TypographyTokens.caption)
+                        .foregroundStyle(ColorTokens.accentReview)
+                }
+                .buttonStyle(.plain)
+            }
+
+            Text(card.example.pinyin)
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.accentSaved)
+                .multilineTextAlignment(.center)
+
+            Text(card.example.translation)
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.textSecondary)
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    private var showsClozeAnswerButton: Bool {
+        isClozeEnabled && card.kind == .review && !isClozeAnswerRevealed
+    }
+
+    private var exampleText: String {
+        let text = card.example.text(useTraditional: useTraditionalCharacters)
+        guard showsClozeAnswerButton else { return text }
+        return text.replacingOccurrences(
+            of: card.text(useTraditional: useTraditionalCharacters),
+            with: "＿＿"
+        )
+    }
+}
+
+
+============================================================
+FILE: Features/Learn/Views/Components/LearnPreviewQueueView.swift
+============================================================
+import SwiftUI
+
+struct LearnPreviewQueueView: View {
+    let cards: [LearnCard]
+    let chineseFont: ChineseFontStyle
+    let useTraditionalCharacters: Bool
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: SpacingTokens.md) {
+                ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
+                    VStack(spacing: SpacingTokens.xxs) {
+                        Text(card.text(useTraditional: useTraditionalCharacters))
+                            .font(chineseFont.font(size: TypographyTokens.learnPreviewSize, weight: index == 0 ? .semibold : .regular))
+                            .foregroundStyle(index == 0 ? ColorTokens.textPrimary : ColorTokens.textTertiary)
+                        Circle()
+                            .fill(card.kind == .review ? ColorTokens.accentReview : ColorTokens.accentLearned)
+                            .frame(width: SpacingTokens.xxs, height: SpacingTokens.xxs)
+                            .opacity(index == 0 ? 1 : 0.6)
+                    }
+                    .frame(minWidth: SpacingTokens.xxl)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(card.text(useTraditional: useTraditionalCharacters))
+                    .accessibilityValue(Text(card.kind.titleKey))
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .scrollIndicators(.hidden)
+        .padding(.vertical, SpacingTokens.xxs)
+    }
+}
+
+
+============================================================
+FILE: Features/Learn/Views/Components/LearnProgressView.swift
+============================================================
+import SwiftUI
+
+struct LearnProgressView: View {
+    let viewModel: LearnViewModel
+
+    private var totalCount: Int { max(viewModel.totalCount, 1) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SpacingTokens.xs) {
+            HStack {
+                Text(L10n.Learn.progress)
+                    .font(TypographyTokens.caption)
+                    .foregroundStyle(ColorTokens.textSecondary)
+                Spacer()
+                HStack(spacing: SpacingTokens.xxs) {
+                    Text("\(viewModel.completedCount)")
+                        .foregroundStyle(ColorTokens.accentLearned)
+                    Text("/")
+                        .foregroundStyle(ColorTokens.textTertiary)
+                    Text("\(viewModel.totalCount)")
+                        .foregroundStyle(ColorTokens.textSecondary)
+                }
+                .font(TypographyTokens.cardTitle)
+                .monospacedDigit()
+            }
+
+            GeometryReader { geometry in
+                HStack(spacing: 0) {
+                    Rectangle()
+                        .fill(ColorTokens.accentReview)
+                        .frame(width: geometry.size.width * CGFloat(viewModel.completedReviewCount) / CGFloat(totalCount))
+                    Rectangle()
+                        .fill(ColorTokens.accentLearned)
+                        .frame(width: geometry.size.width * CGFloat(viewModel.completedNewCount) / CGFloat(totalCount))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(ColorTokens.surfaceInset)
+                .clipShape(Capsule())
+            }
+            .frame(height: SpacingTokens.xs)
+
+            HStack(spacing: SpacingTokens.md) {
+                legendItem(
+                    title: L10n.Learn.review,
+                    completed: viewModel.completedReviewCount,
+                    total: viewModel.reviewCount,
+                    color: ColorTokens.accentReview
+                )
+                legendItem(
+                    title: L10n.Learn.new,
+                    completed: viewModel.completedNewCount,
+                    total: viewModel.newCount,
+                    color: ColorTokens.accentLearned
+                )
+                Spacer()
+            }
+        }
+    }
+
+    private func legendItem(title: LocalizedStringKey, completed: Int, total: Int, color: Color) -> some View {
+        HStack(spacing: SpacingTokens.xxs) {
+            Circle()
+                .fill(color)
+                .frame(width: SpacingTokens.xxs, height: SpacingTokens.xxs)
+            Text(title)
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.textTertiary)
+            Text("\(completed)/\(total)")
+                .font(TypographyTokens.caption)
+                .foregroundStyle(ColorTokens.textSecondary)
+                .monospacedDigit()
+        }
+    }
+}
+
+
+============================================================
+FILE: Features/Learn/Views/Components/LearnRatingBar.swift
+============================================================
+import SwiftUI
+
+struct LearnRatingBar: View {
+    let onRate: (LearnRating) -> Void
+
+    var body: some View {
+        VStack(spacing: SpacingTokens.xs) {
+            HStack(spacing: SpacingTokens.xs) {
+                ForEach([LearnRating.stillLearning, .almostGotIt, .learned]) { rating in
+                    Button {
+                        onRate(rating)
+                    } label: {
+                        VStack(spacing: SpacingTokens.xxs) {
+                            Text(rating.titleKey)
+                                .font(TypographyTokens.caption)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                            Text(rating.subtitleKey)
+                                .font(TypographyTokens.caption)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .opacity(0.85)
+                        }
+                        .foregroundStyle(foregroundColor(for: rating))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, SpacingTokens.sm)
+                        .background(backgroundColor(for: rating), in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            Button {
+                onRate(.alreadyKnow)
+            } label: {
+                HStack(spacing: SpacingTokens.xs) {
+                    Image(systemName: "checkmark.seal")
+                    VStack(spacing: SpacingTokens.xxs) {
+                        Text(LearnRating.alreadyKnow.titleKey)
+                            .font(TypographyTokens.caption)
+                        Text(LearnRating.alreadyKnow.subtitleKey)
+                            .font(TypographyTokens.caption)
+                            .foregroundStyle(ColorTokens.textTertiary)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "arrow.uturn.backward")
+                        .foregroundStyle(ColorTokens.textTertiary)
+                }
+                .foregroundStyle(ColorTokens.textSecondary)
+                .padding(.horizontal, SpacingTokens.md)
+                .padding(.vertical, SpacingTokens.xs)
+                .frame(maxWidth: .infinity)
+                .background(ColorTokens.surfaceInset, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+                .overlay {
+                    RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                        .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+                }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func backgroundColor(for rating: LearnRating) -> Color {
+        switch rating {
+        case .stillLearning: return ColorTokens.ratingStill
+        case .almostGotIt: return ColorTokens.ratingAlmost
+        case .learned: return ColorTokens.ratingLearned
+        case .alreadyKnow: return ColorTokens.surfaceInset
+        }
+    }
+
+    private func foregroundColor(for rating: LearnRating) -> Color {
+        rating == .almostGotIt ? ColorTokens.ratingAlmostForeground : ColorTokens.textOnAccent
+    }
+}
+
+
+============================================================
+FILE: Features/Learn/Views/Components/LearnSpeechPlayer.swift
+============================================================
+import AVFoundation
+
+@MainActor
+final class LearnSpeechPlayer {
+    private let synthesizer = AVSpeechSynthesizer()
+
+    func speak(_ text: String, slowly: Bool, useTraditional: Bool) {
+        synthesizer.stopSpeaking(at: .immediate)
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = AVSpeechSynthesisVoice(language: useTraditional ? "zh-TW" : "zh-CN")
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * (slowly ? 0.8 : 1)
+        synthesizer.speak(utterance)
     }
 }
 
@@ -3148,8 +5478,1144 @@ FILE: Resources/Localizable.xcstrings
     "OK" : {
 
     },
+    "%lld hours ago" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hours ago"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 小时前"
+          }
+        }
+      }
+    },
     "owenmurphy2022" : {
 
+    },
+    "dailyPrompt.addComment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a comment"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加评论"
+          }
+        }
+      }
+    },
+    "dailyPrompt.answerPlaceholder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write your answer in Chinese..."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用中文写下你的回答……"
+          }
+        }
+      }
+    },
+    "dailyPrompt.banner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share your answer and see 60+ other Chinese learners' responses to today's prompt."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享你的回答，看看其他 60 多位中文学习者对今日问题的回应。"
+          }
+        }
+      }
+    },
+    "dailyPrompt.comments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comments"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "评论"
+          }
+        }
+      }
+    },
+    "dailyPrompt.community.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Community responses are coming soon."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "社区回答即将开放。"
+          }
+        }
+      }
+    },
+    "dailyPrompt.community.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View community"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看社区"
+          }
+        }
+      }
+    },
+    "dailyPrompt.dismiss" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
+    "dailyPrompt.error.postNotFound" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The response could not be found."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到这条回答。"
+          }
+        }
+      }
+    },
+    "dailyPrompt.history" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prompt history"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提问历史"
+          }
+        }
+      }
+    },
+    "dailyPrompt.history.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past daily prompts will be available here."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "往期每日问题即将在这里开放。"
+          }
+        }
+      }
+    },
+    "dailyPrompt.history.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prompt history"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提问历史"
+          }
+        }
+      }
+    },
+    "dailyPrompt.justNow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "just now"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刚刚"
+          }
+        }
+      }
+    },
+    "dailyPrompt.members" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Community members"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "社区成员"
+          }
+        }
+      }
+    },
+    "dailyPrompt.members.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More than 60 learners are active today."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天有 60 多位学习者参与。"
+          }
+        }
+      }
+    },
+    "dailyPrompt.members.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Community members"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "社区成员"
+          }
+        }
+      }
+    },
+    "dailyPrompt.more.message" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More options will be available soon."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多选项即将开放。"
+          }
+        }
+      }
+    },
+    "dailyPrompt.more.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More options"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多选项"
+          }
+        }
+      }
+    },
+    "dailyPrompt.moreEmojis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More reactions"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多表情"
+          }
+        }
+      }
+    },
+    "dailyPrompt.moreOptions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More options"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多选项"
+          }
+        }
+      }
+    },
+    "dailyPrompt.noComments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No comments yet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有评论"
+          }
+        }
+      }
+    },
+    "dailyPrompt.noReactions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reactions yet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有回应"
+          }
+        }
+      }
+    },
+    "dailyPrompt.playAudio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play audio"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读"
+          }
+        }
+      }
+    },
+    "dailyPrompt.postAnswer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post answer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发布回答"
+          }
+        }
+      }
+    },
+    "dailyPrompt.postUnavailable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This response is no longer available."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这条回答已不可用。"
+          }
+        }
+      }
+    },
+    "dailyPrompt.reaction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "React"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回应"
+          }
+        }
+      }
+    },
+    "dailyPrompt.reactions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reactions"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回应"
+          }
+        }
+      }
+    },
+    "dailyPrompt.sendComment" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send comment"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送评论"
+          }
+        }
+      }
+    },
+    "dailyPrompt.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily prompt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日提问"
+          }
+        }
+      }
+    },
+    "dailyPrompt.typeAnswer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type your answer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写下你的回答"
+          }
+        }
+      }
+    },
+    "dailyPrompt.viewCommunity" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Community"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看社区"
+          }
+        }
+      }
+    },
+    "learn.audio.slow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slow audio 0.8×"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "慢速朗读 0.8×"
+          }
+        }
+      }
+    },
+    "learn.audio.rate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0.8×"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0.8×"
+          }
+        }
+      }
+    },
+    "learn.cloze" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloze"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "挖空"
+          }
+        }
+      }
+    },
+    "learn.dismiss" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "知道了"
+          }
+        }
+      }
+    },
+    "learn.error.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to load your session"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载学习内容"
+          }
+        }
+      }
+    },
+    "learn.example" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example sentence"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例句"
+          }
+        }
+      }
+    },
+    "learn.favorite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save this word"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收藏此词"
+          }
+        }
+      }
+    },
+    "learn.forYou" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For You"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为你推荐"
+          }
+        }
+      }
+    },
+    "learn.forYou.placeholder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your personalized learning feed is coming soon."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个性化学习内容即将推出。"
+          }
+        }
+      }
+    },
+    "learn.finished.completed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cards completed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成卡片"
+          }
+        }
+      }
+    },
+    "learn.finished.new" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New words"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新词"
+          }
+        }
+      }
+    },
+    "learn.finished.known" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already known"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已掌握"
+          }
+        }
+      }
+    },
+    "learn.finished.review" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review cards"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复习卡片"
+          }
+        }
+      }
+    },
+    "learn.finished.startAgain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start another session"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再学一组"
+          }
+        }
+      }
+    },
+    "learn.finished.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nice work—your queue is clear."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本组已全部完成，继续保持。"
+          }
+        }
+      }
+    },
+    "learn.finished.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session complete"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本组完成"
+          }
+        }
+      }
+    },
+    "learn.kind.new" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新词"
+          }
+        }
+      }
+    },
+    "learn.kind.review" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复习"
+          }
+        }
+      }
+    },
+    "learn.progress" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's progress"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日进度"
+          }
+        }
+      }
+    },
+    "learn.rating.almost" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almost Got It"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差一点记住"
+          }
+        }
+      }
+    },
+    "learn.rating.almost.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review shortly"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍后再复习"
+          }
+        }
+      }
+    },
+    "learn.rating.known" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already Know · Don't Show Again"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已掌握 · 不再出现"
+          }
+        }
+      }
+    },
+    "learn.rating.known.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanently skip this word"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久跳过此词"
+          }
+        }
+      }
+    },
+    "learn.rating.learned" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learned"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记住了"
+          }
+        }
+      }
+    },
+    "learn.rating.learned.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next SRS interval"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常间隔复习"
+          }
+        }
+      }
+    },
+    "learn.rating.still" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still Learning"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还在学习"
+          }
+        }
+      }
+    },
+    "learn.rating.still.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeat this round"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本轮稍后再现"
+          }
+        }
+      }
+    },
+    "learn.report" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a correction"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反馈纠错"
+          }
+        }
+      }
+    },
+    "learn.report.placeholder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Word feedback will be available here soon."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词条纠错功能即将推出。"
+          }
+        }
+      }
+    },
+    "learn.report.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggest a correction"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词条纠错"
+          }
+        }
+      }
+    },
+    "learn.preview" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview queue"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览队列"
+          }
+        }
+      }
+    },
+    "learn.partOfSpeech.adjective" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adjective"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "形容词"
+          }
+        }
+      }
+    },
+    "learn.partOfSpeech.noun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noun"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名词"
+          }
+        }
+      }
+    },
+    "learn.partOfSpeech.nounVerb" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noun / verb"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名词 / 动词"
+          }
+        }
+      }
+    },
+    "learn.partOfSpeech.verb" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verb"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "动词"
+          }
+        }
+      }
+    },
+    "learn.reveal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to reveal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点逐层揭示"
+          }
+        }
+      }
+    },
+    "learn.showAnswer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show answer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示答案"
+          }
+        }
+      }
+    },
+    "learn.undo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销"
+          }
+        }
+      }
+    },
+    "learn.undo.knownMessage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked as already known."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已标记为掌握。"
+          }
+        }
+      }
+    },
+    "learn.undo.ratingMessage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating saved."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "评分已记录。"
+          }
+        }
+      }
     },
     "profile.preferences.subtitle" : {
       "localizations" : {

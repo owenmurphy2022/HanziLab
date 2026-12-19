@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreFoundation
 
 enum TypographyTokens {
     /// 大数字统计（例如 2 / 92 / 67 / 0）
@@ -15,4 +16,10 @@ enum TypographyTokens {
     static let caption = Font.system(.caption, design: .default).weight(.medium)
     /// 汉字大号展示（后续学习页可扩展自定义字体）
     static let hanziDisplay = Font.system(size: 56, weight: .medium, design: .serif)
+    static let learnHanziDisplaySize: CGFloat = 56
+    static let learnPreviewSize: CGFloat = 16
+    static let learnExampleSize: CGFloat = 18
+    static let learnPinyin = Font.system(.title3, design: .rounded).weight(.semibold)
+    static let learnPreview = Font.system(.callout, design: .serif)
+    static let learnExample = Font.system(.body, design: .serif)
 }

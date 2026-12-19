@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark" data-font="serif">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>HanziLab · Reading（最终原型）</title>
+<style>
+  :root {
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-hanzi-default: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-hanzi-kai: "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", serif;
+    --font-hanzi-serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+    --font-hanzi: var(--font-hanzi-serif);
+
+    --workspace-bg: #120F0F;
+    --bg-canvas: #1B1717;
+    --surface-card: #2A2524;
+    --surface-inset: #221E1D;
+    --surface-elevated: #342F2E;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --surface-tab-bar: #221E1E;
+    --surface-tab-active: #3D2D2E;
+
+    --text-primary: #F5F2F0;
+    --text-secondary: #B0A7A2;
+    --text-tertiary: #7A716D;
+
+    --accent-coral: #EE6262;
+    --accent-saved: #EE5550;
+    --accent-learned: #45A878;
+    --accent-streak: #FF7A00;
+    --accent-reading: #C24E56;
+    --pinyin-color: #E86A68;
+
+    --shadow-phone: 0 28px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: var(--workspace-bg);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  /* Phone Frame */
+  .phone-frame {
+    width: 393px;
+    height: 852px;
+    max-width: 100vw;
+    max-height: 100vh;
+    background: var(--bg-canvas);
+    border-radius: 44px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-phone);
+  }
+
+  @media (max-width: 440px) {
+    body { background: var(--bg-canvas); align-items: stretch; }
+    .phone-frame {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  /* Status Bar */
+  .ios-status {
+    height: 48px;
+    padding: 14px 26px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .ios-time {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .ios-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .battery-pill {
+    width: 26px;
+    height: 12.5px;
+    border-radius: 4px;
+    background: #45C466;
+    color: #0B1B0F;
+    font-size: 8.5px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .battery-pill::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 3.5px;
+    width: 2px;
+    height: 5px;
+    border-radius: 0 2px 2px 0;
+    background: rgba(255, 255, 255, 0.45);
+  }
+
+  /* App Header */
+  .app-header {
+    height: 44px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .app-header-title {
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+  .header-left, .header-right {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+  }
+  .header-left { left: 14px; }
+  .header-right { right: 14px; }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--text-primary);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .icon-btn:active { background: rgba(255, 255, 255, 0.08); }
+  .icon-btn.speaking { color: var(--accent-coral); }
+
+  /* Sub Tabs (Stories / Sentences) */
+  .sub-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+  .sub-tab {
+    padding: 12px 0 11px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    position: relative;
+    transition: color 0.15s ease;
+  }
+  .sub-tab.active {
+    color: var(--accent-coral);
+  }
+  .sub-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2.5px;
+    background: var(--accent-coral);
+  }
+
+  /* Scrollable Content */
+  .scroll-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scrollbar-width: none;
+  }
+  .scroll-body::-webkit-scrollbar { display: none; }
+
+  /* Story List Card */
+  .story-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    text-align: left;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .story-card:active {
+    transform: scale(0.985);
+    background: #302A29;
+  }
+  .story-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .date-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+  .read-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--accent-coral);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .read-dot.unread {
+    background: transparent;
+    border: 1.5px solid var(--text-tertiary);
+    color: transparent;
+  }
+  .story-card-title {
+    font-family: var(--font-ui);
+    font-size: 17.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+  }
+  .story-card-excerpt {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  /* Story Detail View */
+  .detail-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scrollbar-width: none;
+  }
+  .detail-wrap::-webkit-scrollbar { display: none; }
+
+  .detail-en {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin: 0;
+  }
+  .detail-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin: -6px 0 0;
+    color: var(--text-primary);
+  }
+
+  .meta-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-card);
+    color: var(--text-secondary);
+  }
+  .chip.hsk {
+    color: var(--accent-streak);
+    border-color: rgba(255, 122, 0, 0.38);
+    background: rgba(255, 122, 0, 0.12);
+  }
+  .chip.green {
+    color: var(--accent-learned);
+    border-color: rgba(69, 168, 120, 0.38);
+    background: rgba(69, 168, 120, 0.12);
+  }
+
+  .tap-mode-pill {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .detail-body {
+    font-size: 18px;
+    line-height: 1.85;
+    color: var(--text-primary);
+    letter-spacing: 0.015em;
+    margin: 4px 0 6px;
+  }
+  .hl-word {
+    border-bottom: 1.5px dashed rgba(238, 98, 98, 0.55);
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background 0.15s ease;
+  }
+  .hl-word.active, .hl-word:active {
+    background: rgba(238, 98, 98, 0.22);
+  }
+
+  .lookup-box {
+    background: var(--surface-card);
+    border: 1px solid var(--accent-coral);
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    animation: fadeUp 0.16s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .lookup-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+  .lookup-hanzi { font-size: 17px; font-weight: 700; }
+  .lookup-py { color: var(--pinyin-color); font-size: 13px; font-weight: 600; margin-left: 6px; }
+  .btn-add-word {
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--accent-learned);
+    color: #fff;
+  }
+  .btn-add-word.added {
+    background: var(--surface-inset);
+    color: var(--accent-learned);
+    border: 1px solid rgba(69, 168, 120, 0.5);
+  }
+
+  .learning-words-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .word-tile-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .word-tile {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 11px;
+    border-radius: 12px;
+    background: rgba(194, 78, 86, 0.14);
+    border: 1px solid rgba(238, 98, 98, 0.35);
+    color: var(--accent-coral);
+    font-family: var(--font-hanzi);
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .word-tile.selected {
+    background: var(--accent-coral);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .detail-footer {
+    padding: 12px 18px 26px;
+    background: linear-gradient(to top, var(--bg-canvas) 75%, transparent);
+    flex-shrink: 0;
+  }
+
+  /* Primary Read Button */
+  .btn-read {
+    width: 100%;
+    height: 48px;
+    border-radius: 16px;
+    background: var(--accent-coral);
+    color: #fff;
+    font-size: 15.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .btn-read:active { transform: scale(0.985); }
+  .btn-read.done {
+    background: #332E2D;
+    color: var(--accent-learned);
+    border: 1px solid rgba(69, 168, 120, 0.4);
+  }
+
+  /* Sentence Card */
+  .sentence-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 16px 18px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sentence-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sentence-zh {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--text-primary);
+    margin: 0;
+    cursor: pointer;
+  }
+  .sentence-py {
+    font-size: 13.5px;
+    line-height: 1.48;
+    color: var(--pinyin-color);
+    font-style: italic;
+    margin: 0;
+    animation: fadeUp 0.16s ease;
+  }
+  .sentence-en {
+    font-size: 13.5px;
+    line-height: 1.48;
+    color: #DED7D2;
+    margin: 0;
+    animation: fadeUp 0.16s ease;
+  }
+  .structure-box {
+    background: var(--surface-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: 13px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    animation: fadeUp 0.18s ease;
+  }
+  .structure-box b {
+    color: var(--text-primary);
+  }
+  .structure-box code {
+    color: var(--accent-coral);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+  }
+
+  .tap-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent-coral);
+    align-self: flex-start;
+    padding: 2px 0;
+  }
+
+  /* Authentic 4-Tab Bar */
+  .tab-bar {
+    height: 76px;
+    padding: 6px 10px 18px;
+    background: var(--surface-tab-bar);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    flex-shrink: 0;
+  }
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--text-secondary);
+  }
+  .tab-item.active { color: var(--accent-saved); }
+  .tab-capsule {
+    width: 54px;
+    height: 30px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+  }
+  .tab-item.active .tab-capsule { background: var(--surface-tab-active); }
+  .tab-label { font-size: 10.5px; font-weight: 600; }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    top: 98px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    background: rgba(245, 242, 240, 0.95);
+    color: #1B1717;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 40;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="toast" id="toast"></div>
+
+    <!-- Status Bar -->
+    <div class="ios-status">
+      <div class="ios-time">
+        <span>07:18</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M21 3L3 10.5l7.5 3L13.5 21 21 3z" transform="rotate(-12 12 12)"/>
+        </svg>
+      </div>
+      <div class="ios-icons">
+        <svg width="16" height="10" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+          <rect x="0" y="7" width="3" height="4" rx="1"/>
+          <rect x="4.5" y="5" width="3" height="6" rx="1"/>
+          <rect x="9" y="2.5" width="3" height="8.5" rx="1"/>
+          <rect x="13.5" y="0" width="3" height="11" rx="1"/>
+        </svg>
+        <div class="battery-pill">90</div>
+      </div>
+    </div>
+
+    <!-- Dynamic App Area -->
+    <div id="app" style="flex:1;min-height:0;display:flex;flex-direction:column;"></div>
+
+    <!-- 4-Tab Bar (shown on Reading root only) -->
+    <nav class="tab-bar" id="tabBar" aria-label="Main Tabs">
+      <div class="tab-item">
+        <div class="tab-capsule">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.8V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.8"/></svg>
+        </div>
+        <span class="tab-label">首页</span>
+      </div>
+      <div class="tab-item">
+        <div class="tab-capsule">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg>
+        </div>
+        <span class="tab-label">学习</span>
+      </div>
+      <div class="tab-item active">
+        <div class="tab-capsule">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 016.5 3H11a2 2 0 012 2v14.5a.5.5 0 01-.78.41A5.2 5.2 0 009.5 19H6.5A2.5 2.5 0 014 16.5v-11zM13 5a2 2 0 012-2h2.5A2.5 2.5 0 0120 5.5v11a2.5 2.5 0 01-2.5 2.5h-3a5.2 5.2 0 00-2.72.91.5.5 0 01-.78-.41V5z"/></svg>
+        </div>
+        <span class="tab-label">阅读</span>
+      </div>
+      <div class="tab-item">
+        <div class="tab-capsule">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.5-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
+        </div>
+        <span class="tab-label">我</span>
+      </div>
+    </nav>
+  </div>
+
+<script>
+(() => {
+  const VOCAB = {
+    "瘫痪": { py: "tān huàn", lvl: "HSK 6", def: "原指身体麻痹，引申为系统、交通或网络完全中断停摆。" },
+    "无济于事": { py: "wú jì yú shì", lvl: "HSK 6", def: "对事情没有任何帮助或益处（书面语/正式口语）。" },
+    "干脆": { py: "gān cuì", lvl: "HSK 5", def: "索性；直接了当地做出决定。" },
+    "脱离": { py: "tuō lí", lvl: "HSK 6", def: "离开某种环境、状态或联系。" },
+    "久违": { py: "jiǔ wéi", lvl: "HSK 7–9", def: "好久没见面或好久没体验到。" }
+  };
+
+  const STORIES = [
+    {
+      id: "internet-down",
+      date: "TODAY",
+      title: "断网的下午",
+      titleEn: "THE DAY THE INTERNET WENT DOWN",
+      hsk: "HSK 6 推荐",
+      duration: "约 2 分钟",
+      newWords: 5,
+      read: true,
+      excerpt: "今天下午，我正准备在线提交一份紧急的工作报告，屏幕右下角的网络图标却突然变成了感叹号。我反复重启路由器，结果依…",
+      rawBody: "今天下午，我正准备在线提交一份紧急的工作报告，屏幕右下角的网络图标却突然变成了感叹号。我反复重启路由器，结果依然无济于事，打电话询问客服才得知整个区域的网络都瘫痪了。起初我感到无比焦虑，但既然什么事也做不了，我干脆放下手机，走出门去散步。街道两旁的咖啡馆里，大家不再低头刷手机，而是坐在一起面对面地聊天、喝茶。那一刻，我突然意识到，偶尔脱离网络的世界，反而能让人体会到久违的平静与真实。",
+      words: ["瘫痪", "无济于事", "干脆", "脱离", "久违"]
+    },
+    {
+      id: "cheap-meal",
+      date: "DEC 19",
+      title: "最便宜的美味",
+      titleEn: "THE CHEAPEST DELICACY",
+      hsk: "HSK 5 推荐",
+      duration: "约 2 分钟",
+      newWords: 4,
+      read: true,
+      excerpt: "月末我的预算十分紧张，走进餐厅时，只能仔细寻找菜单上最便宜的菜。那是一碗价格低廉的青菜蛋花汤面，甚至连肉末都没…",
+      rawBody: "月末我的预算十分紧张，走进餐厅时，只能仔细寻找菜单上最便宜的菜。那是一碗价格低廉的青菜蛋花汤面，甚至连肉末都没有。然而当热气腾腾的面端上桌时，淡淡的葱花香让我瞬间放松下来。喝下第一口汤，暖意立刻传遍全身。原来，真正能安慰人心的美味，并不一定昂贵。",
+      words: ["瘫痪"]
+    },
+    {
+      id: "rainy-carpool",
+      date: "DEC 18",
+      title: "雨夜拼车",
+      titleEn: "SHARING A RIDE IN THE RAIN",
+      hsk: "HSK 5 推荐",
+      duration: "约 2 分钟",
+      newWords: 3,
+      read: true,
+      excerpt: "深夜的街头下起了大雨，我站在路边等了很久都没打到车。正当感到绝望时，一位同样撑着伞的陌生人凑过来，询问是否可…",
+      rawBody: "深夜的街头下起了大雨，我站在路边等了很久都没打到车。正当我感到绝望时，一位同样撑着伞的陌生人凑过来，询问是否可以一起拼车。车程不算长，但我们在车里聊起各自在陌生城市打拼的经历。下车道别时，雨似乎也没那么冷了。",
+      words: ["瘫痪"]
+    },
+    {
+      id: "moving-sofa",
+      date: "DEC 17",
+      title: "搬沙发上楼",
+      titleEn: "CARRYING THE SOFA UPSTAIRS",
+      hsk: "HSK 5 推荐",
+      duration: "约 2 分钟",
+      newWords: 4,
+      read: true,
+      excerpt: "今天我和朋友一起把一张重达百斤的实木沙发搬进新家。这栋旧楼没有电梯，我们只能咬着牙走楼梯上去。楼道十分狭窄，刚…",
+      rawBody: "今天我和朋友一起把一张重达百斤的实木沙发搬进新家。这栋旧楼没有电梯，我们只能咬着牙走楼梯上去。楼道十分狭窄，转弯时差点卡住。虽然累得满头大汗，但把沙发稳稳放在客厅那一刻，我们俩都忍不住笑出了声。",
+      words: ["瘫痪"]
+    },
+    {
+      id: "lost-umbrella",
+      date: "DEC 16",
+      title: "丢失的雨伞",
+      titleEn: "THE LOST UMBRELLA",
+      hsk: "HSK 4 推荐",
+      duration: "约 1 分钟",
+      newWords: 2,
+      read: true,
+      excerpt: "昨晚离开地铁站时，我才发现把跟了我三年的黑伞落在了车厢里…",
+      rawBody: "昨晚离开地铁站时，我才发现把跟了我三年的黑伞落在了车厢里。外面下着小雨，我只好快步跑回家。虽然有点舍不得，但也许它正好帮到了一位忘记带伞的陌生人。",
+      words: ["瘫痪"]
+    }
+  ];
+
+  const SENTENCES = [
+    {
+      id: "s1",
+      date: "DEC 19 · 6 PM",
+      zh: "按照公司的惯例，每年年底都会举行一次表彰大会，以肯定员工们的辛勤付出。",
+      py: "Ànzhào gōngsī de guànlì, měinián niándǐ dōuhuì jǔxíng yícì biǎozhāng dàhuì, yǐ kěndìng yuángōngmen de xīnqín fùchū.",
+      en: "According to company convention, an awards ceremony is held at the end of every year to acknowledge the hard work of the employees.",
+      pattern: "按照……（惯例），……，以……（目的）",
+      note: "「以 + 动词」偏书面正式，表达「为了……」。",
+      step: 0, // 0 = zh only, 1 = +pinyin, 2 = +translation + structure
+      read: false
+    },
+    {
+      id: "s2",
+      date: "DEC 19 · 12 PM",
+      zh: "虽然大家都对他那种整天唠叨个没完的脾气感到厌烦，但他自己却毫无察觉。",
+      py: "Suīrán dàjiā dōu duì tā nàzhǒng zhěngtiān lāodao gè méiwán de píqì gǎndào yànfán, dàn tā zìjǐ què háowú chájué.",
+      en: "Although everyone is annoyed by his habit of nagging endlessly all day, he himself is completely unaware of it.",
+      pattern: "虽然……对……感到……，但……却……",
+      note: "「毫无 + 动词/名词」表示「一点也没有」，如毫无察觉、毫无办法。",
+      step: 0,
+      read: false
+    },
+    {
+      id: "s3",
+      date: "DEC 18 · 6 PM",
+      zh: "由于双方始终无法达成共识，这起合同纠纷最终只能通过法律程序解决。",
+      py: "Yóuyú shuāngfāng shǐzhōng wúfǎ dáchéng gòngshí, zhè qǐ hétong jiūfēn zuìzhōng zhǐnéng tōngguò fǎlǜ chéngxù jiějué.",
+      en: "Because the two sides were unable to reach a consensus, this contract dispute could ultimately only be resolved through legal proceedings.",
+      pattern: "由于……，……最终只能通过……解决",
+      note: "量词「起」常用于案件、事故、纠纷，如「这起合同纠纷」。",
+      step: 0,
+      read: false
+    },
+    {
+      id: "s4",
+      date: "DEC 18 · 12 PM",
+      zh: "解决眼下的贫困问题已成为政府当前的当务之急。",
+      py: "Jiějué yǎnxià de pínkùn wèntí yǐ chéngwéi zhèngfǔ dāngqián de dāngwù zhī jí.",
+      en: "Solving the immediate problem of poverty has become the government's top priority.",
+      pattern: "……已成为……的当务之急",
+      note: "成语「当务之急」指当前任务中最急切需要解决的事。",
+      step: 0,
+      read: false
+    }
+  ];
+
+  const state = {
+    subTab: "stories",       // "stories" | "sentences"
+    activeStoryId: null,     // null = list view, string = detail view
+    selectedWord: null,
+    savedWords: new Set(["瘫痪"])
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1700);
+  }
+
+  function speak(text, btn) {
+    if (btn) {
+      btn.classList.add("speaking");
+      setTimeout(() => btn.classList.remove("speaking"), 700);
+    }
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "zh-CN";
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+    showToast("正在朗读");
+  }
+
+  const ico = {
+    check: `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+    checkBtn: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke="#EE6262" stroke-width="2.4"/></svg>`,
+    chevRight: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-tertiary)"><path d="M9 18l6-6-6-6"/></svg>`,
+    back: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>`,
+    speaker: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.6 5.6a9 9 0 010 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+    eye: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>`
+  };
+
+  function highlightStory(text, words) {
+    let out = text;
+    words.forEach(w => {
+      if (!VOCAB[w]) return;
+      const cls = state.selectedWord === w ? "hl-word active" : "hl-word";
+      out = out.replace(w, `<span class="${cls}" data-word="${w}">${w}</span>`);
+    });
+    return out;
+  }
+
+  function renderRoot() {
+    const app = document.getElementById("app");
+    const tabBar = document.getElementById("tabBar");
+    tabBar.style.display = "grid";
+
+    const listHTML = state.subTab === "stories"
+      ? STORIES.map(st => `
+          <button class="story-card" data-open-story="${st.id}">
+            <div class="story-card-top">
+              <span class="date-badge">
+                <span class="read-dot ${st.read ? "" : "unread"}">${ico.check}</span>
+                ${st.date}
+              </span>
+              ${ico.chevRight}
+            </div>
+            <h3 class="story-card-title">${st.title}</h3>
+            <p class="story-card-excerpt">${st.excerpt}</p>
+          </button>
+        `).join("")
+      : SENTENCES.map(s => `
+          <article class="sentence-card">
+            <div class="sentence-top">
+              <span class="date-badge">
+                <span class="read-dot ${s.read ? "" : "unread"}">${ico.check}</span>
+                ${s.date}
+              </span>
+              <button class="icon-btn" style="width:28px;height:28px;color:var(--text-secondary);" data-speak-sent="${s.id}" aria-label="Play sentence">
+                ${ico.speaker}
+              </button>
+            </div>
+            <p class="sentence-zh" data-step-sent="${s.id}">${s.zh}</p>
+            ${s.step >= 1 ? `<p class="sentence-py">${s.py}</p>` : ""}
+            ${s.step >= 2 ? `
+              <p class="sentence-en">${s.en}</p>
+              <div class="structure-box">
+                <b>结构拆解：</b><code>${s.pattern}</code><br/>
+                ${s.note}
+              </div>
+              <button class="btn-read ${s.read ? "done" : ""}" data-read-sent="${s.id}">
+                ${s.read ? `✓ Read` : `${ico.checkBtn} Read`}
+              </button>
+            ` : `
+              <button class="tap-link" data-step-sent="${s.id}">
+                ${ico.eye}
+                <span>${s.step === 0 ? "Tap for pinyin" : "Tap for translation"}</span>
+              </button>
+            `}
+          </article>
+        `).join("");
+
+    app.innerHTML = `
+      <header class="app-header">
+        <div class="app-header-title">Reading</div>
+      </header>
+      <div class="sub-tabs">
+        <button class="sub-tab ${state.subTab === "stories" ? "active" : ""}" data-sub="stories">Stories</button>
+        <button class="sub-tab ${state.subTab === "sentences" ? "active" : ""}" data-sub="sentences">Sentences</button>
+      </div>
+      <main class="scroll-body">${listHTML}</main>
+    `;
+
+    app.querySelectorAll("[data-sub]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.subTab = btn.dataset.sub;
+        render();
+      });
+    });
+
+    app.querySelectorAll("[data-open-story]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeStoryId = btn.dataset.openStory;
+        state.selectedWord = null;
+        render();
+      });
+    });
+
+    app.querySelectorAll("[data-speak-sent]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const s = SENTENCES.find(x => x.id === btn.dataset.speakSent);
+        if (s) speak(s.zh, btn);
+      });
+    });
+
+    app.querySelectorAll("[data-step-sent]").forEach(el => {
+      el.addEventListener("click", () => {
+        const s = SENTENCES.find(x => x.id === el.dataset.stepSent);
+        if (!s) return;
+        s.step = (s.step + 1) % 3;
+        render();
+      });
+    });
+
+    app.querySelectorAll("[data-read-sent]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const s = SENTENCES.find(x => x.id === btn.dataset.readSent);
+        if (!s) return;
+        s.read = true;
+        showToast("已标记为已读");
+        render();
+      });
+    });
+  }
+
+  function renderStoryDetail(story) {
+    const app = document.getElementById("app");
+    const tabBar = document.getElementById("tabBar");
+    tabBar.style.display = "none";
+
+    const info = state.selectedWord ? VOCAB[state.selectedWord] : null;
+    const isSaved = state.selectedWord && state.savedWords.has(state.selectedWord);
+
+    app.innerHTML = `
+      <header class="app-header">
+        <div class="header-left">
+          <button class="icon-btn" id="backToListBtn" aria-label="Back">${ico.back}</button>
+        </div>
+        <div class="app-header-title">Story</div>
+        <div class="header-right">
+          <button class="icon-btn" id="speakStoryBtn" aria-label="Play story">${ico.speaker}</button>
+        </div>
+      </header>
+
+      <main class="detail-wrap">
+        <p class="detail-en">${story.titleEn}</p>
+        <h1 class="detail-title">${story.title}</h1>
+
+        <div class="meta-chips">
+          <span class="chip hsk">${story.hsk}</span>
+          <span class="chip">${story.duration}</span>
+          <span class="chip green">生词 ${story.newWords} 个</span>
+        </div>
+
+        <button class="tap-mode-pill" id="tapModeBtn">
+          <span style="color:var(--accent-coral);font-weight:800;">文<sub>A</sub></span>
+          <span>Tap: characters</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+
+        <div class="detail-body">${highlightStory(story.rawBody, story.words)}</div>
+
+        ${info ? `
+          <div class="lookup-box">
+            <div class="lookup-top">
+              <div>
+                <span class="lookup-hanzi">${state.selectedWord}</span>
+                <span class="lookup-py">${info.py}</span>
+                <span class="chip hsk" style="margin-left:4px;padding:2px 7px;font-size:10px;">${info.lvl}</span>
+              </div>
+              <button class="btn-add-word ${isSaved ? "added" : ""}" id="toggleSaveWordBtn">
+                ${isSaved ? "✓ 已在词库" : "+ 加入学习"}
+              </button>
+            </div>
+            <div style="color:var(--text-secondary);">${info.def}</div>
+          </div>
+        ` : ""}
+
+        <div class="learning-words-label">WORDS YOU'RE LEARNING IN THIS STORY</div>
+        <div class="word-tile-row">
+          ${story.words.map(w => `
+            <button class="word-tile ${state.selectedWord === w ? "selected" : ""}" data-word="${w}">${w}</button>
+          `).join("")}
+        </div>
+      </main>
+
+      <div class="detail-footer">
+        <button class="btn-read ${story.read ? "done" : ""}" id="markStoryReadBtn">
+          ${story.read ? `✓ Read` : `${ico.checkBtn} Read`}
+        </button>
+      </div>
+    `;
+
+    document.getElementById("backToListBtn").addEventListener("click", () => {
+      state.activeStoryId = null;
+      state.selectedWord = null;
+      render();
+    });
+
+    document.getElementById("speakStoryBtn").addEventListener("click", (e) => {
+      speak(story.rawBody, e.currentTarget);
+    });
+
+    document.getElementById("tapModeBtn").addEventListener("click", () => {
+      showToast("点击文中划线词可查释义");
+    });
+
+    app.querySelectorAll("[data-word]").forEach(el => {
+      el.addEventListener("click", () => {
+        const w = el.dataset.word;
+        state.selectedWord = state.selectedWord === w ? null : w;
+        render();
+      });
+    });
+
+    const saveBtn = document.getElementById("toggleSaveWordBtn");
+    if (saveBtn) {
+      saveBtn.addEventListener("click", () => {
+        const w = state.selectedWord;
+        if (state.savedWords.has(w)) {
+          state.savedWords.delete(w);
+          showToast(`已移出词库：${w}`);
+        } else {
+          state.savedWords.add(w);
+          showToast(`已加入词库：${w}`);
+        }
+        render();
+      });
+    }
+
+    document.getElementById("markStoryReadBtn").addEventListener("click", () => {
+      story.read = !story.read;
+      showToast(story.read ? "已标记故事为已读" : "已取消已读标记");
+      render();
+    });
+  }
+
+  function render() {
+    if (state.activeStoryId) {
+      const story = STORIES.find(s => s.id === state.activeStoryId);
+      if (story) {
+        renderStoryDetail(story);
+        return;
+      }
+    }
+    renderRoot();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@ import Observation
 import SwiftUI
 
 enum ProfileRoute: Hashable {
+    case reading
     case streakHistory
     case settings
 }

@@ -22,4 +22,13 @@ enum TypographyTokens {
     static let learnPinyin = Font.system(.title3, design: .rounded).weight(.semibold)
     static let learnPreview = Font.system(.callout, design: .serif)
     static let learnExample = Font.system(.body, design: .serif)
+
+    static let readingStoryTitle = Font.system(.title3, design: .default).weight(.bold)
+    static let readingEnglishSubtitle = Font.system(.caption, design: .default).weight(.semibold)
+    static let readingMeta = Font.system(.caption, design: .default).weight(.semibold)
+    static let readingBodySize: CGFloat = 18
+    static let readingSentenceSize: CGFloat = 17
+    static let readingWordSize: CGFloat = 16
+    static let readingPinyin = Font.system(.subheadline, design: .rounded).weight(.medium)
+    static let readingStructure = Font.system(.caption, design: .default)
 }

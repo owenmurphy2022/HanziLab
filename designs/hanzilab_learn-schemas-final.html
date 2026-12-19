@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark" data-font="serif" data-script="hans" data-lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HanziLab · 最终学习页设计</title>
+<style>
+  /* =========================
+     1. HanziLab Design Tokens
+     Exact hexes preserved
+  ========================== */
+  :root {
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-rounded: "SF Pro Rounded", ui-rounded, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    --font-hanzi-default: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-hanzi-kai: "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", "DFKai-SB", serif;
+    --font-hanzi-serif: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", Georgia, serif;
+    --font-hanzi: var(--font-hanzi-serif);
+    --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+    --radius-icon: 14px;
+    --radius-card: 24px;
+    --radius-pill: 999px;
+
+    /* Dark theme (default) */
+    --workspace-bg: #120F0F;
+    --workspace-panel: #1D1919;
+    --workspace-border: #332D2C;
+    --bezel-outer: #2A2524;
+    --bezel-ring: #4A4240;
+
+    --bg-canvas: #1B1717;
+    --surface-card: #2C2827;
+    --surface-inset: #221E1D;
+    --surface-elevated: #363130;
+    --border-subtle: #463F3E;
+    --surface-tab-bar: #221E1E;
+    --surface-tab-active: #3D2D2E;
+
+    --text-primary: #F5F2F0;
+    --text-secondary: #A8A09C;
+    --text-tertiary: #7A716D;
+    --text-on-accent: #FFFFFF;
+
+    --accent-streak: #FF7A00;
+    --accent-review: #86549E;
+    --accent-learned: #45A878;
+    --accent-saved: #EE5550;
+    --accent-reading: #C24E56;
+    --accent-pref: #458F97;
+
+    /* Accessible WCAG AA/AAA solid rating button colors */
+    --btn-still-bg: #C93A35;
+    --btn-still-fg: #FFFFFF;
+    --btn-almost-bg: #F5B73B;
+    --btn-almost-fg: #1C1917;
+    --btn-learned-bg: #2D8056;
+    --btn-learned-fg: #FFFFFF;
+
+    /* Soft semantic tokens */
+    --soft-still-bg: #3B2626;
+    --soft-still-border: rgba(255, 128, 122, 0.45);
+    --soft-still-fg: #FF807A;
+    --soft-almost-bg: #3A3122;
+    --soft-almost-border: rgba(245, 183, 59, 0.45);
+    --soft-almost-fg: #F5B73B;
+    --soft-learned-bg: #22352C;
+    --soft-learned-border: rgba(91, 196, 144, 0.45);
+    --soft-learned-fg: #5BC490;
+    --soft-hide-bg: #252221;
+    --soft-hide-border: #4C4442;
+    --soft-hide-fg: #C5BDB9;
+
+    --shadow-phone: 0 28px 80px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  html[data-theme="classic"] {
+    --workspace-bg: #EAE5DE;
+    --workspace-panel: #F6F3EE;
+    --workspace-border: #D9D1C7;
+    --bezel-outer: #23201F;
+    --bezel-ring: #524B47;
+
+    --bg-canvas: #F7F5F2;
+    --surface-card: #FFFFFF;
+    --surface-inset: #F1EDE7;
+    --surface-elevated: #ECE7E0;
+    --border-subtle: #E6E0DA;
+    --surface-tab-bar: #FFFFFF;
+    --surface-tab-active: #F2E3E4;
+
+    --text-primary: #1C1917;
+    --text-secondary: #665E5A;
+    --text-tertiary: #968C87;
+
+    --accent-streak: #F06E00;
+    --accent-review: #7B4B94;
+    --accent-learned: #389A6A;
+    --accent-saved: #E34A45;
+    --accent-reading: #B3464E;
+    --accent-pref: #387F87;
+
+    --btn-still-bg: #C93A35;
+    --btn-still-fg: #FFFFFF;
+    --btn-almost-bg: #F0AD2E;
+    --btn-almost-fg: #1C1917;
+    --btn-learned-bg: #2D8056;
+    --btn-learned-fg: #FFFFFF;
+
+    --soft-still-bg: #FBEAEA;
+    --soft-still-border: rgba(184, 50, 46, 0.35);
+    --soft-still-fg: #B8322E;
+    --soft-almost-bg: #FDF3DF;
+    --soft-almost-border: rgba(140, 86, 0, 0.32);
+    --soft-almost-fg: #8C5600;
+    --soft-learned-bg: #E8F5EE;
+    --soft-learned-border: rgba(38, 112, 75, 0.35);
+    --soft-learned-fg: #26704B;
+    --soft-hide-bg: #EFECE7;
+    --soft-hide-border: #D9D1C7;
+    --soft-hide-fg: #57504C;
+
+    --shadow-phone: 0 24px 60px rgba(45, 34, 24, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08);
+    --shadow-card: 0 6px 20px rgba(45, 34, 24, 0.08);
+  }
+
+  html[data-font="default"] { --font-hanzi: var(--font-hanzi-default); }
+  html[data-font="kai"] { --font-hanzi: var(--font-hanzi-kai); }
+  html[data-font="serif"] { --font-hanzi: var(--font-hanzi-serif); }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    font-family: var(--font-ui);
+    background: var(--workspace-bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+
+  /* =========================
+     2. Sticky Studio Header
+  ========================== */
+  .studio-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    background: color-mix(in srgb, var(--workspace-panel) 90%, transparent);
+    border-bottom: 1px solid var(--workspace-border);
+    padding: 12px 20px;
+  }
+
+  .header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent-saved);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-hanzi);
+    font-size: 19px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-saved) 35%, transparent);
+  }
+
+  .brand-text h1 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .final-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent-learned) 18%, transparent);
+    color: var(--accent-learned);
+    border: 1px solid color-mix(in srgb, var(--accent-learned) 40%, transparent);
+  }
+
+  .brand-text p {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin: 2px 0 0;
+  }
+
+  .global-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill-group {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+  }
+
+  .pill-btn {
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+  }
+
+  .pill-btn.active {
+    background: var(--accent-saved);
+    color: #fff;
+  }
+
+  /* =========================
+     3. Main Workspace Grid
+  ========================== */
+  .workspace {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  @media (max-width: 980px) {
+    .workspace {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    .inspector-col {
+      width: 100%;
+      max-width: 760px;
+    }
+  }
+
+  /* =========================
+     4. iPhone Device Mockup (390×820)
+  ========================== */
+  .phone-wrap {
+    position: sticky;
+    top: 84px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  @media (max-width: 980px) {
+    .phone-wrap { position: static; }
+  }
+
+  .phone-frame {
+    width: 390px;
+    max-width: 100%;
+    height: 820px;
+    border-radius: 52px;
+    padding: 11px;
+    background: linear-gradient(155deg, var(--bezel-ring), var(--bezel-outer) 35%, #161313);
+    box-shadow: var(--shadow-phone);
+    position: relative;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 42px;
+    background: var(--bg-canvas);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: background 0.25s ease;
+  }
+
+  .ios-status {
+    height: 48px;
+    padding: 14px 26px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 5;
+  }
+
+  .ios-time {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    width: 60px;
+  }
+
+  .dynamic-island {
+    width: 116px;
+    height: 30px;
+    background: #000;
+    border-radius: 999px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 10px;
+  }
+
+  .ios-icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-primary);
+  }
+
+  .battery-pill {
+    width: 24px;
+    height: 12px;
+    border: 1.5px solid var(--text-primary);
+    border-radius: 4px;
+    padding: 1.5px;
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+
+  .battery-pill::after {
+    content: "";
+    position: absolute;
+    right: -3.5px;
+    top: 3px;
+    width: 2px;
+    height: 4px;
+    border-radius: 0 2px 2px 0;
+    background: var(--text-primary);
+  }
+
+  .battery-fill {
+    width: 72%;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent-learned);
+  }
+
+  /* Learn Body */
+  .screen-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 15px 10px;
+    gap: 8px;
+    position: relative;
+  }
+
+  /* Top Bar (Keep "For You" as-is) */
+  .phone-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: relative;
+    min-height: 34px;
+  }
+
+  .left-spacer { width: 46px; flex-shrink: 0; }
+
+  .dropdown-wrap { position: relative; margin: 0 auto; }
+
+  .cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    transition: border-color 0.15s ease;
+  }
+  .cat-pill:hover { border-color: var(--accent-saved); }
+
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 185px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+    z-index: 25;
+    display: none;
+  }
+  .dropdown-menu.open { display: block; }
+
+  .dropdown-item {
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-primary);
+  }
+  .dropdown-item:hover { background: var(--surface-elevated); }
+  .dropdown-item.selected { color: var(--accent-saved); font-weight: 700; }
+
+  .streak-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--font-rounded);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-streak);
+    padding: 4px 8px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--accent-streak) 13%, transparent);
+    flex-shrink: 0;
+  }
+
+  /* Progress Area (Plan A) */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 9px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-card);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .progress-seg {
+    height: 100%;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .progress-seg.review { background: var(--accent-review); }
+  .progress-seg.new { background: var(--accent-learned); }
+
+  .progress-num {
+    font-family: var(--font-rounded);
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    color: var(--text-secondary);
+  }
+  .progress-num .done { color: var(--accent-learned); font-size: 18px; }
+  .progress-num .bonus {
+    display: inline-block;
+    margin-left: 3px;
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--accent-learned) 18%, transparent);
+    color: var(--accent-learned);
+    font-size: 10px;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+
+  .progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--text-tertiary);
+    margin-top: -3px;
+  }
+
+  .meta-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .meta-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .tiny-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+
+  /* Quick Toggle Row (Plan B Cloze + Plan C Preview / Audio-First) */
+  .quick-toggles {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+  }
+
+  .q-toggle {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 7px;
+    border-radius: 10px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .q-toggle:hover { color: var(--text-primary); }
+  .q-toggle.on {
+    color: var(--text-primary);
+    border-color: color-mix(in srgb, var(--accent-review) 65%, transparent);
+    background: color-mix(in srgb, var(--accent-review) 16%, transparent);
+  }
+  .q-toggle.on.green {
+    border-color: color-mix(in srgb, var(--accent-learned) 60%, transparent);
+    background: color-mix(in srgb, var(--accent-learned) 15%, transparent);
+  }
+  .q-toggle.on.teal {
+    border-color: color-mix(in srgb, var(--accent-pref) 60%, transparent);
+    background: color-mix(in srgb, var(--accent-pref) 15%, transparent);
+  }
+
+  /* Word Carousel (Plan A signature, toggleable via Plan C) */
+  .word-carousel {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    align-items: center;
+    height: 26px;
+    mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    user-select: none;
+  }
+
+  .car-item {
+    text-align: center;
+    font-family: var(--font-hanzi);
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-tertiary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    opacity: 0.5;
+  }
+  .car-item.active {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 1;
+  }
+  .car-dot { width: 4px; height: 4px; border-radius: 50%; }
+
+  /* =========================
+     5. Main Flashcard
+  ========================== */
+  .card-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .flashcard {
+    flex: 1;
+    min-height: 0;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 26px;
+    padding: 14px 15px 11px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, background 0.25s ease;
+    touch-action: pan-y;
+  }
+  .flashcard.dragging { transition: none; cursor: grabbing; }
+
+  .swipe-stamp {
+    position: absolute;
+    top: 26px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    border: 2px solid currentColor;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+    transform: rotate(-10deg);
+  }
+  .swipe-stamp.left { right: 16px; color: var(--soft-still-fg); background: var(--soft-still-bg); transform: rotate(10deg); }
+  .swipe-stamp.right { left: 16px; color: var(--soft-learned-fg); background: var(--soft-learned-bg); }
+  .swipe-stamp.up { left: 50%; top: 54px; transform: translateX(-50%); color: var(--soft-almost-fg); background: var(--soft-almost-bg); }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 28px;
+  }
+
+  .card-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+  }
+  .card-icon-btn:hover { background: var(--surface-elevated); color: var(--text-primary); }
+  .card-icon-btn.bookmarked { color: var(--accent-saved); }
+  .card-icon-btn.speaking { color: var(--accent-streak); animation: pulse 0.6s ease infinite alternate; }
+
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.14); }
+  }
+
+  .card-badges { display: inline-flex; align-items: center; gap: 5px; }
+
+  .micro-tag {
+    padding: 2.5px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 10px;
+    font-weight: 700;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-inset);
+    color: var(--text-secondary);
+  }
+  .micro-tag.new { color: var(--soft-learned-fg); background: var(--soft-learned-bg); border-color: var(--soft-learned-border); }
+  .micro-tag.review { color: color-mix(in srgb, var(--accent-review) 85%, #fff 15%); background: color-mix(in srgb, var(--accent-review) 16%, transparent); border-color: color-mix(in srgb, var(--accent-review) 38%, transparent); }
+  html[data-theme="classic"] .micro-tag.review { color: var(--accent-review); }
+  .micro-tag.requeue { color: var(--soft-still-fg); background: var(--soft-still-bg); border-color: var(--soft-still-border); }
+
+  .card-center {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4px 4px 6px;
+    gap: 6px;
+  }
+
+  .step-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+  .step-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border-subtle);
+    transition: all 0.2s ease;
+    padding: 0;
+  }
+  .step-dot.filled {
+    background: var(--accent-saved);
+    width: 16px;
+    border-radius: 999px;
+  }
+
+  .hanzi-word {
+    font-family: var(--font-hanzi);
+    font-size: 46px;
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+  }
+  .hanzi-word.compact { font-size: 42px; }
+
+  .hanzi-cloze {
+    font-family: var(--font-hanzi);
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--text-primary);
+    padding: 4px 2px;
+  }
+  .cloze-blank {
+    display: inline-block;
+    min-width: 72px;
+    border-bottom: 2.5px dashed var(--accent-review);
+    color: var(--accent-review);
+    font-weight: 700;
+    padding: 0 5px;
+    margin: 0 2px;
+  }
+
+  .pinyin-row { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; }
+  .pinyin-text { font-size: 18px; font-weight: 600; color: var(--accent-saved); letter-spacing: 0.02em; }
+
+  .flag-btn {
+    color: var(--text-tertiary);
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 6px;
+  }
+  .flag-btn:hover { color: var(--text-primary); background: var(--surface-elevated); }
+
+  .tap-hint {
+    font-size: 11.5px;
+    color: var(--text-tertiary);
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface-inset) 75%, transparent);
+  }
+
+  .meaning-text {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    max-width: 300px;
+    animation: fadeUp 0.2s ease;
+  }
+
+  .word-type-pill {
+    padding: 2.5px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-subtle);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Inset Example Box */
+  .example-box {
+    background: var(--surface-inset);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) 80%, transparent);
+    border-radius: 16px;
+    padding: 9px 11px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: default;
+    max-height: 165px;
+    overflow-y: auto;
+  }
+
+  .example-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .example-cn {
+    font-family: var(--font-hanzi);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--text-primary);
+    text-align: center;
+  }
+
+  .example-masked {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--surface-card) 85%, transparent);
+    border: 1px dashed var(--border-subtle);
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .example-py {
+    font-size: 11px;
+    font-style: italic;
+    color: var(--accent-saved);
+    line-height: 1.35;
+    text-align: center;
+    animation: fadeUp 0.18s ease;
+  }
+
+  .example-en {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    text-align: center;
+    animation: fadeUp 0.22s ease;
+  }
+
+  .example-more-drawer {
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    text-align: left;
+  }
+  .example-more-drawer .label { font-weight: 700; color: var(--text-primary); margin-right: 3px; }
+
+  .example-foot { display: flex; justify-content: flex-end; }
+  .see-more-btn {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    padding: 1px 6px;
+    border-radius: 6px;
+  }
+  .see-more-btn:hover { color: var(--text-primary); background: var(--surface-elevated); }
+
+  /* Card mini toolbar (Plan C) */
+  .card-mini-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
+  }
+
+  .tool-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 3.5px 7px;
+    border-radius: 8px;
+    background: var(--surface-inset);
+    border: 1px solid transparent;
+  }
+  .tool-chip:hover { color: var(--text-primary); border-color: var(--border-subtle); }
+  .tool-chip.active {
+    color: var(--accent-pref);
+    border-color: color-mix(in srgb, var(--accent-pref) 50%, transparent);
+    background: color-mix(in srgb, var(--accent-pref) 12%, transparent);
+  }
+
+  /* =========================
+     6. 4-Action Rating Bar (3 Primary + 4th Already Know / Hide)
+  ========================== */
+  .actions-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .rating-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .rate-btn {
+    border-radius: 13px;
+    padding: 9px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    transition: transform 0.12s ease, filter 0.15s ease;
+    position: relative;
+  }
+  .rate-btn:active { transform: scale(0.95); }
+  .rate-btn:hover { filter: brightness(1.06); }
+
+  .rate-btn.still { background: var(--btn-still-bg); color: var(--btn-still-fg); }
+  .rate-btn.almost { background: var(--btn-almost-bg); color: var(--btn-almost-fg); }
+  .rate-btn.learned { background: var(--btn-learned-bg); color: var(--btn-learned-fg); }
+
+  .rate-title { font-size: 11px; font-weight: 800; line-height: 1.2; text-align: center; }
+  .rate-sub { font-size: 9.2px; font-weight: 600; opacity: 0.9; }
+
+  .keycap {
+    position: absolute;
+    top: 3px;
+    right: 5px;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    opacity: 0.65;
+  }
+
+  /* NEW 4th Button: Already Know · Never Show Again */
+  .hide-word-btn {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--soft-hide-bg);
+    border: 1px solid var(--soft-hide-border);
+    color: var(--soft-hide-fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    transition: all 0.15s ease;
+    position: relative;
+  }
+  .hide-word-btn:hover {
+    border-color: var(--text-secondary);
+    color: var(--text-primary);
+    background: var(--surface-elevated);
+  }
+  .hide-word-btn:active { transform: scale(0.985); }
+  .hide-keycap {
+    position: absolute;
+    right: 10px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-tertiary);
+  }
+
+  /* Session Complete Summary Card */
+  .summary-card {
+    flex: 1;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 26px;
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 14px;
+  }
+
+  .summary-badge {
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: var(--accent-learned);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--accent-learned) 36%, transparent);
+  }
+
+  .summary-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .summary-stat {
+    background: var(--surface-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 10px 6px;
+  }
+  .summary-stat .v { font-family: var(--font-rounded); font-size: 20px; font-weight: 800; }
+  .summary-stat .l { font-size: 10.5px; color: var(--text-tertiary); margin-top: 2px; }
+
+  .cta-primary {
+    width: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--accent-saved);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  /* Authentic 4-Tab Bar */
+  .tab-bar {
+    height: 74px;
+    padding: 6px 10px 16px;
+    background: var(--surface-tab-bar);
+    border-top: 1px solid var(--border-subtle);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    flex-shrink: 0;
+  }
+
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--text-secondary);
+  }
+  .tab-item.active { color: var(--accent-saved); }
+
+  .tab-capsule {
+    width: 54px;
+    height: 30px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .tab-item.active .tab-capsule { background: var(--surface-tab-active); }
+
+  .tab-badge {
+    position: absolute;
+    top: -1px;
+    right: 6px;
+    background: var(--accent-review);
+    color: #fff;
+    font-family: var(--font-rounded);
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 4.5px;
+    border-radius: 999px;
+    border: 1.5px solid var(--surface-tab-bar);
+  }
+
+  .tab-label { font-size: 10.5px; font-weight: 600; }
+
+  /* Toast with optional Undo button */
+  .toast {
+    position: absolute;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: color-mix(in srgb, var(--text-primary) 94%, transparent);
+    color: var(--bg-canvas);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 35;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .toast-undo {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-saved);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+
+  .kbd-hint {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    text-align: center;
+    line-height: 1.6;
+  }
+  .kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid var(--workspace-border);
+    background: var(--workspace-panel);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin: 0 1px;
+  }
+
+  /* =========================
+     7. Right Inspector Panel
+  ========================== */
+  .inspector-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .panel {
+    background: var(--workspace-panel);
+    border: 1px solid var(--workspace-border);
+    border-radius: 20px;
+    padding: 18px 20px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .panel-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge-soft {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: color-mix(in srgb, var(--accent-learned) 16%, transparent);
+    color: var(--accent-learned);
+    border: 1px solid color-mix(in srgb, var(--accent-learned) 35%, transparent);
+  }
+
+  .summary-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    margin: 0 0 12px;
+  }
+
+  .bp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  @media (max-width: 640px) { .bp-grid { grid-template-columns: 1fr; } }
+
+  .bp-card {
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+    border-radius: 13px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .bp-card b { display: block; color: var(--text-primary); margin-bottom: 3px; font-size: 12px; }
+  .bp-card span { color: var(--text-secondary); }
+
+  .btn-reset {
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-reset:hover { border-color: var(--accent-saved); color: var(--accent-saved); }
+
+  .queue-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .q-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 10px;
+    font-size: 12px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+    color: var(--text-secondary);
+  }
+  .q-chip .han { font-family: var(--font-hanzi); font-weight: 600; color: var(--text-primary); }
+  .q-chip.current { border-color: var(--accent-saved); box-shadow: 0 0 0 1px var(--accent-saved) inset; }
+  .q-chip .kind { font-size: 10px; font-weight: 700; }
+  .q-chip.new .kind { color: var(--accent-learned); }
+  .q-chip.review .kind { color: var(--accent-review); }
+  .q-chip.requeue .kind { color: var(--soft-still-fg); }
+
+  /* Hidden / Mastered List */
+  .hidden-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .hidden-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 11px;
+    border-radius: 11px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+    font-size: 12px;
+  }
+  .hidden-row .word { font-family: var(--font-hanzi); font-size: 14px; font-weight: 600; margin-right: 8px; }
+  .hidden-row .py { color: var(--text-tertiary); font-size: 11.5px; }
+  .btn-restore {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+  }
+  .btn-restore:hover { border-color: var(--accent-learned); color: var(--accent-learned); }
+
+  /* Rating Log */
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 170px;
+    overflow-y: auto;
+  }
+  .log-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+    color: var(--text-secondary);
+  }
+  .log-row strong { font-family: var(--font-hanzi); color: var(--text-primary); margin-right: 6px; }
+  .log-pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .log-pill.still { background: var(--soft-still-bg); color: var(--soft-still-fg); }
+  .log-pill.almost { background: var(--soft-almost-bg); color: var(--soft-almost-fg); }
+  .log-pill.learned { background: var(--soft-learned-bg); color: var(--soft-learned-fg); }
+  .log-pill.hide { background: var(--soft-hide-bg); color: var(--soft-hide-fg); border: 1px solid var(--soft-hide-border); }
+</style>
+</head>
+<body>
+
+  <!-- ================= STICKY STUDIO HEADER ================= -->
+  <header class="studio-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">学</div>
+        <div class="brand-text">
+          <h1>
+            <span id="hdrTitle">HanziLab · 最终学习页设计</span>
+            <span class="final-pill" id="hdrBadge">Final Mix · A+B+C</span>
+          </h1>
+          <p id="hdrSub">保留「For You」入口 · 4 档操作（含「不再出现」）· 原生 4 Tab</p>
+        </div>
+      </div>
+
+      <div class="global-controls">
+        <div class="pill-group" role="group" aria-label="Theme">
+          <button class="pill-btn active" data-set-theme="dark">Dark</button>
+          <button class="pill-btn" data-set-theme="classic">Classic</button>
+        </div>
+        <div class="pill-group" role="group" aria-label="Chinese Font">
+          <button class="pill-btn" data-set-font="default" data-i18n="fontDef">默认</button>
+          <button class="pill-btn" data-set-font="kai" data-i18n="fontKai">楷体</button>
+          <button class="pill-btn active" data-set-font="serif" data-i18n="fontSer">衬线</button>
+        </div>
+        <div class="pill-group" role="group" aria-label="Script">
+          <button class="pill-btn active" data-set-script="hans">简</button>
+          <button class="pill-btn" data-set-script="hant">繁</button>
+        </div>
+        <div class="pill-group" role="group" aria-label="UI Language">
+          <button class="pill-btn active" data-set-lang="zh">中文</button>
+          <button class="pill-btn" data-set-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main class="workspace">
+    <!-- Left: iPhone Device Mockup -->
+    <div class="phone-wrap">
+      <div class="phone-frame">
+        <div class="phone-screen" id="phoneScreen">
+          <div class="toast" id="phoneToast"></div>
+
+          <!-- iOS Status Bar -->
+          <div class="ios-status">
+            <div class="ios-time">07:11</div>
+            <div class="dynamic-island"></div>
+            <div class="ios-icons">
+              <svg width="15" height="10" viewBox="0 0 15 10" fill="currentColor" aria-hidden="true">
+                <rect x="0" y="6" width="2.4" height="4" rx="0.6"/>
+                <rect x="3.8" y="4" width="2.4" height="6" rx="0.6"/>
+                <rect x="7.6" y="2" width="2.4" height="8" rx="0.6"/>
+                <rect x="11.4" y="0" width="2.4" height="10" rx="0.6"/>
+              </svg>
+              <div class="battery-pill"><div class="battery-fill"></div></div>
+            </div>
+          </div>
+
+          <!-- Learn Body -->
+          <div class="screen-body" id="screenBody"></div>
+
+          <!-- Authentic 4-Tab Bar (MainTabView.swift) -->
+          <div class="tab-bar">
+            <div class="tab-item">
+              <div class="tab-capsule">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.8V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.8"/></svg>
+              </div>
+              <span class="tab-label" data-i18n="navHome">首页</span>
+            </div>
+            <div class="tab-item active">
+              <div class="tab-capsule">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 016.5 3H11a2 2 0 012 2v14.5a.5.5 0 01-.78.41A5.2 5.2 0 009.5 19H6.5A2.5 2.5 0 014 16.5v-11zM13 5a2 2 0 012-2h2.5A2.5 2.5 0 0120 5.5v11a2.5 2.5 0 01-2.5 2.5h-3a5.2 5.2 0 00-2.72.91.5.5 0 01-.78-.41V5z"/></svg>
+              </div>
+              <span class="tab-label" data-i18n="navLearn">学习</span>
+            </div>
+            <div class="tab-item">
+              <div class="tab-capsule">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                <span class="tab-badge">92</span>
+              </div>
+              <span class="tab-label" data-i18n="navReview">复习</span>
+            </div>
+            <div class="tab-item">
+              <div class="tab-capsule">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.5-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
+              </div>
+              <span class="tab-label" data-i18n="navMe">我</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kbd-hint" id="kbdHint">
+        快捷键：<span class="kbd">Space</span> 揭示 · <span class="kbd">1</span> Still Learning · <span class="kbd">2</span> Almost Got It · <span class="kbd">3</span> Learned · <span class="kbd">4</span> 不再出现 · <span class="kbd">B</span> 收藏
+      </div>
+    </div>
+
+    <!-- Right: Inspector & Final Design Blueprint -->
+    <div class="inspector-col" id="inspectorCol"></div>
+  </main>
+
+<script>
+(() => {
+  /* =========================
+     1. Curated 8-Word Sample Deck
+  ========================== */
+  const BASE_DECK = [
+    {
+      id: "liangchen",
+      kind: "review",
+      hsk: "HSK 6",
+      category: "chengyu",
+      typeZh: "成语", typeEn: "Chengyu",
+      hans: "良辰吉日", hant: "良辰吉日",
+      pinyin: "liáng chén jí rì",
+      meaningEn: "auspicious day, lucky day (suitable for important events such as a wedding); [lit.] fine time and lucky day",
+      meaningZh: "美好的时辰，吉利的日子（多指结婚、开业等喜事的好日子）",
+      exHans: "我们打算选个良辰吉日结婚。",
+      exHant: "我們打算選個良辰吉日結婚。",
+      exPinyin: "Wǒmen dǎsuàn xuǎn ge liángchén jírì jiéhūn.",
+      exEn: "We plan to pick an auspicious day to get married.",
+      ex2Hans: "老字号茶馆趁着这个良辰吉日重新开业了。",
+      ex2Hant: "老字號茶館趁著這個良辰吉日重新開業了。",
+      ex2En: "The time-honored teahouse reopened on this auspicious day.",
+      collocations: "选个～ / 择～ / 趁着～",
+      noteZh: "语体偏书面或喜庆场合，口语里也可幽默使用。",
+      noteEn: "Formal/celebratory register; occasionally used playfully in speech.",
+      intervalDays: 4, ease: 2.5, saved: false
+    },
+    {
+      id: "jushi",
+      kind: "new",
+      hsk: "HSK 6",
+      category: "chengyu",
+      typeZh: "成语", typeEn: "Chengyu",
+      hans: "举世闻名", hant: "舉世聞名",
+      pinyin: "jǔ shì wén míng",
+      meaningEn: "world-famous; renowned throughout the world",
+      meaningZh: "全世界都知道，形容名声极大",
+      exHans: "万里长城是一座举世闻名的伟大建筑。",
+      exHant: "萬里長城是一座舉世聞名的偉大建築。",
+      exPinyin: "Wànlǐ Chángchéng shì yí zuò jǔshì wénmíng de wěidà jiànzhù.",
+      exEn: "The Great Wall is a world-famous architectural landmark.",
+      ex2Hans: "这位钢琴家年轻时便已举世闻名。",
+      ex2Hant: "這位鋼琴家年輕時便已舉世聞名。",
+      ex2En: "The pianist was already world-famous at a young age.",
+      collocations: "～的景点 / ～于世",
+      noteZh: "近义词：闻名遐迩、享誉全球；注意「举」表「全」。",
+      noteEn: "Near-synonyms: 闻名遐迩, 享誉全球. 举 means 'entire'.",
+      intervalDays: 0, ease: 2.5, saved: false
+    },
+    {
+      id: "qiatan",
+      kind: "review",
+      hsk: "HSK 6",
+      category: "business",
+      typeZh: "动词", typeEn: "Verb",
+      hans: "洽谈", hant: "洽談",
+      pinyin: "qià tán",
+      meaningEn: "to negotiate; to discuss business or cooperation terms formally",
+      meaningZh: "正式接洽商谈（多用于商务合作、项目对接）",
+      exHans: "双方团队下周将就合作细节展开洽谈。",
+      exHant: "雙方團隊下週將就合作細節展開洽談。",
+      exPinyin: "Shuāngfāng tuánduì xià zhōu jiāng jiù hézuò xìjié zhǎnkāi qiàtán.",
+      exEn: "Both teams will negotiate the partnership details next week.",
+      ex2Hans: "目前我们正与两家供应商洽谈报价。",
+      ex2Hant: "目前我們正與兩家供應商洽談報價。",
+      ex2En: "We are currently discussing quotes with two suppliers.",
+      collocations: "商务～ / 展开～ / 与……～",
+      noteZh: "比「聊/谈」更正式，但比「谈判」少一点对抗意味。",
+      noteEn: "More formal than 聊/谈, and less adversarial than 谈判.",
+      intervalDays: 6, ease: 2.55, saved: true
+    },
+    {
+      id: "pipan",
+      kind: "review",
+      hsk: "HSK 6",
+      category: "hsk6",
+      typeZh: "动词/名词", typeEn: "Verb / Noun",
+      hans: "批判", hant: "批判",
+      pinyin: "pī pàn",
+      meaningEn: "to critique; to analyze systematically and criticize",
+      meaningZh: "对错误或有争议的观点进行系统分析并提出批评",
+      exHans: "学术讨论需要理性分析，而不是盲目批判。",
+      exHant: "學術討論需要理性分析，而不是盲目批判。",
+      exPinyin: "Xuéshù tǎolùn xūyào lǐxìng fēnxī, ér bú shì mángmù pīpàn.",
+      exEn: "Academic debate calls for rational analysis rather than blind criticism.",
+      ex2Hans: "培养批判性思维有助于做出独立判断。",
+      ex2Hant: "培養批判性思維有助於做出獨立判斷。",
+      ex2En: "Cultivating critical thinking helps you make independent judgments.",
+      collocations: "～性思维 / 理性～ / 盲目～",
+      noteZh: "「批判性思维」为中性偏褒义（critical thinking）。",
+      noteEn: "In 批判性思维 ('critical thinking'), the nuance is constructive, not hostile.",
+      intervalDays: 3, ease: 2.35, saved: false
+    },
+    {
+      id: "qianyi",
+      kind: "new",
+      hsk: "HSK 7–9",
+      category: "chengyu",
+      typeZh: "成语", typeEn: "Chengyu",
+      hans: "潜移默化", hant: "潛移默化",
+      pinyin: "qián yí mò huà",
+      meaningEn: "to exert a subtle, imperceptible influence over time",
+      meaningZh: "不知不觉地受到环境或他人影响而逐渐变化",
+      exHans: "家庭环境对孩子的影响往往是潜移默化的。",
+      exHant: "家庭環境對孩子的影響往往是潛移默化的。",
+      exPinyin: "Jiātíng huánjìng duì háizi de yǐngxiǎng wǎngwǎng shì qiányí mòhuà de.",
+      exEn: "A family environment often shapes a child subtly over time.",
+      ex2Hans: "长期阅读会在潜移默化中提升表达力。",
+      ex2Hant: "長期閱讀會在潛移默化中提升表達力。",
+      ex2En: "Long-term reading gradually sharpens expression without you noticing.",
+      collocations: "～的影响 / 在～中",
+      noteZh: "常作谓语、定语或状语；强调「慢、无声、持久」。",
+      noteEn: "Emphasizes gradual, quiet, lasting influence.",
+      intervalDays: 0, ease: 2.5, saved: false
+    },
+    {
+      id: "quanheng",
+      kind: "review",
+      hsk: "HSK 6",
+      category: "business",
+      typeZh: "动词", typeEn: "Verb",
+      hans: "权衡", hant: "權衡",
+      pinyin: "quán héng",
+      meaningEn: "to weigh (pros and cons); to balance trade-offs",
+      meaningZh: "比较并衡量轻重、利弊、得失",
+      exHans: "做决定前，我们需要权衡利弊。",
+      exHant: "做決定前，我們需要權衡利弊。",
+      exPinyin: "Zuò juédìng qián, wǒmen xūyào quánhéng lìbì.",
+      exEn: "Before deciding, we need to weigh the pros and cons.",
+      ex2Hans: "工程设计常常要在速度与成本之间权衡。",
+      ex2Hant: "工程設計常常要在速度與成本之間權衡。",
+      ex2En: "Engineering design often requires balancing speed against cost.",
+      collocations: "～利弊 / ～得失 / 反复～",
+      noteZh: "「权」原指秤砣，「衡」指秤杆，形象表示称量对比。",
+      noteEn: "Lit. scale weight (权) and beam (衡) — weighing options carefully.",
+      intervalDays: 5, ease: 2.5, saved: false
+    },
+    {
+      id: "tuoxie",
+      kind: "new",
+      hsk: "HSK 6",
+      category: "business",
+      typeZh: "动词", typeEn: "Verb",
+      hans: "妥协", hant: "妥協",
+      pinyin: "tuǒ xié",
+      meaningEn: "to compromise; to reach a mutual concession",
+      meaningZh: "为了避免冲突或达成一致而各自让步",
+      exHans: "经过多轮谈判，双方终于在关键条款上达成妥协。",
+      exHant: "經過多輪談判，雙方終於在關鍵條款上達成妥協。",
+      exPinyin: "Jīngguò duō lún tánpàn, shuāngfāng zhōngyú zài guānjiàn tiáokuǎn shàng dáchéng tuǒxié.",
+      exEn: "After several rounds of talks, both sides compromised on the key terms.",
+      ex2Hans: "她在安全标准上从不轻易妥协。",
+      ex2Hant: "她在安全標準上從不輕易妥協。",
+      ex2En: "She never compromises lightly on safety standards.",
+      collocations: "达成～ / 做出～ / 不肯～",
+      noteZh: "可作中性词（谈判结果），也可带消极义（放弃原则）。",
+      noteEn: "Neutral in negotiation contexts, or slightly negative when compromising principles.",
+      intervalDays: 0, ease: 2.5, saved: false
+    },
+    {
+      id: "debuchangshi",
+      kind: "review",
+      hsk: "HSK 6",
+      category: "hsk6",
+      typeZh: "成语", typeEn: "Chengyu",
+      hans: "得不偿失", hant: "得不償失",
+      pinyin: "dé bù cháng shī",
+      meaningEn: "the gains do not offset the losses; not worth the cost",
+      meaningZh: "得到的抵不上失去的，形容很不划算",
+      exHans: "为了短期业绩牺牲口碑，往往得不偿失。",
+      exHant: "為了短期業績犧牲口碑，往往得不償失。",
+      exPinyin: "Wèile duǎnqī yèjì xīshēng kǒubēi, wǎngwǎng débùchángshī.",
+      exEn: "Sacrificing reputation for short-term revenue often isn't worth the cost.",
+      ex2Hans: "熬夜赶工反而影响第二天效率，实在得不偿失。",
+      ex2Hant: "熬夜趕工反而影響第二天效率，實在得不償失。",
+      ex2En: "Pulling an all-nighter hurts the next day's efficiency—it doesn't pay off.",
+      collocations: "显得～ / 实在～ / 避免～",
+      noteZh: "反义词：物超所值、一本万利；注意读音 cháng（二声）。",
+      noteEn: "Note pronunciation: 偿 is cháng (2nd tone).",
+      intervalDays: 7, ease: 2.6, saved: false
+    }
+  ];
+
+  const I18N = {
+    zh: {
+      hdrTitle: "HanziLab · 最终学习页设计",
+      hdrBadge: "Final Mix · A+B+C",
+      hdrSub: "保留「For You」入口 · 4 档操作（含「不再出现」）· 原生 4 Tab",
+      fontDef: "默认", fontKai: "楷体", fontSer: "衬线",
+      navHome: "首页", navLearn: "学习", navReview: "复习", navMe: "我",
+      tapPinyin: "点击显示拼音",
+      tapMeaning: "再次点击显示释义",
+      tapRevealWord: "点击揭示目标词",
+      tapListenFirst: "先听例句音频，点击显示文字",
+      example: "例句",
+      seeMore: "查看更多",
+      showLess: "收起",
+      still: "Still Learning",
+      almost: "Almost Got It",
+      learned: "Learned",
+      hideBtn: "已完全掌握 · 不再出现",
+      requeueIn: "隔 2 张重现",
+      newBadge: "新词",
+      reviewBadge: "复习",
+      requeueBadge: "回炉",
+      collocLabel: "搭配：",
+      noteLabel: "辨析：",
+      clozeToggle: "例句挖空",
+      previewToggle: "预览条",
+      audioFirstToggle: "先听",
+      slowAudio: "0.8× 慢速",
+      moreEx: "更多例句",
+      saveLbl: "收藏",
+      savedLbl: "已藏",
+      flagLbl: "纠错",
+      savedToast: "已加入收藏",
+      unsavedToast: "已取消收藏",
+      reportToast: "已标记待核对（拼音/释义反馈）",
+      audioToast: "已触发语音朗读（zh-CN）",
+      hiddenToast: "已永久跳过：",
+      undo: "撤销",
+      restoredToast: "已恢复至队列",
+      resetDemo: "重置队列",
+      allClear: "本组学习已完成！",
+      allClearSub: "所有卡片已处理完毕，今日进度与连胜已更新。",
+      againBtn: "再来一组",
+      bpTitle: "最终方案设计说明（A 主干 + B/C 精华）",
+      queueTitle: "实时队列预览（Queue Inspector）",
+      hiddenTitle: "已永久跳过 / 彻底掌握（不会再出现）",
+      hiddenEmpty: "点击卡片下方的第 4 颗按钮「已完全掌握 · 不再出现」即可将熟词移出复习池。",
+      logTitle: "最近评分日志（SRS 状态转移）",
+      emptyLog: "试试点击底部 4 个按钮或直接拖拽卡片滑动评分！",
+      restore: "恢复"
+    },
+    en: {
+      hdrTitle: "HanziLab · Final Learn Design",
+      hdrBadge: "Final Mix · A+B+C",
+      hdrSub: "Keeps 'For You' pill · 4 Actions (+ Never Show Again) · 4 Tabs",
+      fontDef: "Default", fontKai: "Kai", fontSer: "Serif",
+      navHome: "Home", navLearn: "Learn", navReview: "Review", navMe: "Me",
+      tapPinyin: "Tap for pinyin",
+      tapMeaning: "Tap again for meaning",
+      tapRevealWord: "Tap to reveal word",
+      tapListenFirst: "Listen first, tap to reveal text",
+      example: "Example",
+      seeMore: "see more",
+      showLess: "hide",
+      still: "Still Learning",
+      almost: "Almost Got It",
+      learned: "Learned",
+      hideBtn: "Already Know · Don't Show Again",
+      requeueIn: "Re-queue in 2",
+      newBadge: "New",
+      reviewBadge: "Review",
+      requeueBadge: "Retry",
+      collocLabel: "Collocations: ",
+      noteLabel: "Usage: ",
+      clozeToggle: "Cloze",
+      previewToggle: "Preview",
+      audioFirstToggle: "Audio-1st",
+      slowAudio: "0.8× Slow",
+      moreEx: "More",
+      saveLbl: "Save",
+      savedLbl: "Saved",
+      flagLbl: "Flag",
+      savedToast: "Saved to bookmarks",
+      unsavedToast: "Removed bookmark",
+      reportToast: "Flagged for pronunciation/meaning check",
+      audioToast: "Playing audio (zh-CN)",
+      hiddenToast: "Permanently skipped: ",
+      undo: "Undo",
+      restoredToast: "Restored to queue",
+      resetDemo: "Reset Queue",
+      allClear: "Session Complete!",
+      allClearSub: "All cards cleared. Today's progress & streak are updated.",
+      againBtn: "Start Another Session",
+      bpTitle: "Final Design Blueprint (Plan A + B/C Mix)",
+      queueTitle: "Live Queue Inspector",
+      hiddenTitle: "Permanently Mastered / Hidden Words",
+      hiddenEmpty: "Tap the 4th button 'Already Know · Don't Show Again' to permanently remove internalized words.",
+      logTitle: "Recent Rating Log (SRS Transitions)",
+      emptyLog: "Try tapping any of the 4 buttons or dragging the card to swipe!",
+      restore: "Restore"
+    }
+  };
+
+  /* =========================
+     2. App State
+  ========================== */
+  const state = {
+    theme: "dark",
+    font: "serif",
+    script: "hans",
+    lang: "zh",
+
+    // Preserved "For You" dropdown
+    catFilter: "forYou",
+    catMenuOpen: false,
+
+    // Merged B + C toggles
+    clozeOn: false,
+    previewOn: true,
+    audioFirstOn: false,
+    slowAudio: false,
+
+    // Card reveal state
+    revealStep: 0,
+    moreOpen: false,
+    exTextVisible: false,
+
+    // Session state
+    queue: [],
+    hiddenWords: [], // Permanently skipped via 4th button
+    history: [],
+    doneReview: 9,
+    doneNew: 5,
+    goal: 20,
+    streak: 4,
+    stats: { learned: 0, almost: 0, still: 0, retried: 0, hidden: 0 },
+    lastHiddenBackup: null
+  };
+
+  function resetSession() {
+    state.queue = BASE_DECK.map(c => ({ ...c, attempt: 0 }));
+    state.hiddenWords = [];
+    state.history = [];
+    state.doneReview = 9;
+    state.doneNew = 5;
+    state.goal = 20;
+    state.streak = 4;
+    state.stats = { learned: 0, almost: 0, still: 0, retried: 0, hidden: 0 };
+    state.revealStep = 0;
+    state.moreOpen = false;
+    state.exTextVisible = false;
+    state.lastHiddenBackup = null;
+  }
+  resetSession();
+
+  const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.zh[k] || k;
+  const wordText = (c) => state.script === "hant" ? c.hant : c.hans;
+  const exText = (c) => state.script === "hant" ? c.exHant : c.exHans;
+  const ex2Text = (c) => state.script === "hant" ? c.ex2Hant : c.ex2Hans;
+
+  function filteredQueue() {
+    if (state.catFilter === "forYou") return state.queue;
+    return state.queue.filter(c => c.category === state.catFilter);
+  }
+
+  function currentCard() {
+    return filteredQueue()[0] || null;
+  }
+
+  /* =========================
+     3. Toast (with Undo) & Audio
+  ========================== */
+  let toastTimer = null;
+  function showToast(msg, undoCallback) {
+    const el = document.getElementById("phoneToast");
+    if (!el) return;
+    el.innerHTML = undoCallback
+      ? `<span>${msg}</span><button class="toast-undo" id="toastUndoBtn">${t("undo")}</button>`
+      : `<span>${msg}</span>`;
+    el.classList.add("show");
+    if (undoCallback) {
+      const btn = document.getElementById("toastUndoBtn");
+      if (btn) btn.onclick = (e) => {
+        e.stopPropagation();
+        clearTimeout(toastTimer);
+        el.classList.remove("show");
+        undoCallback();
+      };
+    }
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), undoCallback ? 3600 : 1800);
+  }
+
+  function speak(text, rate, btnEl) {
+    if (btnEl) {
+      btnEl.classList.add("speaking");
+      setTimeout(() => btnEl.classList.remove("speaking"), 750);
+    }
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "zh-CN";
+        u.rate = rate || 1.0;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+    showToast(t("audioToast"));
+  }
+
+  /* =========================
+     4. Interval Preview & Actions
+  ========================== */
+  function intervalPreview(card, rating) {
+    if (!card) return "";
+    if (rating === "still") return t("requeueIn");
+    if (card.kind === "requeue") {
+      return rating === "almost"
+        ? (state.lang === "zh" ? "1 天后" : "In 1d")
+        : (state.lang === "zh" ? "2 天后" : "In 2d");
+    }
+    if (card.kind === "new") {
+      return rating === "almost"
+        ? (state.lang === "zh" ? "1 天后" : "In 1d")
+        : (state.lang === "zh" ? "4 天后" : "In 4d");
+    }
+    const base = Math.max(2, card.intervalDays || 4);
+    if (rating === "almost") {
+      const d = Math.max(base + 1, Math.round(base * 1.2));
+      return state.lang === "zh" ? `${d} 天后` : `In ${d}d`;
+    }
+    const d = Math.round(base * (card.ease || 2.5));
+    return state.lang === "zh" ? `${d} 天后` : `In ${d}d`;
+  }
+
+  function advanceReveal() {
+    if (state.revealStep < 2) {
+      state.revealStep += 1;
+      if (state.revealStep === 2) state.exTextVisible = true;
+      render();
+    }
+  }
+
+  function applyRating(rating) {
+    const card = currentCard();
+    if (!card) return;
+
+    const idx = state.queue.findIndex(c => c.id === card.id);
+    if (idx === -1) return;
+    state.queue.splice(idx, 1);
+
+    if (rating === "hide") {
+      state.hiddenWords.unshift({ ...card });
+      state.stats.hidden += 1;
+      state.lastHiddenBackup = { card: { ...card }, index: idx };
+      state.history.unshift({
+        word: wordText(card),
+        rating: "hide",
+        label: state.lang === "zh" ? "不再出现" : "Hidden",
+        next: state.lang === "zh" ? "永久跳过" : "Never show"
+      });
+      if (state.history.length > 10) state.history.pop();
+      state.revealStep = 0;
+      state.moreOpen = false;
+      state.exTextVisible = false;
+      showToast(`${t("hiddenToast")}${wordText(card)}`, () => restoreHiddenWord(card.id, true));
+      render();
+      return;
+    }
+
+    const nextText = intervalPreview(card, rating);
+    const labelMap = { still: t("still"), almost: t("almost"), learned: t("learned") };
+
+    if (rating === "still") {
+      state.stats.still += 1;
+      if ((card.attempt || 0) < 2) {
+        const requeued = { ...card, kind: "requeue", attempt: (card.attempt || 0) + 1 };
+        const insertAt = Math.min(2, state.queue.length);
+        state.queue.splice(insertAt, 0, requeued);
+        state.stats.retried += 1;
+      }
+    } else {
+      if (rating === "almost") state.stats.almost += 1;
+      else state.stats.learned += 1;
+      if (card.kind === "new") state.doneNew += 1;
+      else if (card.kind === "review") state.doneReview += 1;
+    }
+
+    state.history.unshift({
+      word: wordText(card),
+      rating,
+      label: labelMap[rating],
+      next: nextText
+    });
+    if (state.history.length > 10) state.history.pop();
+
+    if (state.queue.length === 0) state.streak += 1;
+
+    state.revealStep = 0;
+    state.moreOpen = false;
+    state.exTextVisible = false;
+    render();
+  }
+
+  function restoreHiddenWord(cardId, putFront) {
+    const idx = state.hiddenWords.findIndex(c => c.id === cardId);
+    if (idx === -1) return;
+    const [word] = state.hiddenWords.splice(idx, 1);
+    if (putFront) state.queue.unshift(word);
+    else state.queue.push(word);
+    state.stats.hidden = Math.max(0, state.stats.hidden - 1);
+    showToast(`${t("restoredToast")}: ${wordText(word)}`);
+    render();
+  }
+
+  function toggleBookmark() {
+    const card = currentCard();
+    if (!card) return;
+    card.saved = !card.saved;
+    showToast(card.saved ? t("savedToast") : t("unsavedToast"));
+    render();
+  }
+
+  /* =========================
+     5. Inline SVG Icons
+  ========================== */
+  const ico = {
+    bookmark: (filled) => filled
+      ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12a1 1 0 011 1v17l-7-4-7 4V4a1 1 0 011-1z"/></svg>`
+      : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12a1 1 0 011 1v17l-7-4-7 4V4a1 1 0 011-1z"/></svg>`,
+    speaker: () => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.8 5.2a9 9 0 010 13.6"/></svg>`,
+    flag: () => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4h12l-2 4 2 4H4"/></svg>`,
+    flame: () => `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 2s5.5 4.2 5.5 9.8a6 6 0 11-12 0c0-2.5 1.1-4.8 2.4-6.2-.2 1.8.8 3.2.8 3.2S10.2 5.6 12.5 2z"/></svg>`,
+    chevDown: () => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
+    reset: () => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+    check: () => `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+    archive: () => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 001 1h12a1 1 0 001-1V8"/><path d="M10 12h4"/></svg>`
+  };
+
+  /* =========================
+     6. Render Phone Screen
+  ========================== */
+  function renderCardHTML(card) {
+    const step = state.revealStep;
+    const isCloze = state.clozeOn && card.kind !== "new" && step < 2;
+    const kindLabel = card.kind === "new" ? t("newBadge") : (card.kind === "requeue" ? t("requeueBadge") : t("reviewBadge"));
+
+    let centerContent = "";
+    if (isCloze) {
+      const sentence = exText(card).replace(wordText(card), `<span class="cloze-blank">${step === 1 ? card.pinyin : "____"}</span>`);
+      centerContent = `
+        <div class="hanzi-cloze">${sentence}</div>
+        ${step === 0 ? `<div class="tap-hint">${t("tapPinyin")}</div>` : ""}
+        ${step === 1 ? `<div class="tap-hint">${t("tapRevealWord")}</div>` : ""}
+      `;
+    } else {
+      centerContent = `
+        <div class="hanzi-word ${wordText(card).length >= 4 ? "" : "compact"}">${wordText(card)}</div>
+        ${step >= 1
+          ? `<div class="pinyin-row">
+               <span class="pinyin-text">${card.pinyin}</span>
+               <button class="flag-btn" data-action="flag" title="Report">${ico.flag()}</button>
+             </div>`
+          : `<div class="tap-hint">${t("tapPinyin")}</div>`
+        }
+        ${step === 1 ? `<div class="tap-hint">${t("tapMeaning")}</div>` : ""}
+        ${step >= 2
+          ? `<div class="meaning-text">${state.lang === "zh" ? card.meaningZh : card.meaningEn}</div>
+             <div class="word-type-pill">${state.lang === "zh" ? card.typeZh : card.typeEn}</div>`
+          : ""
+        }
+      `;
+    }
+
+    const maskExample = state.audioFirstOn && !state.exTextVisible && step < 2;
+    const exBoxHTML = isCloze ? "" : `
+      <div class="example-box" data-stop="1">
+        <div class="example-head">
+          <span>${t("example")}</span>
+          <button class="card-icon-btn" style="width:22px;height:22px;" data-action="speak-ex" title="Play example">${ico.speaker()}</button>
+        </div>
+        ${maskExample
+          ? `<div class="example-masked" data-action="reveal-ex">${ico.speaker()} <span>${t("tapListenFirst")}</span></div>`
+          : `<div class="example-cn">${exText(card)}</div>`
+        }
+        ${(!maskExample && step >= 1) ? `<div class="example-py">${card.exPinyin}</div>` : ""}
+        ${(!maskExample && step >= 2) ? `<div class="example-en">${card.exEn}</div>` : ""}
+        ${state.moreOpen ? `
+          <div class="example-more-drawer">
+            <div><span class="label">${state.lang === "zh" ? "例句 2：" : "Ex 2: "}</span>${ex2Text(card)}</div>
+            <div style="color:var(--text-tertiary)">${card.ex2En}</div>
+            <div><span class="label">${t("collocLabel")}</span>${card.collocations}</div>
+            <div><span class="label">${t("noteLabel")}</span>${state.lang === "zh" ? card.noteZh : card.noteEn}</div>
+          </div>
+        ` : ""}
+        <div class="example-foot">
+          <button class="see-more-btn" data-action="more">${state.moreOpen ? t("showLess") : t("seeMore")}</button>
+        </div>
+      </div>
+    `;
+
+    return `
+      <div class="card-stage">
+        <div class="flashcard" id="activeCard">
+          <div class="swipe-stamp left" id="stampLeft">${t("still")}</div>
+          <div class="swipe-stamp up" id="stampUp">${t("almost")}</div>
+          <div class="swipe-stamp right" id="stampRight">${t("learned")}</div>
+
+          <div class="card-top" data-stop="1">
+            <button class="card-icon-btn ${card.saved ? "bookmarked" : ""}" data-action="bookmark" title="Bookmark">${ico.bookmark(card.saved)}</button>
+            <div class="card-badges">
+              <span class="micro-tag ${card.kind}">${kindLabel}</span>
+              <span class="micro-tag">${card.hsk}</span>
+            </div>
+            <button class="card-icon-btn" data-action="speak-word" title="Play word">${ico.speaker()}</button>
+          </div>
+
+          <div class="card-center">
+            <div class="step-dots" data-stop="1">
+              ${[0,1,2].map(n => `<button class="step-dot ${step >= n ? "filled" : ""}" data-step="${n}" aria-label="Step ${n+1}"></button>`).join("")}
+            </div>
+            ${centerContent}
+          </div>
+
+          ${exBoxHTML}
+
+          <div class="card-mini-tools" data-stop="1">
+            <button class="tool-chip ${state.slowAudio ? "active" : ""}" data-action="slow">${t("slowAudio")}</button>
+            <button class="tool-chip ${state.moreOpen ? "active" : ""}" data-action="more">${t("moreEx")}</button>
+            <button class="tool-chip ${card.saved ? "active" : ""}" data-action="bookmark">${card.saved ? t("savedLbl") : t("saveLbl")}</button>
+            <button class="tool-chip" data-action="flag">${t("flagLbl")}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPhone() {
+    const body = document.getElementById("screenBody");
+    const q = filteredQueue();
+    const card = q[0];
+
+    const doneTotal = state.doneReview + state.doneNew;
+    const revPct = Math.min(100, (state.doneReview / state.goal) * 100);
+    const newPct = Math.min(100 - revPct, (state.doneNew / state.goal) * 100);
+    const overflow = Math.max(0, doneTotal - state.goal);
+
+    const catLabels = {
+      forYou: state.lang === "zh" ? "For You · 混合" : "For You",
+      chengyu: state.lang === "zh" ? "成语 Chengyu" : "Chengyu",
+      business: state.lang === "zh" ? "商务高频 Business" : "Business",
+      hsk6: "HSK 6"
+    };
+
+    const topBarHTML = `
+      <div class="phone-topbar">
+        <div class="left-spacer"></div>
+        <div class="dropdown-wrap">
+          <button class="cat-pill" id="catPillBtn">${catLabels[state.catFilter]} ${ico.chevDown()}</button>
+          <div class="dropdown-menu ${state.catMenuOpen ? "open" : ""}" id="catMenu">
+            ${Object.entries(catLabels).map(([k, v]) => `
+              <button class="dropdown-item ${state.catFilter === k ? "selected" : ""}" data-cat="${k}">
+                <span>${v}</span>${state.catFilter === k ? "✓" : ""}
+              </button>`).join("")}
+          </div>
+        </div>
+        <div class="streak-chip">${ico.flame()} ${state.streak}</div>
+      </div>
+    `;
+
+    const progressHTML = `
+      <div class="progress-row">
+        <div class="progress-track">
+          <div class="progress-seg review" style="width:${revPct}%"></div>
+          <div class="progress-seg new" style="width:${newPct}%"></div>
+        </div>
+        <div class="progress-num">
+          <span class="done">${Math.min(doneTotal, state.goal)}</span>/${state.goal}${overflow > 0 ? `<span class="bonus">+${overflow}</span>` : ""}
+        </div>
+      </div>
+      <div class="progress-meta">
+        <div class="meta-legend">
+          <span><i class="tiny-dot" style="background:var(--accent-review)"></i>${t("reviewBadge")} ${state.doneReview}</span>
+          <span><i class="tiny-dot" style="background:var(--accent-learned)"></i>${t("newBadge")} ${state.doneNew}</span>
+        </div>
+        <span>${overflow > 0 ? (state.lang === "zh" ? "今日目标已达成" : "Daily goal met") : (state.lang === "zh" ? `还差 ${state.goal - doneTotal} 词` : `${state.goal - doneTotal} left`)}</span>
+      </div>
+    `;
+
+    if (!card) {
+      const totalAct = Math.max(1, state.stats.learned + state.stats.almost + state.stats.still);
+      const acc = Math.round(((state.stats.learned + state.stats.almost * 0.6) / totalAct) * 100);
+      body.innerHTML = `
+        ${topBarHTML}
+        ${progressHTML}
+        <div class="summary-card">
+          <div class="summary-badge">${ico.check()}</div>
+          <div>
+            <div style="font-size:19px;font-weight:800;">${t("allClear")}</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">${t("allClearSub")}</div>
+          </div>
+          <div class="summary-grid">
+            <div class="summary-stat"><div class="v" style="color:var(--accent-learned)">${acc}%</div><div class="l">${state.lang === "zh" ? "掌握率" : "Accuracy"}</div></div>
+            <div class="summary-stat"><div class="v" style="color:var(--accent-review)">${state.stats.learned + state.stats.almost}</div><div class="l">${state.lang === "zh" ? "已通过" : "Cleared"}</div></div>
+            <div class="summary-stat"><div class="v" style="color:var(--soft-hide-fg)">${state.stats.hidden}</div><div class="l">${state.lang === "zh" ? "永久跳过" : "Hidden"}</div></div>
+            <div class="summary-stat"><div class="v" style="color:var(--soft-still-fg)">${state.stats.retried}</div><div class="l">${state.lang === "zh" ? "回炉次" : "Retried"}</div></div>
+          </div>
+          <button class="cta-primary" id="restartBtn">${t("againBtn")}</button>
+        </div>
+      `;
+      bindPhoneEvents();
+      return;
+    }
+
+    const slots = [
+      q.length >= 5 ? q[q.length - 2] : null,
+      q.length >= 4 ? q[q.length - 1] : null,
+      q[0] || null,
+      q.length >= 2 ? q[1] : null,
+      q.length >= 3 ? q[2] : null
+    ];
+
+    body.innerHTML = `
+      ${topBarHTML}
+      ${progressHTML}
+
+      <div class="quick-toggles">
+        <button class="q-toggle ${state.clozeOn ? "on" : ""}" id="toggleClozeBtn">${t("clozeToggle")}</button>
+        <button class="q-toggle ${state.previewOn ? "on green" : ""}" id="togglePreviewBtn">${t("previewToggle")}</button>
+        <button class="q-toggle ${state.audioFirstOn ? "on teal" : ""}" id="toggleAudioFirstBtn">${t("audioFirstToggle")}</button>
+      </div>
+
+      ${state.previewOn ? `
+        <div class="word-carousel">
+          ${slots.map((it, idx) => {
+            if (!it) return `<div></div>`;
+            const dotColor = it.kind === "new" ? "var(--accent-learned)" : (it.kind === "requeue" ? "var(--soft-still-fg)" : "var(--accent-review)");
+            return `<div class="car-item ${idx === 2 ? "active" : ""}">
+              <span>${wordText(it)}</span>
+              <i class="car-dot" style="background:${dotColor}"></i>
+            </div>`;
+          }).join("")}
+        </div>
+      ` : ""}
+
+      ${renderCardHTML(card)}
+
+      <div class="actions-stack">
+        <div class="rating-bar">
+          <button class="rate-btn still" data-rate="still">
+            <span class="keycap">1</span>
+            <span class="rate-title">${t("still")}</span>
+            <span class="rate-sub">${intervalPreview(card, "still")}</span>
+          </button>
+          <button class="rate-btn almost" data-rate="almost">
+            <span class="keycap">2</span>
+            <span class="rate-title">${t("almost")}</span>
+            <span class="rate-sub">${intervalPreview(card, "almost")}</span>
+          </button>
+          <button class="rate-btn learned" data-rate="learned">
+            <span class="keycap">3</span>
+            <span class="rate-title">${t("learned")}</span>
+            <span class="rate-sub">${intervalPreview(card, "learned")}</span>
+          </button>
+        </div>
+        <button class="hide-word-btn" data-rate="hide">
+          ${ico.archive()}
+          <span>${t("hideBtn")}</span>
+          <span class="hide-keycap">4</span>
+        </button>
+      </div>
+    `;
+
+    bindPhoneEvents();
+  }
+
+  /* =========================
+     7. Render Right Inspector
+  ========================== */
+  function renderInspector() {
+    const col = document.getElementById("inspectorCol");
+    const q = filteredQueue();
+
+    col.innerHTML = `
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">${t("bpTitle")}</h2>
+          <span class="badge-soft">A + B + C</span>
+        </div>
+        <p class="summary-text">
+          ${state.lang === "zh"
+            ? "以方案 A 为骨架，保留顶部「For You」入口（为后续专属功能预留）和原生 4 个 Tab；融入方案 B 的例句挖空（Cloze）与拖拽手势、方案 C 的预览条开关 / 3 点直达揭示 / 0.8× 慢速朗读 / 通关小结；并新增第 4 颗「已完全掌握 · 不再出现」按钮，一键将已内化熟词永久移出复习池（支持撤销与右侧恢复）。"
+            : "Built on Plan A's backbone with the top 'For You' pill preserved for future features and the authentic 4-tab bar. Integrates Plan B's Cloze & swipe gestures, Plan C's toggleable preview strip, 3-dot step jump, 0.8× slow audio, and completion summary — plus the new 4th 'Already Know · Don't Show Again' action with Undo & Inspector restore."
+          }
+        </p>
+        <div class="bp-grid">
+          <div class="bp-card"><b>① Plan A · 主干节奏</b><span>For You 下拉、双色进度条（紫=复习 / 绿=新词）、WCAG AA/AAA 三档实色评分。</span></div>
+          <div class="bp-card"><b>② Plan B · 语境强化</b><span>可开关例句挖空（Cloze）、左右上拖拽滑动评分、展开例句 2 与搭配/辨析。</span></div>
+          <div class="bp-card"><b>③ Plan C · 专注提效</b><span>可关闭预览条防剧透、先听模式、0.8× 慢速朗读、3 点直达揭示与通关小结卡。</span></div>
+          <div class="bp-card"><b>④ NEW · 第 4 档永久跳过</b><span>「已完全掌握 · 不再出现」带撤销 Toast，右侧面板集中管理并支持一键恢复。</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">${t("queueTitle")} (${q.length})</h3>
+          <button class="btn-reset" id="resetQueueBtn">${ico.reset()} ${t("resetDemo")}</button>
+        </div>
+        <div class="queue-strip">
+          ${q.length ? q.map((c, idx) => `
+            <div class="q-chip ${c.kind} ${idx === 0 ? "current" : ""}">
+              <span class="han">${wordText(c)}</span>
+              <span class="kind">${c.kind === "new" ? t("newBadge") : (c.kind === "requeue" ? `${t("requeueBadge")}#${c.attempt}` : t("reviewBadge"))}</span>
+            </div>
+          `).join("") : `<span style="font-size:12px;color:var(--text-tertiary);">队列已清空 / Empty</span>`}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">${t("hiddenTitle")} (${state.hiddenWords.length})</h3>
+        </div>
+        <div class="hidden-list">
+          ${state.hiddenWords.length ? state.hiddenWords.map(c => `
+            <div class="hidden-row">
+              <div><span class="word">${wordText(c)}</span><span class="py">${c.pinyin}</span></div>
+              <button class="btn-restore" data-restore="${c.id}">${t("restore")}</button>
+            </div>
+          `).join("") : `<div style="font-size:12px;color:var(--text-tertiary);line-height:1.5;">${t("hiddenEmpty")}</div>`}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">${t("logTitle")}</h3>
+        </div>
+        <div class="log-list">
+          ${state.history.length ? state.history.map(h => `
+            <div class="log-row">
+              <div><strong>${h.word}</strong><span>→ ${h.next}</span></div>
+              <span class="log-pill ${h.rating}">${h.label}</span>
+            </div>
+          `).join("") : `<div style="font-size:12px;color:var(--text-tertiary);">${t("emptyLog")}</div>`}
+        </div>
+      </div>
+    `;
+
+    const resetBtn = document.getElementById("resetQueueBtn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        resetSession();
+        render();
+      });
+    }
+    col.querySelectorAll("[data-restore]").forEach(btn => {
+      btn.addEventListener("click", () => restoreHiddenWord(btn.dataset.restore, false));
+    });
+  }
+
+  /* =========================
+     8. Bind Phone Events & Swipe Gestures
+  ========================== */
+  function bindPhoneEvents() {
+    const body = document.getElementById("screenBody");
+    const cardEl = document.getElementById("activeCard");
+    const card = currentCard();
+
+    const catBtn = document.getElementById("catPillBtn");
+    if (catBtn) {
+      catBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.catMenuOpen = !state.catMenuOpen;
+        renderPhone();
+      });
+    }
+    body.querySelectorAll("[data-cat]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.catFilter = btn.dataset.cat;
+        state.catMenuOpen = false;
+        state.revealStep = 0;
+        state.moreOpen = false;
+        render();
+      });
+    });
+
+    const toggleCloze = document.getElementById("toggleClozeBtn");
+    if (toggleCloze) toggleCloze.addEventListener("click", () => {
+      state.clozeOn = !state.clozeOn;
+      state.revealStep = 0;
+      renderPhone();
+    });
+    const togglePreview = document.getElementById("togglePreviewBtn");
+    if (togglePreview) togglePreview.addEventListener("click", () => {
+      state.previewOn = !state.previewOn;
+      renderPhone();
+    });
+    const toggleAudioFirst = document.getElementById("toggleAudioFirstBtn");
+    if (toggleAudioFirst) toggleAudioFirst.addEventListener("click", () => {
+      state.audioFirstOn = !state.audioFirstOn;
+      state.exTextVisible = false;
+      renderPhone();
+    });
+
+    const restartBtn = document.getElementById("restartBtn");
+    if (restartBtn) restartBtn.addEventListener("click", () => {
+      resetSession();
+      render();
+    });
+
+    body.querySelectorAll("[data-stop]").forEach(el => {
+      el.addEventListener("click", (e) => e.stopPropagation());
+    });
+
+    body.querySelectorAll("[data-step]").forEach(dot => {
+      dot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.revealStep = Number(dot.dataset.step);
+        if (state.revealStep >= 2) state.exTextVisible = true;
+        renderPhone();
+      });
+    });
+
+    body.querySelectorAll("[data-action]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const act = btn.dataset.action;
+        if (act === "bookmark") toggleBookmark();
+        else if (act === "flag") showToast(t("reportToast"));
+        else if (act === "more") { state.moreOpen = !state.moreOpen; renderPhone(); }
+        else if (act === "slow") { state.slowAudio = !state.slowAudio; renderPhone(); }
+        else if (act === "reveal-ex") { state.exTextVisible = true; renderPhone(); }
+        else if (act === "speak-word" && card) speak(wordText(card), state.slowAudio ? 0.78 : 0.96, btn);
+        else if (act === "speak-ex" && card) speak(exText(card), state.slowAudio ? 0.78 : 0.96, btn);
+      });
+    });
+
+    body.querySelectorAll("[data-rate]").forEach(btn => {
+      btn.addEventListener("click", () => applyRating(btn.dataset.rate));
+    });
+
+    // Tap to reveal + Drag Swipe gestures
+    if (cardEl && card) {
+      let startX = 0, startY = 0, dx = 0, dy = 0, dragging = false, moved = false;
+      const sLeft = document.getElementById("stampLeft");
+      const sUp = document.getElementById("stampUp");
+      const sRight = document.getElementById("stampRight");
+
+      cardEl.addEventListener("click", () => {
+        if (moved) { moved = false; return; }
+        advanceReveal();
+      });
+
+      const onStart = (x, y) => {
+        dragging = true; moved = false;
+        startX = x; startY = y; dx = 0; dy = 0;
+        cardEl.classList.add("dragging");
+      };
+      const onMove = (x, y) => {
+        if (!dragging) return;
+        dx = x - startX; dy = y - startY;
+        if (Math.hypot(dx, dy) > 8) moved = true;
+        cardEl.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.04}deg)`;
+        if (sLeft) sLeft.style.opacity = Math.max(0, Math.min(1, (-dx - 20) / 70));
+        if (sRight) sRight.style.opacity = Math.max(0, Math.min(1, (dx - 20) / 70));
+        if (sUp) sUp.style.opacity = Math.max(0, Math.min(1, (-dy - 30) / 70) * (Math.abs(dx) < 55 ? 1 : 0));
+      };
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        cardEl.classList.remove("dragging");
+        if (dx < -90) {
+          cardEl.style.transform = "translate(-420px, 20px) rotate(-18deg)";
+          setTimeout(() => applyRating("still"), 120);
+        } else if (dx > 90) {
+          cardEl.style.transform = "translate(420px, 20px) rotate(18deg)";
+          setTimeout(() => applyRating("learned"), 120);
+        } else if (dy < -90 && Math.abs(dx) < 70) {
+          cardEl.style.transform = "translate(0px, -420px)";
+          setTimeout(() => applyRating("almost"), 120);
+        } else {
+          cardEl.style.transform = "";
+          if (sLeft) sLeft.style.opacity = 0;
+          if (sRight) sRight.style.opacity = 0;
+          if (sUp) sUp.style.opacity = 0;
+        }
+      };
+
+      cardEl.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("[data-stop]")) return;
+        onStart(e.clientX, e.clientY);
+        cardEl.setPointerCapture(e.pointerId);
+      });
+      cardEl.addEventListener("pointermove", (e) => onMove(e.clientX, e.clientY));
+      cardEl.addEventListener("pointerup", onEnd);
+      cardEl.addEventListener("pointercancel", onEnd);
+    }
+  }
+
+  /* =========================
+     9. Global Controls & Render
+  ========================== */
+  function applyStaticI18n() {
+    document.getElementById("hdrTitle").textContent = t("hdrTitle");
+    document.getElementById("hdrBadge").textContent = t("hdrBadge");
+    document.getElementById("hdrSub").textContent = t("hdrSub");
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      el.textContent = t(el.dataset.i18n);
+    });
+  }
+
+  function render() {
+    applyStaticI18n();
+    renderPhone();
+    renderInspector();
+  }
+
+  document.addEventListener("click", () => {
+    if (state.catMenuOpen) {
+      state.catMenuOpen = false;
+      renderPhone();
+    }
+  });
+
+  const bindGroup = (attr, key, docAttr) => {
+    document.querySelectorAll(`[${attr}]`).forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute(attr);
+        state[key] = val;
+        document.querySelectorAll(`[${attr}]`).forEach(b => b.classList.toggle("active", b === btn));
+        document.documentElement.setAttribute(docAttr, val);
+        render();
+      });
+    });
+  };
+  bindGroup("data-set-theme", "theme", "data-theme");
+  bindGroup("data-set-font", "font", "data-font");
+  bindGroup("data-set-script", "script", "data-script");
+  bindGroup("data-set-lang", "lang", "data-lang");
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT") return;
+    if (e.code === "Space") { e.preventDefault(); advanceReveal(); }
+    else if (e.key === "1") applyRating("still");
+    else if (e.key === "2") applyRating("almost");
+    else if (e.key === "3") applyRating("learned");
+    else if (e.key === "4") applyRating("hide");
+    else if (e.key.toLowerCase() === "b") toggleBookmark();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

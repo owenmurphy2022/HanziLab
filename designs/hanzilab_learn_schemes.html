@@ -1,0 +1,3389 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark" data-font="serif" data-script="hans" data-lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HanziLab · 学习页交互原型与三方案对比</title>
+<style>
+  /* =========================
+     1. HanziLab Design Tokens
+     Exact hexes from ColorTokens.swift
+  ========================== */
+  :root {
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-rounded: "SF Pro Rounded", ui-rounded, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    --font-hanzi-default: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-hanzi-kai: "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", "DFKai-SB", serif;
+    --font-hanzi-serif: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", Georgia, serif;
+    --font-hanzi: var(--font-hanzi-serif);
+    --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+    --radius-icon: 14px;
+    --radius-card: 22px;
+    --radius-pill: 999px;
+
+    /* Dark theme (default in AppPreferences.swift) */
+    --workspace-bg: #120F0F;
+    --workspace-panel: #1D1919;
+    --workspace-border: #332D2C;
+    --bezel-outer: #2A2524;
+    --bezel-ring: #4A4240;
+
+    --bg-canvas: #1B1717;
+    --surface-card: #2C2827;
+    --surface-inset: #221E1D;
+    --surface-elevated: #363130;
+    --border-subtle: #463F3E;
+    --surface-tab-bar: #221E1E;
+    --surface-tab-active: #3D2D2E;
+
+    --text-primary: #F5F2F0;
+    --text-secondary: #A8A09C;
+    --text-tertiary: #7A716D;
+    --text-on-accent: #FFFFFF;
+
+    --accent-streak: #FF7A00;
+    --accent-review: #86549E;
+    --accent-learned: #45A878;
+    --accent-saved: #EE5550;
+    --accent-reading: #C24E56;
+    --accent-pref: #458F97;
+
+    /* Accessible rating button colors (verified >= 4.5:1) */
+    --btn-still-bg: #C93A35;
+    --btn-still-fg: #FFFFFF;
+    --btn-almost-bg: #F5B73B;
+    --btn-almost-fg: #1C1917;
+    --btn-learned-bg: #2D8056;
+    --btn-learned-fg: #FFFFFF;
+
+    /* Scheme B soft-tinted buttons (verified >= 5.1:1) */
+    --soft-still-bg: #3B2626;
+    --soft-still-border: rgba(255, 128, 122, 0.45);
+    --soft-still-fg: #FF807A;
+    --soft-almost-bg: #3A3122;
+    --soft-almost-border: rgba(245, 183, 59, 0.45);
+    --soft-almost-fg: #F5B73B;
+    --soft-learned-bg: #22352C;
+    --soft-learned-border: rgba(91, 196, 144, 0.45);
+    --soft-learned-fg: #5BC490;
+
+    --shadow-phone: 0 28px 80px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  html[data-theme="classic"] {
+    --workspace-bg: #EAE5DE;
+    --workspace-panel: #F6F3EE;
+    --workspace-border: #D9D1C7;
+    --bezel-outer: #23201F;
+    --bezel-ring: #524B47;
+
+    --bg-canvas: #F7F5F2;
+    --surface-card: #FFFFFF;
+    --surface-inset: #F1EDE7;
+    --surface-elevated: #ECE7E0;
+    --border-subtle: #E6E0DA;
+    --surface-tab-bar: #FFFFFF;
+    --surface-tab-active: #F2E3E4;
+
+    --text-primary: #1C1917;
+    --text-secondary: #665E5A;
+    --text-tertiary: #968C87;
+
+    --accent-streak: #F06E00;
+    --accent-review: #7B4B94;
+    --accent-learned: #389A6A;
+    --accent-saved: #E34A45;
+    --accent-reading: #B3464E;
+    --accent-pref: #387F87;
+
+    --btn-still-bg: #C93A35;
+    --btn-still-fg: #FFFFFF;
+    --btn-almost-bg: #F0AD2E;
+    --btn-almost-fg: #1C1917;
+    --btn-learned-bg: #2D8056;
+    --btn-learned-fg: #FFFFFF;
+
+    --soft-still-bg: #FBEAEA;
+    --soft-still-border: rgba(184, 50, 46, 0.35);
+    --soft-still-fg: #B8322E;
+    --soft-almost-bg: #FDF3DF;
+    --soft-almost-border: rgba(140, 86, 0, 0.32);
+    --soft-almost-fg: #8C5600;
+    --soft-learned-bg: #E8F5EE;
+    --soft-learned-border: rgba(38, 112, 75, 0.35);
+    --soft-learned-fg: #26704B;
+
+    --shadow-phone: 0 24px 60px rgba(45, 34, 24, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08);
+    --shadow-card: 0 6px 20px rgba(45, 34, 24, 0.08);
+  }
+
+  html[data-font="default"] { --font-hanzi: var(--font-hanzi-default); }
+  html[data-font="kai"] { --font-hanzi: var(--font-hanzi-kai); }
+  html[data-font="serif"] { --font-hanzi: var(--font-hanzi-serif); }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    font-family: var(--font-ui);
+    background: var(--workspace-bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+
+  /* =========================
+     2. Sticky Studio Header
+  ========================== */
+  .studio-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    background: color-mix(in srgb, var(--workspace-panel) 90%, transparent);
+    border-bottom: 1px solid var(--workspace-border);
+    padding: 12px 20px;
+  }
+
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent-saved);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-hanzi);
+    font-size: 19px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-saved) 35%, transparent);
+  }
+
+  .brand-text h1 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-text p {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin: 1px 0 0;
+  }
+
+  .scheme-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+    border-radius: 14px;
+    overflow-x: auto;
+  }
+
+  .scheme-tab {
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .scheme-tab:hover { color: var(--text-primary); }
+
+  .scheme-tab.active {
+    background: var(--surface-card);
+    color: var(--text-primary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .scheme-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+
+  .global-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill-group {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+  }
+
+  .pill-btn {
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+  }
+
+  .pill-btn.active {
+    background: var(--accent-saved);
+    color: #fff;
+  }
+
+  /* =========================
+     3. Main Workspace Grid
+  ========================== */
+  .workspace {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  .prototype-layout {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  @media (max-width: 980px) {
+    .prototype-layout {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    .inspector-col {
+      width: 100%;
+      max-width: 760px;
+    }
+  }
+
+  /* =========================
+     4. iPhone Device Mockup
+  ========================== */
+  .phone-wrap {
+    position: sticky;
+    top: 84px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  @media (max-width: 980px) {
+    .phone-wrap { position: static; }
+  }
+
+  .phone-frame {
+    width: 390px;
+    max-width: 100%;
+    height: 820px;
+    border-radius: 52px;
+    padding: 11px;
+    background: linear-gradient(155deg, var(--bezel-ring), var(--bezel-outer) 35%, #161313);
+    box-shadow: var(--shadow-phone);
+    position: relative;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 42px;
+    background: var(--bg-canvas);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: background 0.25s ease;
+  }
+
+  /* Status bar + Dynamic Island */
+  .ios-status {
+    height: 50px;
+    padding: 14px 26px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 5;
+  }
+
+  .ios-time {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    width: 60px;
+  }
+
+  .dynamic-island {
+    width: 116px;
+    height: 30px;
+    background: #000;
+    border-radius: 999px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 10px;
+  }
+
+  .ios-icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-primary);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .battery-pill {
+    width: 24px;
+    height: 12px;
+    border: 1.5px solid var(--text-primary);
+    border-radius: 4px;
+    padding: 1.5px;
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+
+  .battery-pill::after {
+    content: "";
+    position: absolute;
+    right: -3.5px;
+    top: 3px;
+    width: 2px;
+    height: 4px;
+    border-radius: 0 2px 2px 0;
+    background: var(--text-primary);
+  }
+
+  .battery-fill {
+    width: 72%;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent-learned);
+  }
+
+  /* Learn Screen Body */
+  .screen-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 16px 12px;
+    gap: 10px;
+    position: relative;
+  }
+
+  /* Top Controls inside Phone */
+  .phone-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: relative;
+    min-height: 34px;
+  }
+
+  .dropdown-wrap {
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 13px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 170px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.35);
+    z-index: 25;
+    display: none;
+  }
+
+  .dropdown-menu.open { display: block; }
+
+  .dropdown-item {
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text-primary);
+  }
+
+  .dropdown-item:hover { background: var(--surface-elevated); }
+  .dropdown-item.selected { color: var(--accent-saved); font-weight: 700; }
+
+  .streak-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--font-rounded);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--accent-streak);
+    padding: 4px 8px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--accent-streak) 13%, transparent);
+    flex-shrink: 0;
+  }
+
+  .left-spacer {
+    width: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Segmented Control (Scheme B) */
+  .seg-control {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    flex: 1;
+  }
+
+  .seg-btn {
+    padding: 5px 6px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: all 0.16s ease;
+  }
+
+  .seg-btn.active {
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+  }
+
+  .seg-btn.active[data-mode="review"] { color: var(--accent-review); }
+  .seg-btn.active[data-mode="new"] { color: var(--accent-learned); }
+
+  /* Progress Bars */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 10px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-card);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
+    overflow: hidden;
+    display: flex;
+  }
+
+  .progress-seg {
+    height: 100%;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .progress-seg.review { background: var(--accent-review); }
+  .progress-seg.new { background: var(--accent-learned); }
+
+  .progress-num {
+    font-family: var(--font-rounded);
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+    color: var(--text-secondary);
+  }
+
+  .progress-num .done { color: var(--accent-learned); font-size: 20px; }
+  .progress-num .bonus {
+    display: inline-block;
+    margin-left: 3px;
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--accent-learned) 18%, transparent);
+    color: var(--accent-learned);
+    font-size: 10.5px;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+
+  .progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--text-tertiary);
+    margin-top: -5px;
+  }
+
+  .meta-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .meta-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tiny-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Word Carousel (Scheme A signature) */
+  .word-carousel {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    align-items: center;
+    height: 30px;
+    mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    user-select: none;
+  }
+
+  .car-item {
+    text-align: center;
+    font-family: var(--font-hanzi);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-tertiary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    opacity: 0.52;
+    transition: all 0.2s ease;
+  }
+
+  .car-item.active {
+    color: var(--text-primary);
+    font-size: 13.5px;
+    font-weight: 700;
+    opacity: 1;
+  }
+
+  .car-item .car-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+  }
+
+  /* Scheme B Dual Mini Pills */
+  .dual-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mini-pill {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .mini-pill strong {
+    font-family: var(--font-rounded);
+    font-size: 12px;
+  }
+
+  .mini-pill.rev strong { color: var(--accent-review); }
+  .mini-pill.nw strong { color: var(--accent-learned); }
+
+  .mode-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cloze-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .cloze-toggle.on {
+    border-color: color-mix(in srgb, var(--accent-review) 65%, transparent);
+    background: color-mix(in srgb, var(--accent-review) 15%, transparent);
+    color: var(--text-primary);
+  }
+
+  /* Scheme C Sprint Header */
+  .sprint-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .icon-btn-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    display: grid;
+    place-items: center;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  .icon-btn-circle:hover { color: var(--text-primary); }
+
+  .sprint-nodes {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sprint-node {
+    flex: 1;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--surface-card);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) 70%, transparent);
+    transition: all 0.25s ease;
+  }
+
+  .sprint-node.done-learned { background: var(--accent-learned); border-color: transparent; }
+  .sprint-node.done-almost { background: var(--btn-almost-bg); border-color: transparent; }
+  .sprint-node.done-still { background: var(--accent-saved); border-color: transparent; }
+  .sprint-node.current { background: var(--text-primary); transform: scaleY(1.3); border-color: transparent; }
+
+  .sprint-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .requeue-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+  }
+
+  .requeue-pill.has-items {
+    color: var(--soft-still-fg);
+    border-color: var(--soft-still-border);
+    background: var(--soft-still-bg);
+  }
+
+  /* =========================
+     5. Main Flashcard
+  ========================== */
+  .card-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .flashcard {
+    flex: 1;
+    min-height: 0;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 26px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, background 0.25s ease;
+    touch-action: pan-y;
+  }
+
+  .flashcard.dragging { transition: none; cursor: grabbing; }
+
+  .swipe-stamp {
+    position: absolute;
+    top: 26px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    border: 2px solid currentColor;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+    transform: rotate(-10deg);
+  }
+
+  .swipe-stamp.left { right: 18px; color: var(--soft-still-fg); background: var(--soft-still-bg); transform: rotate(10deg); }
+  .swipe-stamp.right { left: 18px; color: var(--soft-learned-fg); background: var(--soft-learned-bg); }
+  .swipe-stamp.up { left: 50%; top: 58px; transform: translateX(-50%); color: var(--soft-almost-fg); background: var(--soft-almost-bg); }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 28px;
+  }
+
+  .card-icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+  }
+
+  .card-icon-btn:hover { background: var(--surface-elevated); color: var(--text-primary); }
+  .card-icon-btn.bookmarked { color: var(--accent-saved); }
+  .card-icon-btn.speaking { color: var(--accent-streak); animation: pulse 0.6s ease infinite alternate; }
+
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.14); }
+  }
+
+  .card-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .micro-tag {
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-inset);
+    color: var(--text-secondary);
+  }
+
+  .micro-tag.new {
+    color: var(--soft-learned-fg);
+    background: var(--soft-learned-bg);
+    border-color: var(--soft-learned-border);
+  }
+
+  .micro-tag.review {
+    color: color-mix(in srgb, var(--accent-review) 85%, #fff 15%);
+    background: color-mix(in srgb, var(--accent-review) 16%, transparent);
+    border-color: color-mix(in srgb, var(--accent-review) 38%, transparent);
+  }
+
+  html[data-theme="classic"] .micro-tag.review {
+    color: var(--accent-review);
+  }
+
+  .micro-tag.requeue {
+    color: var(--soft-still-fg);
+    background: var(--soft-still-bg);
+    border-color: var(--soft-still-border);
+  }
+
+  /* Center Hanzi area */
+  .card-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6px 6px 10px;
+    gap: 8px;
+  }
+
+  .step-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+
+  .step-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border-subtle);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .step-dot.filled {
+    background: var(--accent-saved);
+    width: 16px;
+    border-radius: 999px;
+  }
+
+  .hanzi-word {
+    font-family: var(--font-hanzi);
+    font-size: 50px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+    transition: opacity 0.2s ease;
+  }
+
+  .hanzi-word.compact { font-size: 44px; }
+
+  .hanzi-cloze {
+    font-family: var(--font-hanzi);
+    font-size: 21px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    padding: 6px 4px;
+    max-width: 100%;
+  }
+
+  .cloze-blank {
+    display: inline-block;
+    min-width: 78px;
+    border-bottom: 2.5px dashed var(--accent-review);
+    color: var(--accent-review);
+    font-weight: 700;
+    padding: 0 6px;
+    margin: 0 2px;
+  }
+
+  .pinyin-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 26px;
+  }
+
+  .pinyin-text {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--accent-saved);
+    letter-spacing: 0.02em;
+  }
+
+  .flag-btn {
+    color: var(--text-tertiary);
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 6px;
+  }
+
+  .flag-btn:hover { color: var(--text-primary); background: var(--surface-elevated); }
+
+  .tap-hint {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface-inset) 70%, transparent);
+  }
+
+  .meaning-text {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    max-width: 300px;
+    animation: fadeUp 0.2s ease;
+  }
+
+  .word-type-pill {
+    margin-top: 2px;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--surface-inset);
+    border: 1px solid var(--border-subtle);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Inset Example Box */
+  .example-box {
+    background: var(--surface-inset);
+    border: 1px solid color-mix(in srgb, var(--border-subtle) 80%, transparent);
+    border-radius: 18px;
+    padding: 12px 13px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: default;
+  }
+
+  .example-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .example-cn {
+    font-family: var(--font-hanzi);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-primary);
+    text-align: center;
+  }
+
+  .example-masked {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface-card) 80%, transparent);
+    border: 1px dashed var(--border-subtle);
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .example-py {
+    font-size: 11.5px;
+    font-style: italic;
+    color: var(--accent-saved);
+    line-height: 1.4;
+    text-align: center;
+    animation: fadeUp 0.18s ease;
+  }
+
+  .example-en {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    text-align: center;
+    animation: fadeUp 0.22s ease;
+  }
+
+  .example-more-drawer {
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-align: left;
+  }
+
+  .example-more-drawer .label {
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-right: 4px;
+  }
+
+  .example-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+  }
+
+  .see-more-btn {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .see-more-btn:hover { color: var(--text-primary); background: var(--surface-elevated); }
+
+  /* Card mini toolbar (Scheme C) */
+  .card-mini-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid color-mix(in srgb, var(--border-subtle) 65%, transparent);
+  }
+
+  .tool-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--surface-inset);
+    border: 1px solid transparent;
+  }
+
+  .tool-chip:hover { color: var(--text-primary); border-color: var(--border-subtle); }
+  .tool-chip.active { color: var(--accent-pref); border-color: color-mix(in srgb, var(--accent-pref) 50%, transparent); background: color-mix(in srgb, var(--accent-pref) 12%, transparent); }
+
+  /* =========================
+     6. 3-Button SRS Rating Bar
+  ========================== */
+  .rating-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .rate-btn {
+    border-radius: 14px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: transform 0.12s ease, filter 0.15s ease;
+    position: relative;
+  }
+
+  .rate-btn:active { transform: scale(0.95); }
+  .rate-btn:hover { filter: brightness(1.06); }
+
+  .rate-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .rate-sub {
+    font-size: 9.5px;
+    font-weight: 600;
+    opacity: 0.88;
+  }
+
+  /* Style A: Accessible solid buttons */
+  .rating-bar.style-solid .rate-btn.still { background: var(--btn-still-bg); color: var(--btn-still-fg); }
+  .rating-bar.style-solid .rate-btn.almost { background: var(--btn-almost-bg); color: var(--btn-almost-fg); }
+  .rating-bar.style-solid .rate-btn.learned { background: var(--btn-learned-bg); color: var(--btn-learned-fg); }
+
+  /* Style B: Soft tinted + border + swipe arrow */
+  .rating-bar.style-soft .rate-btn {
+    border: 1.5px solid transparent;
+    padding: 9px 6px;
+  }
+  .rating-bar.style-soft .rate-btn.still { background: var(--soft-still-bg); color: var(--soft-still-fg); border-color: var(--soft-still-border); }
+  .rating-bar.style-soft .rate-btn.almost { background: var(--soft-almost-bg); color: var(--soft-almost-fg); border-color: var(--soft-almost-border); }
+  .rating-bar.style-soft .rate-btn.learned { background: var(--soft-learned-bg); color: var(--soft-learned-fg); border-color: var(--soft-learned-border); }
+
+  /* Style C: Tactile dark pill with keycap */
+  .rating-bar.style-sprint .rate-btn {
+    background: var(--surface-card);
+    border: 1.5px solid var(--border-subtle);
+    padding: 9px 6px;
+  }
+  .rating-bar.style-sprint .rate-btn.still { border-bottom: 3px solid var(--btn-still-bg); color: var(--soft-still-fg); }
+  .rating-bar.style-sprint .rate-btn.almost { border-bottom: 3px solid var(--btn-almost-bg); color: var(--soft-almost-fg); }
+  .rating-bar.style-sprint .rate-btn.learned { border-bottom: 3px solid var(--btn-learned-bg); color: var(--soft-learned-fg); }
+
+  .keycap {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    opacity: 0.6;
+  }
+
+  /* Sprint Complete Summary Screen */
+  .summary-card {
+    flex: 1;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 26px;
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 14px;
+  }
+
+  .summary-badge {
+    width: 62px;
+    height: 62px;
+    border-radius: 20px;
+    background: var(--accent-learned);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--accent-learned) 36%, transparent);
+  }
+
+  .summary-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .summary-stat {
+    background: var(--surface-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 10px 6px;
+  }
+
+  .summary-stat .v {
+    font-family: var(--font-rounded);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .summary-stat .l {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    margin-top: 2px;
+  }
+
+  .cta-primary {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    background: var(--accent-saved);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* Authentic 4-Tab Bar (MainTabView.swift) */
+  .tab-bar {
+    height: 76px;
+    padding: 6px 10px 18px;
+    background: var(--surface-tab-bar);
+    border-top: 1px solid var(--border-subtle);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    flex-shrink: 0;
+    transition: background 0.25s ease;
+  }
+
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--text-secondary);
+    position: relative;
+  }
+
+  .tab-item.active { color: var(--accent-saved); }
+
+  .tab-capsule {
+    width: 54px;
+    height: 30px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+
+  .tab-item.active .tab-capsule { background: var(--surface-tab-active); }
+
+  .tab-badge {
+    position: absolute;
+    top: -1px;
+    right: 6px;
+    background: var(--accent-review);
+    color: #fff;
+    font-family: var(--font-rounded);
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 4.5px;
+    border-radius: 999px;
+    border: 1.5px solid var(--surface-tab-bar);
+  }
+
+  .tab-label { font-size: 10.5px; font-weight: 600; }
+
+  .kbd-hint {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid var(--workspace-border);
+    background: var(--workspace-panel);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin: 0 2px;
+  }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: color-mix(in srgb, var(--text-primary) 92%, transparent);
+    color: var(--bg-canvas);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 30;
+    white-space: nowrap;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* =========================
+     7. Right Inspector Panel
+  ========================== */
+  .inspector-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .panel {
+    background: var(--workspace-panel);
+    border: 1px solid var(--workspace-border);
+    border-radius: 20px;
+    padding: 18px 20px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .panel-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .scheme-tag-lg {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .scheme-summary {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    margin: 0 0 12px;
+  }
+
+  .feature-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+
+  .feature-list li {
+    font-size: 12.8px;
+    line-height: 1.55;
+    color: var(--text-primary);
+    padding: 8px 11px;
+    border-radius: 12px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+    display: flex;
+    gap: 8px;
+  }
+
+  .feat-ico {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 1px;
+  }
+
+  .btn-reset {
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-reset:hover { border-color: var(--accent-saved); color: var(--accent-saved); }
+
+  /* Queue Inspector */
+  .queue-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+
+  .q-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 10px;
+    font-size: 12px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+    color: var(--text-secondary);
+  }
+
+  .q-chip .han { font-family: var(--font-hanzi); font-weight: 600; color: var(--text-primary); }
+  .q-chip.current { border-color: var(--accent-saved); box-shadow: 0 0 0 1px var(--accent-saved) inset; }
+  .q-chip .kind { font-size: 10px; font-weight: 700; }
+  .q-chip.new .kind { color: var(--accent-learned); }
+  .q-chip.review .kind { color: var(--accent-review); }
+  .q-chip.requeue .kind { color: var(--soft-still-fg); }
+
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+
+  .log-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+    color: var(--text-secondary);
+  }
+
+  .log-row strong { font-family: var(--font-hanzi); color: var(--text-primary); margin-right: 6px; }
+  .log-pill { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+  .log-pill.still { background: var(--soft-still-bg); color: var(--soft-still-fg); }
+  .log-pill.almost { background: var(--soft-almost-bg); color: var(--soft-almost-fg); }
+  .log-pill.learned { background: var(--soft-learned-bg); color: var(--soft-learned-fg); }
+
+  /* Two-column sub grid */
+  .split-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    .split-2 { grid-template-columns: 1fr; }
+  }
+
+  .mini-card {
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .mini-card h4 {
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: var(--text-primary);
+  }
+
+  .mini-card p {
+    font-size: 12px;
+    line-height: 1.55;
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  /* =========================
+     8. Compare & Strategy View
+  ========================== */
+  .compare-view { display: none; flex-direction: column; gap: 20px; }
+  .compare-view.active { display: flex; }
+  .prototype-layout.hidden { display: none; }
+
+  .rec-banner {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-saved) 14%, var(--workspace-panel)), var(--workspace-panel));
+    border: 1px solid color-mix(in srgb, var(--accent-saved) 40%, var(--workspace-border));
+    border-radius: 22px;
+    padding: 22px 24px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+
+  @media (max-width: 820px) {
+    .rec-banner { grid-template-columns: 1fr; }
+  }
+
+  .rec-eyebrow {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent-saved);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .rec-banner h2 { font-size: 20px; margin: 0 0 8px; }
+  .rec-banner p { font-size: 13.5px; line-height: 1.65; color: var(--text-secondary); margin: 0; }
+
+  .roadmap-steps {
+    display: grid;
+    gap: 8px;
+  }
+
+  .road-step {
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+    font-size: 12.2px;
+    line-height: 1.5;
+  }
+
+  .road-step b { color: var(--text-primary); }
+  .road-step span { color: var(--text-secondary); }
+
+  /* Comparison Table */
+  .table-wrap { overflow-x: auto; }
+  table.matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    min-width: 680px;
+  }
+
+  table.matrix th, table.matrix td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--workspace-border);
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  table.matrix th {
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text-primary);
+    background: var(--bg-canvas);
+  }
+
+  table.matrix td:first-child {
+    font-weight: 700;
+    color: var(--text-primary);
+    width: 135px;
+  }
+
+  table.matrix td { color: var(--text-secondary); }
+
+  /* Simulator */
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 820px) {
+    .sim-grid { grid-template-columns: 1fr; }
+  }
+
+  .sim-controls { display: flex; flex-direction: column; gap: 16px; }
+  .slider-block label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .slider-block label span.val { color: var(--accent-saved); font-family: var(--font-rounded); }
+  .slider-block input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-saved);
+    cursor: pointer;
+  }
+
+  .sim-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .sim-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .sim-kpi {
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .sim-kpi .k { font-size: 11px; color: var(--text-tertiary); }
+  .sim-kpi .v { font-family: var(--font-rounded); font-size: 22px; font-weight: 800; margin-top: 2px; }
+  .sim-kpi .s { font-size: 10.5px; color: var(--text-secondary); margin-top: 2px; }
+
+  .chart-box {
+    background: var(--bg-canvas);
+    border: 1px solid var(--workspace-border);
+    border-radius: 16px;
+    padding: 16px 14px 12px;
+  }
+
+  .bar-chart {
+    height: 150px;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    align-items: end;
+    padding-top: 12px;
+  }
+
+  .bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar-val { font-size: 10px; font-weight: 700; color: var(--text-secondary); font-family: var(--font-rounded); }
+  .bar-fill {
+    width: 100%;
+    max-width: 42px;
+    border-radius: 8px 8px 3px 3px;
+    background: var(--accent-review);
+    transition: height 0.3s ease;
+    min-height: 4px;
+  }
+  .bar-day { font-size: 10.5px; color: var(--text-tertiary); }
+
+  /* Contrast swatches */
+  .contrast-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+
+  .c-card {
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 1px solid var(--workspace-border);
+    background: var(--bg-canvas);
+  }
+
+  .c-sample {
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .c-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .c-pass { color: var(--accent-learned); font-weight: 700; }
+  .c-fail { color: var(--accent-saved); font-weight: 700; }
+
+  /* Code snippet */
+  pre.code-block {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #141111;
+    border: 1px solid #352E2D;
+    color: #E8E1DC;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.55;
+    overflow-x: auto;
+  }
+
+  .kw { color: #F28B82; }
+  .ty { color: #7DD3C7; }
+  .cm { color: #8A817C; }
+  .st { color: #F6C86E; }
+</style>
+</head>
+<body>
+
+  <!-- ================= STICKY HEADER ================= -->
+  <header class="studio-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">学</div>
+        <div class="brand-text">
+          <h1 id="hdrTitle">HanziLab · 学习页方案原型</h1>
+          <p id="hdrSub">3 套可交互方案 · 对齐 SwiftUI Design Tokens</p>
+        </div>
+      </div>
+
+      <nav class="scheme-tabs" aria-label="Scheme Switcher">
+        <button class="scheme-tab active" data-view="scheme-a">
+          <span class="scheme-dot" style="background:#EE5550"></span>
+          <span data-i18n="tabA">方案 A · 混合优化</span>
+        </button>
+        <button class="scheme-tab" data-view="scheme-b">
+          <span class="scheme-dot" style="background:#86549E"></span>
+          <span data-i18n="tabB">方案 B · 语境双轨</span>
+        </button>
+        <button class="scheme-tab" data-view="scheme-c">
+          <span class="scheme-dot" style="background:#45A878"></span>
+          <span data-i18n="tabC">方案 C · 极简冲刺</span>
+        </button>
+        <button class="scheme-tab" data-view="compare">
+          <span class="scheme-dot" style="background:#FF7A00"></span>
+          <span data-i18n="tabCompare">对比 & 配比策略</span>
+        </button>
+      </nav>
+
+      <div class="global-controls">
+        <div class="pill-group" role="group" aria-label="Theme">
+          <button class="pill-btn active" data-set-theme="dark">Dark</button>
+          <button class="pill-btn" data-set-theme="classic">Classic</button>
+        </div>
+        <div class="pill-group" role="group" aria-label="Chinese Font">
+          <button class="pill-btn" data-set-font="default" data-i18n="fontDef">默认</button>
+          <button class="pill-btn" data-set-font="kai" data-i18n="fontKai">楷体</button>
+          <button class="pill-btn active" data-set-font="serif" data-i18n="fontSer">衬线</button>
+        </div>
+        <div class="pill-group" role="group" aria-label="Script">
+          <button class="pill-btn active" data-set-script="hans">简</button>
+          <button class="pill-btn" data-set-script="hant">繁</button>
+        </div>
+        <div class="pill-group" role="group" aria-label="UI Language">
+          <button class="pill-btn active" data-set-lang="zh">中文</button>
+          <button class="pill-btn" data-set-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ================= PROTOTYPE WORKSPACE ================= -->
+    <section class="prototype-layout" id="protoView">
+      <div class="phone-wrap">
+        <div class="phone-frame">
+          <div class="phone-screen" id="phoneScreen">
+            <div class="toast" id="phoneToast"></div>
+
+            <!-- iOS Status Bar -->
+            <div class="ios-status">
+              <div class="ios-time">07:11</div>
+              <div class="dynamic-island"></div>
+              <div class="ios-icons">
+                <svg width="15" height="10" viewBox="0 0 15 10" fill="currentColor" aria-hidden="true">
+                  <rect x="0" y="6" width="2.4" height="4" rx="0.6"/>
+                  <rect x="3.8" y="4" width="2.4" height="6" rx="0.6"/>
+                  <rect x="7.6" y="2" width="2.4" height="8" rx="0.6"/>
+                  <rect x="11.4" y="0" width="2.4" height="10" rx="0.6"/>
+                </svg>
+                <div class="battery-pill"><div class="battery-fill"></div></div>
+              </div>
+            </div>
+
+            <!-- Dynamic Learn Body rendered by JS -->
+            <div class="screen-body" id="screenBody"></div>
+
+            <!-- Authentic 4-Tab Bar (MainTabView.swift) -->
+            <div class="tab-bar">
+              <div class="tab-item">
+                <div class="tab-capsule">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.8V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.8"/></svg>
+                </div>
+                <span class="tab-label" data-i18n="navHome">首页</span>
+              </div>
+              <div class="tab-item active">
+                <div class="tab-capsule">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.5A2.5 2.5 0 016.5 3H11a2 2 0 012 2v14.5a.5.5 0 01-.78.41A5.2 5.2 0 009.5 19H6.5A2.5 2.5 0 014 16.5v-11zM13 5a2 2 0 012-2h2.5A2.5 2.5 0 0120 5.5v11a2.5 2.5 0 01-2.5 2.5h-3a5.2 5.2 0 00-2.72.91.5.5 0 01-.78-.41V5z"/></svg>
+                </div>
+                <span class="tab-label" data-i18n="navLearn">学习</span>
+              </div>
+              <div class="tab-item">
+                <div class="tab-capsule">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+                  <span class="tab-badge">92</span>
+                </div>
+                <span class="tab-label" data-i18n="navReview">复习</span>
+              </div>
+              <div class="tab-item">
+                <div class="tab-capsule">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.5-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>
+                </div>
+                <span class="tab-label" data-i18n="navMe">我</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kbd-hint" id="kbdHint">
+          快捷键：<span class="kbd">Space</span> 揭示下一层 · <span class="kbd">1</span> Still Learning · <span class="kbd">2</span> Almost Got It · <span class="kbd">3</span> Learned · <span class="kbd">B</span> 收藏
+        </div>
+      </div>
+
+      <!-- Right Inspector Column -->
+      <div class="inspector-col" id="inspectorCol"></div>
+    </section>
+
+    <!-- ================= COMPARE & STRATEGY VIEW ================= -->
+    <section class="compare-view" id="compareView">
+      <div class="rec-banner">
+        <div>
+          <span class="rec-eyebrow" id="recEyebrow">推荐落地路径 · Best Mix</span>
+          <h2 id="recTitle">最推荐「方案 A 主干 + 方案 B/C 精华」</h2>
+          <p id="recDesc">
+            结合你截图里的极简三段式卡片节奏和 HanziLab 现有的 4 个 Tab（Home / Learn / Review / Me）架构，<strong>不要让 Learn 和 Review 互相打架</strong>：打开 Learn 直接给一条「Review-First 混合流」（先清到期旧词，再穿插少量新词，默认 7:3 配比），把 <em>Review</em> Tab 变成「清积压 / 弱项 / 收藏专项刷词」。同时修复原图两个关键体验短板：亮黄按钮对比度过低、以及 <code>24/20</code> 缺乏「新词/复习」拆分与超额提示。
+          </p>
+        </div>
+        <div class="roadmap-steps">
+          <div class="road-step"><b>MVP（先上线）</b>：<span>方案 A 布局 + 三段式点击揭示 + 修正对比度的三档评分 + <code>Still Learning</code> 本轮隔 2 张回炉 + 双色进度条。</span></div>
+          <div class="road-step"><b>V1.1（提效）</b>：<span>吸收方案 C：增加「本组完成小结卡」与可选关闭顶部横向剧透条、<code>0.8×</code> 慢速朗读。</span></div>
+          <div class="road-step"><b>V2（进阶）</b>：<span>吸收方案 B：旧词自动切入「例句挖空 / Cloze」主动回忆模式 + 积压 > 30 自动减新词保护（Auto-Throttle）。</span></div>
+        </div>
+      </div>
+
+      <!-- Mixing Ratio Simulator -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title" id="simTitle">新词 vs 旧词配比模拟器（对齐 SettingsView 5–30 范围与 ProfileView 92 待复习）</h3>
+          <div class="pill-group" role="group" aria-label="Mix Policy">
+            <button class="pill-btn active" data-sim-policy="reviewFirst">Review-First 稳健</button>
+            <button class="pill-btn" data-sim-policy="interleaved">Interleaved 穿插</button>
+            <button class="pill-btn" data-sim-policy="throttle">Auto-Throttle 防积压</button>
+          </div>
+        </div>
+
+        <div class="sim-grid">
+          <div class="sim-controls">
+            <div class="slider-block">
+              <label><span>每日总目标 (<code>dailyGoalCount</code>)</span><span class="val" id="simGoalVal">20 字/天</span></label>
+              <input type="range" id="simGoal" min="5" max="30" step="1" value="20" />
+            </div>
+            <div class="slider-block">
+              <label><span>当前待复习积压 (Review Backlog)</span><span class="val" id="simBacklogVal">92 词</span></label>
+              <input type="range" id="simBacklog" min="0" max="150" step="1" value="92" />
+            </div>
+            <div class="mini-card">
+              <h4 id="simAdviceHead">策略建议</h4>
+              <p id="simAdviceBody"></p>
+            </div>
+          </div>
+
+          <div>
+            <div class="sim-stats">
+              <div class="sim-kpi"><div class="k">今日建议复习</div><div class="v" style="color:var(--accent-review)" id="kpiRev">16</div><div class="s">约占目标 <span id="kpiRevPct">80%</span></div></div>
+              <div class="sim-kpi"><div class="k">今日建议新词</div><div class="v" style="color:var(--accent-learned)" id="kpiNew">4</div><div class="s">防止雪球式堆积</div></div>
+              <div class="sim-kpi"><div class="k">预计单次耗时</div><div class="v" style="color:var(--accent-streak)" id="kpiMin">11m</div><div class="s">含回炉重答约 +2m</div></div>
+              <div class="sim-kpi"><div class="k">7 天后估算积压</div><div class="v" id="kpiDay7">58</div><div class="s">假设约 25% 再次回落</div></div>
+            </div>
+            <div class="chart-box">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-secondary);margin-bottom:4px;">
+                <span>模拟 7 天到期积压变化（估算值）</span>
+                <span style="color:var(--accent-review);font-weight:700;">按当前策略推演</span>
+              </div>
+              <div class="bar-chart" id="backlogChart"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Scheme Comparison Table -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">三套方案横向对比矩阵</h3>
+        </div>
+        <div class="table-wrap">
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th>对比维度</th>
+                <th><span style="color:#EE5550">●</span> 方案 A · 混合优化</th>
+                <th><span style="color:#86549E">●</span> 方案 B · 语境双轨</th>
+                <th><span style="color:#45A878">●</span> 方案 C · 极简冲刺</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>视觉风格</td>
+                <td>最贴近参考截图；保留顶部 <code>For You</code> 下拉与横向预览队列</td>
+                <td>分段胶囊 + 双色小胶囊 + 语境抽屉 + 柔雾描边按钮</td>
+                <td>极简高留白字卡；移除横向词条剧透，改为 10 格分段节点</td>
+              </tr>
+              <tr>
+                <td>防剧透 / 专注度</td>
+                <td>中（左右仍可见邻近词，靠小圆点区分新旧）</td>
+                <td>中高（支持「例句挖空 / Cloze」遮蔽目标词）</td>
+                <td>最高（完全看不到下一词，支持「先听例句再看字」）</td>
+              </tr>
+              <tr>
+                <td>新旧词混合机制</td>
+                <td><strong>Review-First 混合流</strong>：先清旧词，每 2–3 张穿插 1 张新词</td>
+                <td><strong>显式分轨</strong>：顶部可随时切换 Mix / 新词 / 复习；旧词触发语境题</td>
+                <td><strong>配额 Batch</strong>：每组固定 10 张（如 7 复习 + 3 新词），组末小结</td>
+              </tr>
+              <tr>
+                <td>交互手势</td>
+                <td>点击卡片逐层揭示（字 → 拼音 → 释义）；底部实体按钮</td>
+                <td>支持点击 + <strong>左右上拖拽滑动</strong>评分（带印章反馈）</td>
+                <td>点击逐层或点 3 颗圆点直达；键盘 <code>1/2/3</code> 友好的微冲刺</td>
+              </tr>
+              <tr>
+                <td>Learn vs Review Tab 分工</td>
+                <td>Learn = 今日推荐混合计划；Review = 错题/收藏/分类突击</td>
+                <td>Learn = 新词 + 语境滚动复习；Review = 纯 SRS 仪表盘/刷题</td>
+                <td>Learn = 新词 + 短期 Learning；Review = 长期 Graduated SRS</td>
+              </tr>
+              <tr>
+                <td>SwiftUI 实现成本</td>
+                <td><strong>低（最快）</strong>，直接复用现有 <code>ColorTokens</code> 与 <code>DayStudyRecord</code></td>
+                <td>中（需加 DragGesture、Cloze 高亮与模式切换状态）</td>
+                <td>低-中（需加 Session 批次状态与小结视图）</td>
+              </tr>
+              <tr>
+                <td>最适合的用户</td>
+                <td>每天打开就想一键完成目标的日常学习者</td>
+                <td>HSK 5–9 / 成语 / 商务语境进阶用户</td>
+                <td>容易被信息干扰、喜欢短回合正反馈的刷词党</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SRS 3-Button State Machine -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">三档按钮（Still Learning / Almost Got It / Learned）SRS 状态机建议（示意默认值）</h3>
+        </div>
+        <div class="table-wrap">
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th>卡片当前状态</th>
+                <th><span style="color:var(--soft-still-fg)">Still Learning</span></th>
+                <th><span style="color:var(--soft-almost-fg)">Almost Got It</span></th>
+                <th><span style="color:var(--soft-learned-fg)">Learned</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>New（新词）</td>
+                <td>留在本轮，<strong>隔 2 张重新出现</strong>（标记 <code>requeue</code>）；下次间隔 10 分钟</td>
+                <td>转入 Learning，<strong>1 天后</strong>复习（ease -0.10）</td>
+                <td>转入 Review，<strong>4 天后</strong>复习（ease 默认 2.50）</td>
+              </tr>
+              <tr>
+                <td>Review（到期旧词）</td>
+                <td>打回 Learning，<strong>本轮隔 2 张重现</strong>，间隔重置为 1 天</td>
+                <td>维持 Review，间隔 <code>× 1.2</code>（如 4 天 → 5 天），ease -0.15</td>
+                <td>维持 Review，间隔 <code>× ease</code>（如 4 天 → 10 天），ease +0.05</td>
+              </tr>
+              <tr>
+                <td>Requeue（本轮回炉）</td>
+                <td>继续排在队尾，避免无限死循环：<strong>单次最多回炉 2 次</strong></td>
+                <td>通过本轮，明天再次确认（<strong>1 天后</strong>）</td>
+                <td>通过本轮，按保守间隔 <strong>2 天后</strong>巩固</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- WCAG Contrast Check -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">原图视觉对比度诊断（WCAG AA 普通文本标准 ≥ 4.5:1）</h3>
+        </div>
+        <div class="contrast-grid">
+          <div class="c-card">
+            <div class="c-sample" style="background:#F5BF4F;color:#FFFFFF;">Almost Got It（原图参考亮黄）</div>
+            <div class="c-meta"><span>#FFFFFF / #F5BF4F</span><span class="c-fail">1.69:1 · 未达标</span></div>
+          </div>
+          <div class="c-card">
+            <div class="c-sample" style="background:#F5B73B;color:#1C1917;">Almost Got It（方案 A 修复）</div>
+            <div class="c-meta"><span>#1C1917 / #F5B73B</span><span class="c-pass">9.76:1 · AAA</span></div>
+          </div>
+          <div class="c-card">
+            <div class="c-sample" style="background:#C93A35;color:#FFFFFF;">Still Learning（方案 A 修复）</div>
+            <div class="c-meta"><span>#FFFFFF / #C93A35</span><span class="c-pass">5.07:1 · AA</span></div>
+          </div>
+          <div class="c-card">
+            <div class="c-sample" style="background:#2D8056;color:#FFFFFF;">Learned（方案 A 修复）</div>
+            <div class="c-meta"><span>#FFFFFF / #2D8056</span><span class="c-pass">4.85:1 · AA</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SwiftUI Integration Blueprint -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">贴合 HanziLab 现有架构的 SwiftUI 模型草案（可直接放到 <code>Features/Learn/Models/</code>）</h3>
+        </div>
+        <pre class="code-block"><span class="kw">enum</span> <span class="ty">StudyRating</span>: <span class="ty">String</span>, <span class="ty">CaseIterable</span> {
+    <span class="kw">case</span> stillLearning   <span class="cm">// 本轮隔 2 张重现 + lapse 计数 +1</span>
+    <span class="kw">case</span> almostGotIt     <span class="cm">// 保守间隔（如 1 天 / ×1.2）</span>
+    <span class="kw">case</span> learned         <span class="cm">// 标准 SRS 推进（如 4 天 / ×ease）</span>
+}
+
+<span class="kw">enum</span> <span class="ty">CardQueueKind</span>: <span class="ty">Equatable</span> {
+    <span class="kw">case</span> newWord         <span class="cm">// 计入 DayStudyRecord.newCharacters</span>
+    <span class="kw">case</span> dueReview       <span class="cm">// 计入 DayStudyRecord.reviewedCharacters</span>
+    <span class="kw">case</span> requeued(attempt: <span class="ty">Int</span>) <span class="cm">// 本轮回炉，不重复计入每日总量</span>
+}
+
+<span class="kw">struct</span> <span class="ty">DailySessionPlan</span> {
+    <span class="kw">let</span> totalGoal: <span class="ty">Int</span>           <span class="cm">// 来自 AppPreferences.dailyGoalCount (5...30)</span>
+    <span class="kw">let</span> dueBacklog: <span class="ty">Int</span>          <span class="cm">// 来自 SRS 仓库（对应 ProfileView 的 92）</span>
+    <span class="kw">let</span> recommendedNew: <span class="ty">Int</span>      <span class="cm">// 如积压 &gt; 40 时自动降为 0~3</span>
+    <span class="kw">let</span> recommendedReview: <span class="ty">Int</span>   <span class="cm">// totalGoal - recommendedNew</span>
+}
+
+<span class="kw">enum</span> <span class="ty">RevealStep</span>: <span class="ty">Int</span>, <span class="ty">Comparable</span> {
+    <span class="kw">case</span> hanziOnly = 0     <span class="cm">// Tap for pinyin</span>
+    <span class="kw">case</span> withPinyin = 1    <span class="cm">// Tap again for meaning</span>
+    <span class="kw">case</span> withMeaning = 2   <span class="cm">// 完整释义 + 例句翻译 + 标签</span>
+    <span class="kw">static func</span> &lt; (lhs: <span class="ty">RevealStep</span>, rhs: <span class="ty">RevealStep</span>) -&gt; <span class="ty">Bool</span> { lhs.rawValue &lt; rhs.rawValue }
+}</pre>
+      </div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  /* =========================
+     1. Curated Sample Deck
+     (Verified Hans / Hant / Pinyin / Tone Sandhi)
+  ========================== */
+  const BASE_DECK = [
+    {
+      id: "liangchen",
+      kind: "review",
+      hsk: "HSK 6",
+      category: "chengyu",
+      typeZh: "成语", typeEn: "Chengyu",
+      hans: "良辰吉日", hant: "良辰吉日",
+      pinyin: "liáng chén jí rì",
+      meaningEn: "auspicious day, lucky day (suitable for important events such as a wedding); [lit.] fine time and lucky day",
+      meaningZh: "美好的时辰，吉利的日子（多指结婚、开业等喜事的好日子）",
+      exHans: "我们打算选个良辰吉日结婚。",
+      exHant: "我們打算選個良辰吉日結婚。",
+      exPinyin: "Wǒmen dǎsuàn xuǎn ge liángchén jírì jiéhūn.",
+      exEn: "We plan to pick an auspicious day to get married.",
+      ex2Hans: "老字号茶馆趁着这个良辰吉日重新开业了。",
+      ex2Hant: "老字號茶館趁著這個良辰吉日重新開業了。",
+      ex2En: "The time-honored teahouse reopened on this auspicious day.",
+      collocations: "选个～ / 择～ / 趁着～",
+      noteZh: "语体偏书面或喜庆场合，口语里也可幽默使用。",
+      noteEn: "Formal/celebratory register; occasionally used playfully in speech.",
+      intervalDays: 4, ease: 2.5, saved: false
+    },
+    {
+      id: "jushi",
+      kind: "new",
+      hsk: "HSK 6",
+      category: "chengyu",
+      typeZh: "成语", typeEn: "Chengyu",
+      hans: "举世闻名", hant: "舉世聞名",
+      pinyin: "jǔ shì wén míng",
+      meaningEn: "world-famous; renowned throughout the world",
+      meaningZh: "全世界都知道，形容名声极大",
+      exHans: "万里长城是一座举世闻名的伟大建筑。",
+      exHant: "萬里長城是一座舉世聞名的偉大建築。",
+      exPinyin: "Wànlǐ Chángchéng shì yí zuò jǔshì wénmíng de wěidà jiànzhù.",
+      exEn: "The Great Wall is a world-famous architectural landmark.",
+      ex2Hans: "这位钢琴家年轻时便已举世闻名。",
+      ex2Hant: "這位鋼琴家年輕時便已舉世聞名。",
+      ex2En: "The pianist was already world-famous at a young age.",
+      collocations: "～的景点 / ～于世",
+      noteZh: "近义词：闻名遐迩、享誉全球；注意「举」表「全」。",
+      noteEn: "Near-synonyms: 闻名遐迩, 享誉全球. 举 means 'entire'.",
+      intervalDays: 0, ease: 2.5, saved: false
+    },
+    {
+      id: "qiatan",
+      kind: "review",
+      hsk: "HSK 6",
+      category: "business",
+      typeZh: "动词", typeEn: "Verb",
+      hans: "洽谈", hant: "洽談",
+      pinyin: "qià tán",
+      meaningEn: "to negotiate; to discuss business or cooperation terms formally",
+      meaningZh: "正式接洽商谈（多用于商务合作、项目对接）",
+      exHans: "双方团队下周将就合作细节展开洽谈。",
+      exHant: "雙方團隊下週將就合作細節展開洽談。",
+      exPinyin: "Shuāngfāng tuánduì xià zhōu jiāng jiù hézuò xìjié zhǎnkāi qiàtán.",
+      exEn: "Both teams will negotiate the partnership details next week.",
+      ex2Hans: "目前我们正与两家供应商洽谈报价。",
+      ex2Hant: "目前我們正與兩家供應商洽談報價。",
+      ex2En: "We are currently discussing quotes with two suppliers.",
+      collocations: "商务～ / 展开～ / 与……～",
+      noteZh: "比「聊/谈」更正式，但比「谈判」少一点对抗意味。",
+      noteEn: "More formal than 聊/谈, and less adversarial than 谈判.",
+      intervalDays: 6, ease: 2.55, saved: true
+    },
+    {
+      id: "pipan",
+      kind: "review",
+      hsk: "HSK 6",
+      category: "hsk6",
+      typeZh: "动词/名词", typeEn: "Verb / Noun",
+      hans: "批判", hant: "批判",
+      pinyin: "pī pàn",
+      meaningEn: "to critique; to analyze systematically and criticize",
+      meaningZh: "对错误或有争议的观点进行系统分析并提出批评",
+      exHans: "学术讨论需要理性分析，而不是盲目批判。",
+      exHant: "學術討論需要理性分析，而不是盲目批判。",
+      exPinyin: "Xuéshù tǎolùn xūyào lǐxìng fēnxī, ér bú shì mángmù pīpàn.",
+      exEn: "Academic debate calls for rational analysis rather than blind criticism.",
+      ex2Hans: "培养批判性思维有助于做出独立判断。",
+      ex2Hant: "培養批判性思維有助於做出獨立判斷。",
+      ex2En: "Cultivating critical thinking helps you make independent judgments.",
+      collocations: "～性思维 / 理性～ / 盲目～",
+      noteZh: "「批判性思维」为中性偏褒义（critical thinking）。",
+      noteEn: "In 批判性思维 ('critical thinking'), the nuance is constructive, not hostile.",
+      intervalDays: 3, ease: 2.35, saved: false
+    },
+    {
+      id: "qianyi",
+      kind: "new",
+      hsk: "HSK 7–9",
+      category: "chengyu",
+      typeZh: "成语", typeEn: "Chengyu",
+      hans: "潜移默化", hant: "潛移默化",
+      pinyin: "qián yí mò huà",
+      meaningEn: "to exert a subtle, imperceptible influence over time",
+      meaningZh: "不知不觉地受到环境或他人影响而逐渐变化",
+      exHans: "家庭环境对孩子的影响往往是潜移默化的。",
+      exHant: "家庭環境對孩子的影響往往是潛移默化的。",
+      exPinyin: "Jiātíng huánjìng duì háizi de yǐngxiǎng wǎngwǎng shì qiányí mòhuà de.",
+      exEn: "A family environment often shapes a child subtly over time.",
+      ex2Hans: "长期阅读会在潜移默化中提升表达力。",
+      ex2Hant: "長期閱讀會在潛移默化中提升表達力。",
+      ex2En: "Long-term reading gradually sharpens expression without you noticing.",
+      collocations: "～的影响 / 在～中",
+      noteZh: "常作谓语、定语或状语；强调「慢、无声、持久」。",
+      noteEn: "Emphasizes gradual, quiet, lasting influence.",
+      intervalDays: 0, ease: 2.5, saved: false
+    },
+    {
+      id: "quanheng",
+      kind: "review",
+      hsk: "HSK 6",
+      category: "business",
+      typeZh: "动词", typeEn: "Verb",
+      hans: "权衡", hant: "權衡",
+      pinyin: "quán héng",
+      meaningEn: "to weigh (pros and cons); to balance trade-offs",
+      meaningZh: "比较并衡量轻重、利弊、得失",
+      exHans: "做决定前，我们需要权衡利弊。",
+      exHant: "做決定前，我們需要權衡利弊。",
+      exPinyin: "Zuò juédìng qián, wǒmen xūyào quánhéng lìbì.",
+      exEn: "Before deciding, we need to weigh the pros and cons.",
+      ex2Hans: "工程设计常常要在速度与成本之间权衡。",
+      ex2Hant: "工程設計常常要在速度與成本之間權衡。",
+      ex2En: "Engineering design often requires balancing speed against cost.",
+      collocations: "～利弊 / ～得失 / 反复～",
+      noteZh: "「权」原指秤砣，「衡」指秤杆，形象表示称量对比。",
+      noteEn: "Lit. scale weight (权) and beam (衡) — weighing options carefully.",
+      intervalDays: 5, ease: 2.5, saved: false
+    },
+    {
+      id: "tuoxie",
+      kind: "new",
+      hsk: "HSK 6",
+      category: "business",
+      typeZh: "动词", typeEn: "Verb",
+      hans: "妥协", hant: "妥協",
+      pinyin: "tuǒ xié",
+      meaningEn: "to compromise; to reach a mutual concession",
+      meaningZh: "为了避免冲突或达成一致而各自让步",
+      exHans: "经过多轮谈判，双方终于在关键条款上达成妥协。",
+      exHant: "經過多輪談判，雙方終於在關鍵條款上達成妥協。",
+      exPinyin: "Jīngguò duō lún tánpàn, shuāngfāng zhōngyú zài guānjiàn tiáokuǎn shàng dáchéng tuǒxié.",
+      exEn: "After several rounds of talks, both sides compromised on the key terms.",
+      ex2Hans: "她在安全标准上从不轻易妥协。",
+      ex2Hant: "她在安全標準上從不輕易妥協。",
+      ex2En: "She never compromises lightly on safety standards.",
+      collocations: "达成～ / 做出～ / 不肯～",
+      noteZh: "可作中性词（谈判结果），也可带消极义（放弃原则）。",
+      noteEn: "Neutral in negotiation contexts, or slightly negative when compromising principles.",
+      intervalDays: 0, ease: 2.5, saved: false
+    },
+    {
+      id: "debuchangshi",
+      kind: "review",
+      hsk: "HSK 6",
+      category: "hsk6",
+      typeZh: "成语", typeEn: "Chengyu",
+      hans: "得不偿失", hant: "得不償失",
+      pinyin: "dé bù cháng shī",
+      meaningEn: "the gains do not offset the losses; not worth the cost",
+      meaningZh: "得到的抵不上失去的，形容很不划算",
+      exHans: "为了短期业绩牺牲口碑，往往得不偿失。",
+      exHant: "為了短期業績犧牲口碑，往往得不償失。",
+      exPinyin: "Wèile duǎnqī yèjì xīshēng kǒubēi, wǎngwǎng débùchángshī.",
+      exEn: "Sacrificing reputation for short-term revenue often isn't worth the cost.",
+      ex2Hans: "熬夜赶工反而影响第二天效率，实在得不偿失。",
+      ex2Hant: "熬夜趕工反而影響第二天效率，實在得不償失。",
+      ex2En: "Pulling an all-nighter hurts the next day's efficiency—it doesn't pay off.",
+      collocations: "显得～ / 实在～ / 避免～",
+      noteZh: "反义词：物超所值、一本万利；注意读音 cháng（二声）。",
+      noteEn: "Note pronunciation: 偿 is cháng (2nd tone).",
+      intervalDays: 7, ease: 2.6, saved: false
+    }
+  ];
+
+  const I18N = {
+    zh: {
+      hdrTitle: "HanziLab · 学习页方案原型",
+      hdrSub: "3 套可交互方案 · 对齐 SwiftUI Design Tokens",
+      tabA: "方案 A · 混合优化",
+      tabB: "方案 B · 语境双轨",
+      tabC: "方案 C · 极简冲刺",
+      tabCompare: "对比 & 配比策略",
+      fontDef: "默认", fontKai: "楷体", fontSer: "衬线",
+      navHome: "首页", navLearn: "学习", navReview: "复习", navMe: "我",
+      tapPinyin: "点击显示拼音",
+      tapMeaning: "再次点击显示释义",
+      tapRevealWord: "点击揭示目标词",
+      tapListenFirst: "先听例句音频，点击显示文字",
+      example: "例句",
+      seeMore: "查看更多",
+      showLess: "收起",
+      still: "Still Learning",
+      almost: "Almost Got It",
+      learned: "Learned",
+      requeueIn: "隔 2 张重现",
+      newBadge: "新词",
+      reviewBadge: "复习",
+      requeueBadge: "回炉",
+      collocLabel: "搭配：",
+      noteLabel: "辨析：",
+      goalMet: "达标",
+      savedToast: "已加入收藏",
+      unsavedToast: "已取消收藏",
+      reportToast: "已标记待核对（拼音/释义反馈）",
+      audioToast: "已触发语音朗读（依赖浏览器中文语音）",
+      resetDemo: "重置演示队列",
+      queueTitle: "实时队列预览（Queue Inspector）",
+      logTitle: "最近评分日志（SRS 状态转移）",
+      emptyLog: "点击下方三档按钮试试看：点 Still Learning 会把词重新插回队列！",
+      allClear: "本组冲刺已完成！",
+      allClearSub: "所有回炉词都已通过巩固，今日连胜已更新。",
+      againBtn: "再来一组",
+      clozeOn: "例句挖空：开",
+      clozeOff: "例句挖空：关",
+      slowAudio: "慢速 0.8×",
+      moreEx: "更多例句",
+      saveLbl: "收藏",
+      savedLbl: "已藏",
+      flagLbl: "纠错"
+    },
+    en: {
+      hdrTitle: "HanziLab · Learn Flow Prototypes",
+      hdrSub: "3 Interactive Concepts · Aligned with SwiftUI Tokens",
+      tabA: "Scheme A · Smart Mix",
+      tabB: "Scheme B · Dual Deck",
+      tabC: "Scheme C · Focus Sprint",
+      tabCompare: "Compare & Strategy",
+      fontDef: "Default", fontKai: "Kai", fontSer: "Serif",
+      navHome: "Home", navLearn: "Learn", navReview: "Review", navMe: "Me",
+      tapPinyin: "Tap for pinyin",
+      tapMeaning: "Tap again for meaning",
+      tapRevealWord: "Tap to reveal word",
+      tapListenFirst: "Listen first, tap to reveal text",
+      example: "Example",
+      seeMore: "see more",
+      showLess: "hide",
+      still: "Still Learning",
+      almost: "Almost Got It",
+      learned: "Learned",
+      requeueIn: "Re-queue in 2",
+      newBadge: "New",
+      reviewBadge: "Review",
+      requeueBadge: "Retry",
+      collocLabel: "Collocations: ",
+      noteLabel: "Usage: ",
+      goalMet: "Goal",
+      savedToast: "Saved to bookmarks",
+      unsavedToast: "Removed bookmark",
+      reportToast: "Flagged for pronunciation/meaning check",
+      audioToast: "Playing audio (uses browser zh-CN voice if available)",
+      resetDemo: "Reset Queue",
+      queueTitle: "Live Queue Inspector",
+      logTitle: "Recent Rating Log (SRS Transitions)",
+      emptyLog: "Tap any rating button below — Still Learning re-inserts the card 2 spots later!",
+      allClear: "Sprint Complete!",
+      allClearSub: "All retried cards passed. Your streak is updated.",
+      againBtn: "Start Another Sprint",
+      clozeOn: "Cloze: ON",
+      clozeOff: "Cloze: OFF",
+      slowAudio: "0.8× Slow",
+      moreEx: "More",
+      saveLbl: "Save",
+      savedLbl: "Saved",
+      flagLbl: "Flag"
+    }
+  };
+
+  /* =========================
+     2. Global App State
+  ========================== */
+  const state = {
+    view: "scheme-a",       // scheme-a | scheme-b | scheme-c | compare
+    theme: "dark",
+    font: "serif",
+    script: "hans",
+    lang: "zh",
+
+    // Scheme A filter
+    catFilter: "forYou",    // forYou | chengyu | business | hsk6
+    catMenuOpen: false,
+
+    // Scheme B mode
+    bMode: "mix",           // mix | new | review
+    bCloze: true,
+
+    // Scheme C options
+    cAudioFirst: false,
+    cSlow: false,
+
+    // Card interaction state
+    revealStep: 0,          // 0 = hanzi, 1 = pinyin, 2 = meaning
+    moreOpen: false,
+    cExTextVisible: false,
+
+    // Per-scheme queues (cloned from BASE_DECK)
+    sessions: {}
+  };
+
+  function makeSession(mode) {
+    let cards = BASE_DECK.map(c => ({ ...c, attempt: 0 }));
+    if (mode === "scheme-a") {
+      // Review-first interleaved feel (keeps 良辰吉日 at index 0 like ref screenshot)
+      return {
+        queue: cards,
+        history: [],
+        doneReview: 9,
+        doneNew: 5,
+        goal: 20,
+        streak: 4,
+        sprintTotal: cards.length,
+        sprintResults: [],
+        finished: false,
+        stats: { learned: 0, almost: 0, still: 0, retried: 0 }
+      };
+    }
+    if (mode === "scheme-b") {
+      return {
+        queue: cards,
+        history: [],
+        doneReview: 3,
+        doneNew: 1,
+        reviewTarget: 5,
+        newTarget: 3,
+        streak: 2,
+        sprintTotal: cards.length,
+        sprintResults: [],
+        finished: false,
+        stats: { learned: 0, almost: 0, still: 0, retried: 0 }
+      };
+    }
+    // Scheme C: tight 6-card sprint (4 review + 2 new)
+    const sprintCards = [
+      cards[0], cards[2], cards[1], cards[3], cards[4], cards[5]
+    ];
+    return {
+      queue: sprintCards,
+      history: [],
+      doneReview: 0,
+      doneNew: 0,
+      goal: 20,
+      streak: 2,
+      sprintTotal: sprintCards.length,
+      sprintResults: [],
+      finished: false,
+      stats: { learned: 0, almost: 0, still: 0, retried: 0 }
+    };
+  }
+
+  state.sessions["scheme-a"] = makeSession("scheme-a");
+  state.sessions["scheme-b"] = makeSession("scheme-b");
+  state.sessions["scheme-c"] = makeSession("scheme-c");
+
+  const t = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.zh[k] || k;
+  const wordText = (c) => state.script === "hant" ? c.hant : c.hans;
+  const exText = (c) => state.script === "hant" ? c.exHant : c.exHans;
+  const ex2Text = (c) => state.script === "hant" ? c.ex2Hant : c.ex2Hans;
+
+  function activeSession() {
+    return state.sessions[state.view] || state.sessions["scheme-a"];
+  }
+
+  function filteredQueue(sess) {
+    if (state.view === "scheme-a" && state.catFilter !== "forYou") {
+      return sess.queue.filter(c => c.category === state.catFilter);
+    }
+    if (state.view === "scheme-b" && state.bMode !== "mix") {
+      return sess.queue.filter(c => state.bMode === "new" ? c.kind === "new" : c.kind !== "new");
+    }
+    return sess.queue;
+  }
+
+  function currentCard() {
+    const q = filteredQueue(activeSession());
+    return q[0] || null;
+  }
+
+  /* =========================
+     3. Toast & Audio Helper
+  ========================== */
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("phoneToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function speak(text, rate, btnEl) {
+    if (btnEl) {
+      btnEl.classList.add("speaking");
+      setTimeout(() => btnEl.classList.remove("speaking"), 750);
+    }
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "zh-CN";
+        u.rate = rate || 1.0;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+    showToast(t("audioToast"));
+  }
+
+  /* =========================
+     4. Next Interval Preview
+  ========================== */
+  function intervalPreview(card, rating) {
+    if (!card) return "";
+    if (rating === "still") return t("requeueIn");
+    if (card.kind === "requeue") {
+      if (rating === "almost") return state.lang === "zh" ? "1 天后" : "In 1d";
+      return state.lang === "zh" ? "2 天后" : "In 2d";
+    }
+    if (card.kind === "new") {
+      if (rating === "almost") return state.lang === "zh" ? "1 天后" : "In 1d";
+      return state.lang === "zh" ? "4 天后" : "In 4d";
+    }
+    // due review
+    const base = Math.max(2, card.intervalDays || 4);
+    if (rating === "almost") {
+      const d = Math.max(base + 1, Math.round(base * 1.2));
+      return state.lang === "zh" ? `${d} 天后` : `In ${d}d`;
+    }
+    const d = Math.round(base * (card.ease || 2.5));
+    return state.lang === "zh" ? `${d} 天后` : `In ${d}d`;
+  }
+
+  /* =========================
+     5. Core Actions (Reveal / Rate / Bookmark)
+  ========================== */
+  function advanceReveal() {
+    if (state.revealStep < 2) {
+      state.revealStep += 1;
+      if (state.view === "scheme-c" && state.revealStep === 2) {
+        state.cExTextVisible = true;
+      }
+      render();
+    }
+  }
+
+  function applyRating(rating) {
+    const sess = activeSession();
+    const card = currentCard();
+    if (!card) return;
+
+    // Remove card from master queue
+    const idx = sess.queue.findIndex(c => c.id === card.id);
+    if (idx === -1) return;
+    sess.queue.splice(idx, 1);
+
+    const nextText = intervalPreview(card, rating);
+    const labelMap = { still: t("still"), almost: t("almost"), learned: t("learned") };
+
+    if (rating === "still") {
+      sess.stats.still += 1;
+      if ((card.attempt || 0) < 2) {
+        const requeued = { ...card, kind: "requeue", attempt: (card.attempt || 0) + 1 };
+        const insertAt = Math.min(2, sess.queue.length);
+        sess.queue.splice(insertAt, 0, requeued);
+        sess.stats.retried += 1;
+      }
+      if (state.view === "scheme-c") {
+        sess.sprintResults.push("still");
+      }
+    } else {
+      if (rating === "almost") sess.stats.almost += 1;
+      else sess.stats.learned += 1;
+
+      if (card.kind === "new") sess.doneNew += 1;
+      else if (card.kind === "review") sess.doneReview += 1;
+
+      if (state.view === "scheme-c") {
+        sess.sprintResults.push(rating);
+      }
+      // Gentle endless loop for Schemes A & B demo so users never hit dead end
+      if (state.view !== "scheme-c") {
+        const updated = {
+          ...card,
+          kind: "review",
+          attempt: 0,
+          intervalDays: rating === "almost" ? Math.max(1, (card.intervalDays || 1) + 1) : Math.max(4, Math.round((card.intervalDays || 2) * 2.2))
+        };
+        sess.queue.push(updated);
+      }
+    }
+
+    sess.history.unshift({
+      word: wordText(card),
+      rating,
+      label: labelMap[rating],
+      next: nextText,
+      prevKind: card.kind
+    });
+    if (sess.history.length > 8) sess.history.pop();
+
+    if (state.view === "scheme-c" && sess.queue.length === 0) {
+      sess.finished = true;
+      sess.streak += 1;
+    }
+
+    state.revealStep = 0;
+    state.moreOpen = false;
+    state.cExTextVisible = false;
+    render();
+  }
+
+  function toggleBookmark() {
+    const card = currentCard();
+    if (!card) return;
+    card.saved = !card.saved;
+    showToast(card.saved ? t("savedToast") : t("unsavedToast"));
+    render();
+  }
+
+  /* =========================
+     6. SVG Icon Helpers
+  ========================== */
+  const ico = {
+    bookmark: (filled) => filled
+      ? `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12a1 1 0 011 1v17l-7-4-7 4V4a1 1 0 011-1z"/></svg>`
+      : `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12a1 1 0 011 1v17l-7-4-7 4V4a1 1 0 011-1z"/></svg>`,
+    speaker: () => `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.8 5.2a9 9 0 010 13.6"/></svg>`,
+    flag: () => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4h12l-2 4 2 4H4"/></svg>`,
+    flame: () => `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 2s5.5 4.2 5.5 9.8a6 6 0 11-12 0c0-2.5 1.1-4.8 2.4-6.2-.2 1.8.8 3.2.8 3.2S10.2 5.6 12.5 2z"/></svg>`,
+    chevDown: () => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
+    close: () => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+    reset: () => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+    check: () => `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`
+  };
+
+  /* =========================
+     7. Render Phone Screen
+  ========================== */
+  function renderCardHTML(card, opts) {
+    const step = state.revealStep;
+    const isCloze = opts.cloze && card.kind !== "new" && step < 2;
+    const kindLabel = card.kind === "new" ? t("newBadge") : (card.kind === "requeue" ? t("requeueBadge") : t("reviewBadge"));
+
+    let centerContent = "";
+    if (isCloze) {
+      const sentence = exText(card).replace(wordText(card), `<span class="cloze-blank">${step === 1 ? card.pinyin : "____"}</span>`);
+      centerContent = `
+        <div class="hanzi-cloze">${sentence}</div>
+        ${step === 0 ? `<div class="tap-hint">${t("tapPinyin")}</div>` : ""}
+        ${step === 1 ? `<div class="tap-hint">${t("tapRevealWord")}</div>` : ""}
+      `;
+    } else {
+      centerContent = `
+        <div class="hanzi-word ${wordText(card).length >= 4 ? "" : "compact"}">${wordText(card)}</div>
+        ${step >= 1
+          ? `<div class="pinyin-row">
+               <span class="pinyin-text">${card.pinyin}</span>
+               <button class="flag-btn" data-action="flag" title="Report">${ico.flag()}</button>
+             </div>`
+          : `<div class="tap-hint">${t("tapPinyin")}</div>`
+        }
+        ${step === 1 ? `<div class="tap-hint">${t("tapMeaning")}</div>` : ""}
+        ${step >= 2
+          ? `<div class="meaning-text">${state.lang === "zh" ? card.meaningZh : card.meaningEn}</div>
+             <div class="word-type-pill">${state.lang === "zh" ? card.typeZh : card.typeEn}</div>`
+          : ""
+        }
+      `;
+    }
+
+    const maskExample = opts.audioFirst && !state.cExTextVisible && step < 2;
+    const exBoxHTML = isCloze ? "" : `
+      <div class="example-box" data-stop="1">
+        <div class="example-head">
+          <span>${t("example")}</span>
+          <button class="card-icon-btn" style="width:24px;height:24px;" data-action="speak-ex" title="Play example">${ico.speaker()}</button>
+        </div>
+        ${maskExample
+          ? `<div class="example-masked" data-action="reveal-ex">${ico.speaker()} <span>${t("tapListenFirst")}</span></div>`
+          : `<div class="example-cn">${exText(card)}</div>`
+        }
+        ${(!maskExample && step >= 1) ? `<div class="example-py">${card.exPinyin}</div>` : ""}
+        ${(!maskExample && step >= 2) ? `<div class="example-en">${card.exEn}</div>` : ""}
+        ${state.moreOpen ? `
+          <div class="example-more-drawer">
+            <div><span class="label">${state.lang === "zh" ? "例句 2：" : "Ex 2: "}</span>${ex2Text(card)}</div>
+            <div style="color:var(--text-tertiary)">${card.ex2En}</div>
+            <div><span class="label">${t("collocLabel")}</span>${card.collocations}</div>
+            <div><span class="label">${t("noteLabel")}</span>${state.lang === "zh" ? card.noteZh : card.noteEn}</div>
+          </div>
+        ` : ""}
+        <div class="example-foot">
+          <button class="see-more-btn" data-action="more">${state.moreOpen ? t("showLess") : t("seeMore")}</button>
+        </div>
+      </div>
+    `;
+
+    // For Scheme B Cloze reveal, also include context drawer when step >= 2
+    const bDrawer = (opts.showColloc && step >= 2) ? `
+      <div class="example-box" data-stop="1" style="padding:9px 12px;">
+        <div style="font-size:11px;color:var(--text-secondary);line-height:1.45;">
+          <b style="color:var(--text-primary)">${t("collocLabel")}</b>${card.collocations}<br/>
+          <b style="color:var(--text-primary)">${t("noteLabel")}</b>${state.lang === "zh" ? card.noteZh : card.noteEn}
+        </div>
+      </div>
+    ` : "";
+
+    const stepDots = opts.showDots ? `
+      <div class="step-dots" data-stop="1">
+        ${[0,1,2].map(n => `<button class="step-dot ${step >= n ? "filled" : ""}" data-step="${n}" aria-label="Step ${n+1}"></button>`).join("")}
+      </div>
+    ` : "";
+
+    const toolsRow = opts.showTools ? `
+      <div class="card-mini-tools" data-stop="1">
+        <button class="tool-chip ${state.cSlow ? "active" : ""}" data-action="slow">${t("slowAudio")}</button>
+        <button class="tool-chip ${state.moreOpen ? "active" : ""}" data-action="more">${t("moreEx")}</button>
+        <button class="tool-chip ${card.saved ? "active" : ""}" data-action="bookmark">${card.saved ? t("savedLbl") : t("saveLbl")}</button>
+        <button class="tool-chip" data-action="flag">${t("flagLbl")}</button>
+      </div>
+    ` : "";
+
+    return `
+      <div class="card-stage">
+        <div class="flashcard" id="activeCard" data-swipe="${opts.swipe ? "1" : "0"}">
+          ${opts.swipe ? `
+            <div class="swipe-stamp left" id="stampLeft">${t("still")}</div>
+            <div class="swipe-stamp up" id="stampUp">${t("almost")}</div>
+            <div class="swipe-stamp right" id="stampRight">${t("learned")}</div>
+          ` : ""}
+          <div class="card-top" data-stop="1">
+            <button class="card-icon-btn ${card.saved ? "bookmarked" : ""}" data-action="bookmark" title="Bookmark">${ico.bookmark(card.saved)}</button>
+            <div class="card-badges">
+              <span class="micro-tag ${card.kind}">${kindLabel}</span>
+              ${(step >= 2 || opts.alwaysHSK) ? `<span class="micro-tag">${card.hsk}</span>` : ""}
+            </div>
+            <button class="card-icon-btn" data-action="speak-word" title="Play word">${ico.speaker()}</button>
+          </div>
+          <div class="card-center">
+            ${stepDots}
+            ${centerContent}
+          </div>
+          ${exBoxHTML}
+          ${bDrawer}
+          ${toolsRow}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRatingBar(card, styleClass, showKeys, showArrows) {
+    return `
+      <div class="rating-bar ${styleClass}">
+        <button class="rate-btn still" data-rate="still">
+          ${showKeys ? `<span class="keycap">1</span>` : ""}
+          <span class="rate-title">${showArrows ? "← " : ""}${t("still")}</span>
+          <span class="rate-sub">${intervalPreview(card, "still")}</span>
+        </button>
+        <button class="rate-btn almost" data-rate="almost">
+          ${showKeys ? `<span class="keycap">2</span>` : ""}
+          <span class="rate-title">${showArrows ? "↑ " : ""}${t("almost")}</span>
+          <span class="rate-sub">${intervalPreview(card, "almost")}</span>
+        </button>
+        <button class="rate-btn learned" data-rate="learned">
+          ${showKeys ? `<span class="keycap">3</span>` : ""}
+          <span class="rate-title">${t("learned")}${showArrows ? " →" : ""}</span>
+          <span class="rate-sub">${intervalPreview(card, "learned")}</span>
+        </button>
+      </div>
+    `;
+  }
+
+  function renderPhone() {
+    const body = document.getElementById("screenBody");
+    const sess = activeSession();
+    const q = filteredQueue(sess);
+    const card = q[0];
+
+    if (state.view === "scheme-a") {
+      const doneTotal = sess.doneReview + sess.doneNew;
+      const revPct = Math.min(100, (sess.doneReview / sess.goal) * 100);
+      const newPct = Math.min(100 - revPct, (sess.doneNew / sess.goal) * 100);
+      const overflow = Math.max(0, doneTotal - sess.goal);
+
+      const catLabels = {
+        forYou: state.lang === "zh" ? "For You · 混合" : "For You",
+        chengyu: state.lang === "zh" ? "成语 Chengyu" : "Chengyu",
+        business: state.lang === "zh" ? "商务高频" : "Business",
+        hsk6: "HSK 6"
+      };
+
+      // Build 5-slot carousel centered on current card without duplicates on small filters
+      const slots = [
+        q.length >= 5 ? q[q.length - 2] : null,
+        q.length >= 4 ? q[q.length - 1] : null,
+        q[0] || null,
+        q.length >= 2 ? q[1] : null,
+        q.length >= 3 ? q[2] : null
+      ];
+
+      body.innerHTML = `
+        <div class="phone-topbar">
+          <div class="left-spacer"></div>
+          <div class="dropdown-wrap">
+            <button class="cat-pill" id="catPillBtn">${catLabels[state.catFilter]} ${ico.chevDown()}</button>
+            <div class="dropdown-menu ${state.catMenuOpen ? "open" : ""}" id="catMenu">
+              ${Object.entries(catLabels).map(([k, v]) => `
+                <button class="dropdown-item ${state.catFilter === k ? "selected" : ""}" data-cat="${k}">
+                  <span>${v}</span>${state.catFilter === k ? "✓" : ""}
+                </button>`).join("")}
+            </div>
+          </div>
+          <div class="streak-chip">${ico.flame()} ${sess.streak}</div>
+        </div>
+
+        <div class="progress-row">
+          <div class="progress-track">
+            <div class="progress-seg review" style="width:${revPct}%"></div>
+            <div class="progress-seg new" style="width:${newPct}%"></div>
+          </div>
+          <div class="progress-num">
+            <span class="done">${Math.min(doneTotal, sess.goal)}</span>/${sess.goal}${overflow > 0 ? `<span class="bonus">+${overflow}</span>` : ""}
+          </div>
+        </div>
+        <div class="progress-meta">
+          <div class="meta-legend">
+            <span><i class="tiny-dot" style="background:var(--accent-review)"></i>${t("reviewBadge")} ${sess.doneReview}</span>
+            <span><i class="tiny-dot" style="background:var(--accent-learned)"></i>${t("newBadge")} ${sess.doneNew}</span>
+          </div>
+          <span>${overflow > 0 ? (state.lang === "zh" ? "今日目标已达成" : "Daily goal met") : (state.lang === "zh" ? `还差 ${sess.goal - doneTotal} 词` : `${sess.goal - doneTotal} left`)}</span>
+        </div>
+
+        <div class="word-carousel">
+          ${slots.map((it, idx) => {
+            if (!it) return `<div></div>`;
+            const dotColor = it.kind === "new" ? "var(--accent-learned)" : (it.kind === "requeue" ? "var(--soft-still-fg)" : "var(--accent-review)");
+            return `<div class="car-item ${idx === 2 ? "active" : ""}">
+              <span>${wordText(it)}</span>
+              <i class="car-dot" style="background:${dotColor}"></i>
+            </div>`;
+          }).join("")}
+        </div>
+
+        ${card ? renderCardHTML(card, { cloze: false, alwaysHSK: false, showDots: false, showTools: false, swipe: false, audioFirst: false, showColloc: false }) : ""}
+        ${card ? renderRatingBar(card, "style-solid", false, false) : ""}
+      `;
+    } else if (state.view === "scheme-b") {
+      body.innerHTML = `
+        <div class="phone-topbar">
+          <div class="seg-control">
+            <button class="seg-btn ${state.bMode === "mix" ? "active" : ""}" data-mode="mix">${state.lang === "zh" ? "混合 Mix" : "Mix"}</button>
+            <button class="seg-btn ${state.bMode === "new" ? "active" : ""}" data-mode="new">${t("newBadge")}</button>
+            <button class="seg-btn ${state.bMode === "review" ? "active" : ""}" data-mode="review">${t("reviewBadge")}</button>
+          </div>
+          <div class="streak-chip">${ico.flame()} ${sess.streak}</div>
+        </div>
+
+        <div class="dual-pills">
+          <div class="mini-pill rev"><span>${state.lang === "zh" ? "到期复习" : "Due Review"}</span><strong>${sess.doneReview}/${sess.reviewTarget}</strong></div>
+          <div class="mini-pill nw"><span>${state.lang === "zh" ? "今日新词" : "Daily New"}</span><strong>${sess.doneNew}/${sess.newTarget}</strong></div>
+        </div>
+
+        <div class="mode-banner">
+          <button class="cloze-toggle ${state.bCloze ? "on" : ""}" id="clozeBtn">
+            ${state.bCloze ? t("clozeOn") : t("clozeOff")}
+          </button>
+          <span style="font-size:10.5px;color:var(--text-tertiary);">${state.lang === "zh" ? "支持拖拽滑动卡片" : "Drag card to rate"}</span>
+        </div>
+
+        ${card ? renderCardHTML(card, { cloze: state.bCloze, alwaysHSK: true, showDots: true, showTools: false, swipe: true, audioFirst: false, showColloc: true }) : `<div class="summary-card"><p>${state.lang === "zh" ? "当前筛选暂无卡片" : "No cards in filter"}</p></div>`}
+        ${card ? renderRatingBar(card, "style-soft", false, true) : ""}
+      `;
+    } else if (state.view === "scheme-c") {
+      if (sess.finished || !card) {
+        const totalAct = Math.max(1, sess.stats.learned + sess.stats.almost + sess.stats.still);
+        const acc = Math.round(((sess.stats.learned + sess.stats.almost * 0.6) / totalAct) * 100);
+        body.innerHTML = `
+          <div class="phone-topbar">
+            <div class="left-spacer"></div>
+            <span style="font-size:13px;font-weight:700;">${t("allClear")}</span>
+            <div class="streak-chip">${ico.flame()} ${sess.streak}</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-badge">${ico.check()}</div>
+            <div>
+              <div style="font-size:20px;font-weight:800;">${t("allClear")}</div>
+              <div style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">${t("allClearSub")}</div>
+            </div>
+            <div class="summary-grid">
+              <div class="summary-stat"><div class="v" style="color:var(--accent-learned)">${acc}%</div><div class="l">${state.lang === "zh" ? "掌握率" : "Accuracy"}</div></div>
+              <div class="summary-stat"><div class="v" style="color:var(--accent-review)">${sess.doneReview}</div><div class="l">${state.lang === "zh" ? "已复习" : "Reviewed"}</div></div>
+              <div class="summary-stat"><div class="v" style="color:var(--soft-still-fg)">${sess.stats.retried}</div><div class="l">${state.lang === "zh" ? "回炉次" : "Retried"}</div></div>
+            </div>
+            <button class="cta-primary" id="restartSprintBtn">${t("againBtn")}</button>
+          </div>
+        `;
+      } else {
+        const requeueCount = sess.queue.filter(c => c.kind === "requeue").length;
+        const doneCount = Math.min(sess.sprintTotal, sess.sprintResults.filter(r => r !== "still").length);
+        const nodesHTML = Array.from({ length: sess.sprintTotal }, (_, i) => {
+          const cleared = sess.sprintResults.filter(r => r !== "still");
+          let cls = "";
+          if (i < cleared.length) cls = cleared[i] === "learned" ? "done-learned" : "done-almost";
+          else if (i === cleared.length) cls = "current";
+          return `<div class="sprint-node ${cls}"></div>`;
+        }).join("");
+
+        body.innerHTML = `
+          <div class="sprint-bar">
+            <button class="icon-btn-circle" id="sprintResetBtn" title="Reset">${ico.close()}</button>
+            <div class="sprint-nodes">${nodesHTML}</div>
+            <div class="streak-chip">${ico.flame()} ${sess.streak}</div>
+          </div>
+
+          <div class="sprint-status">
+            <span>${state.lang === "zh" ? `本组剩余 ${sess.queue.length} 张 · 已完成 ${doneCount}/${sess.sprintTotal}` : `${sess.queue.length} left · ${doneCount}/${sess.sprintTotal} cleared`}</span>
+            <button class="cloze-toggle ${state.cAudioFirst ? "on" : ""}" id="audioFirstBtn" style="padding:2px 8px;font-size:10px;">
+              ${state.lang === "zh" ? (state.cAudioFirst ? "先听：开" : "先听：关") : (state.cAudioFirst ? "Audio-1st: ON" : "Audio-1st: OFF")}
+            </button>
+          </div>
+          ${requeueCount > 0 ? `<div class="sprint-status" style="margin-top:-4px;"><span class="requeue-pill has-items">↻ ${state.lang === "zh" ? `回炉队列 ${requeueCount} 张` : `${requeueCount} in retry queue`}</span><span style="font-size:10px;color:var(--text-tertiary)">${state.lang === "zh" ? "清完才算通关" : "Clear to finish"}</span></div>` : ""}
+
+          ${renderCardHTML(card, { cloze: false, alwaysHSK: true, showDots: true, showTools: true, swipe: false, audioFirst: state.cAudioFirst, showColloc: false })}
+          ${renderRatingBar(card, "style-sprint", true, false)}
+        `;
+      }
+    }
+
+    bindPhoneEvents();
+  }
+
+  /* =========================
+     8. Render Right Inspector
+  ========================== */
+  const SCHEME_META = {
+    "scheme-a": {
+      tag: "最贴近原图 · 推荐 MVP",
+      color: "#EE5550",
+      title: "方案 A：忠实优化版 · Review-First 混合流",
+      desc: "保留参考截图最抓人的节奏（居中下拉分类、横向词条队列、三段点击揭示、底部三档大按钮），把视觉对比度、进度条语义和「新词 vs 旧词」逻辑一次性补齐。",
+      points: [
+        { b: "双色进度条 + 超额胶囊", d: "紫色表示已复习、绿色表示已学新词；超过 20 后显示 20/20 +4，不再让人疑惑 24/20 到底算不算超额完成。" },
+        { b: "修复亮黄按钮对比度", d: "原图白字放亮黄上对比度约 1.69:1；改为深墨字 #1C1917 配琥珀黄 #F5B73B（9.76:1 AAA），红绿也微调至 4.8:1+。" },
+        { b: "预览队列标记新/旧/回炉", d: "横向词条底部增加微圆点（紫=复习 / 绿=新词 / 珊瑚=回炉），提前建立心理预期。" },
+        { b: "三档按钮显示下次间隔", d: "直接告诉用户点完后会怎样：隔 2 张重现 / 1 天后 / 4 天后（避免点下去没有掌控感）。" }
+      ],
+      mix: "70% 到期复习 + 30% 新词穿插。点 Still Learning 的词会隔 2 张卡重新插入本轮；不重复计入 dailyGoalCount。",
+      tabs: "Learn Tab = 每日混合推荐会话（一站式完成目标）；Review Tab = 专门清积压（92）、收藏夹和弱项突击。"
+    },
+    "scheme-b": {
+      tag: "语境记忆强化 · 进阶向",
+      color: "#86549E",
+      title: "方案 B：沉浸语境版 · 拆卡双轨 + 例句挖空",
+      desc: "特别适合 HSK 5–9、成语和商务表达：把「新词」和「旧词」显式分轨，复习旧词时默认启动例句挖空（Cloze），逼大脑做主动回忆（Active Recall），并支持手指拖拽滑动评分。",
+      points: [
+        { b: "顶部显式分段器（Mix / 新词 / 复习）", d: "用户想一口气只看新词或只清复习可以一键切换，双小胶囊分别记录到期复习与新词进度。" },
+        { b: "旧词自动例句挖空（Cloze）", d: "可在左上角开关。遮挡句子里的目标词，先猜再揭示拼音与汉字，记忆留存远高于单纯看字认音。" },
+        { b: "可拖拽滑动评分手势", d: "试试用鼠标或手指直接往左（Still Learning）、上（Almost Got It）、右（Learned）拖动卡片，会浮现印章反馈。" },
+        { b: "语境搭配 & 辨析抽屉", d: "释义层出现后同步补上常见搭配与语体提示（如「洽谈」比「谈判」少对抗意味）。" }
+      ],
+      mix: "显式阶段式：默认先 1 张新词热身，再复习到期旧词（触发 Cloze）；顶部随时切换纯新词/纯复习。",
+      tabs: "Learn Tab = 新词输入 + 轻量滚动复习 + 语境拓展；Review Tab = 纯 SRS 仪表盘、到期词分布与快刷。"
+    },
+    "scheme-c": {
+      tag: "防剧透 · 微任务心流",
+      color: "#45A878",
+      title: "方案 C：极简冲刺版 · 6–10 词分组 Session",
+      desc: "彻底去掉容易分心、剧透下一词的顶部横向滚动条，把学习切成一个个 6–10 词的「微冲刺」，用清晰的分段节点和通关小结营造轻量正反馈。",
+      points: [
+        { b: "移除剧透预览条", d: "用分段进度节点替代左右词条预览，彻底消除提前看到下一词导致的「伪熟悉感」。" },
+        { b: "强回炉通关机制", d: "点 Still Learning 的词会进入顶部亮起的「回炉队列」，必须在这一组结束前再通过一次才能看见通关小结。" },
+        { b: "先听例句（Listening-First）+ 0.8× 慢速", d: "卡片底部集成轻量工具栏（慢速朗读、更多例句、收藏、纠错），一键切换听力盲测。" },
+        { b: "键盘友好与 3 点直达揭示", d: "卡面顶部 3 颗圆点可直接跳转到任意揭示层，按键帽 1 / 2 / 3 极速刷词。" }
+      ],
+      mix: "严格配额制（Session Batch）：每组 6–10 张，默认约 2:1 复习/新词；若积压过高，自动生成纯复习冲刺包。",
+      tabs: "Learn Tab = 新词 + 刚学的短期巩固（Learning 状态）；Review Tab = 所有长期 SRS 到期词（Graduated）。"
+    }
+  };
+
+  function renderInspector() {
+    const col = document.getElementById("inspectorCol");
+    const meta = SCHEME_META[state.view];
+    if (!meta) return;
+    const sess = activeSession();
+    const q = filteredQueue(sess);
+
+    col.innerHTML = `
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">${meta.title}</h2>
+          <span class="scheme-tag-lg" style="background:color-mix(in srgb, ${meta.color} 16%, transparent);color:${meta.color};border:1px solid color-mix(in srgb, ${meta.color} 40%, transparent);">${meta.tag}</span>
+        </div>
+        <p class="scheme-summary">${meta.desc}</p>
+        <ul class="feature-list">
+          ${meta.points.map((p, i) => `
+            <li>
+              <span class="feat-ico" style="background:color-mix(in srgb, ${meta.color} 18%, transparent);color:${meta.color};">${i+1}</span>
+              <div><strong>${p.b}：</strong><span style="color:var(--text-secondary)">${p.d}</span></div>
+            </li>
+          `).join("")}
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">${t("queueTitle")}</h3>
+          <button class="btn-reset" id="resetQueueBtn">${ico.reset()} ${t("resetDemo")}</button>
+        </div>
+        <div class="queue-strip">
+          ${q.length ? q.map((c, idx) => `
+            <div class="q-chip ${c.kind} ${idx === 0 ? "current" : ""}">
+              <span class="han">${wordText(c)}</span>
+              <span class="kind">${c.kind === "new" ? t("newBadge") : (c.kind === "requeue" ? `${t("requeueBadge")}#${c.attempt}` : t("reviewBadge"))}</span>
+            </div>
+          `).join("") : `<span style="font-size:12px;color:var(--text-tertiary);">队列已清空 / Empty</span>`}
+        </div>
+
+        <h4 style="font-size:12px;margin:12px 0 8px;color:var(--text-secondary);">${t("logTitle")}</h4>
+        <div class="log-list">
+          ${sess.history.length ? sess.history.map(h => `
+            <div class="log-row">
+              <div><strong>${h.word}</strong><span>→ ${h.next}</span></div>
+              <span class="log-pill ${h.rating}">${h.label}</span>
+            </div>
+          `).join("") : `<div style="font-size:12px;color:var(--text-tertiary);padding:8px 2px;">${t("emptyLog")}</div>`}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="split-2">
+          <div class="mini-card">
+            <h4>新词 / 旧词策略</h4>
+            <p>${meta.mix}</p>
+          </div>
+          <div class="mini-card">
+            <h4>Learn 与 Review Tab 分工</h4>
+            <p>${meta.tabs}</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const resetBtn = document.getElementById("resetQueueBtn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.sessions[state.view] = makeSession(state.view);
+        state.revealStep = 0;
+        state.moreOpen = false;
+        state.cExTextVisible = false;
+        render();
+      });
+    }
+  }
+
+  /* =========================
+     9. Bind Phone Interactions + Drag Swipe
+  ========================== */
+  function bindPhoneEvents() {
+    const body = document.getElementById("screenBody");
+    const cardEl = document.getElementById("activeCard");
+    const card = currentCard();
+
+    // Scheme A Dropdown
+    const catBtn = document.getElementById("catPillBtn");
+    if (catBtn) {
+      catBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.catMenuOpen = !state.catMenuOpen;
+        renderPhone();
+      });
+    }
+    body.querySelectorAll("[data-cat]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.catFilter = btn.dataset.cat;
+        state.catMenuOpen = false;
+        state.revealStep = 0;
+        state.moreOpen = false;
+        render();
+      });
+    });
+
+    // Scheme B segmented control & cloze toggle
+    body.querySelectorAll("[data-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.bMode = btn.dataset.mode;
+        state.revealStep = 0;
+        state.moreOpen = false;
+        render();
+      });
+    });
+    const clozeBtn = document.getElementById("clozeBtn");
+    if (clozeBtn) {
+      clozeBtn.addEventListener("click", () => {
+        state.bCloze = !state.bCloze;
+        state.revealStep = 0;
+        renderPhone();
+      });
+    }
+
+    // Scheme C controls
+    const audioFirstBtn = document.getElementById("audioFirstBtn");
+    if (audioFirstBtn) {
+      audioFirstBtn.addEventListener("click", () => {
+        state.cAudioFirst = !state.cAudioFirst;
+        state.cExTextVisible = false;
+        renderPhone();
+      });
+    }
+    const sprintResetBtn = document.getElementById("sprintResetBtn");
+    const restartSprintBtn = document.getElementById("restartSprintBtn");
+    [sprintResetBtn, restartSprintBtn].forEach(b => {
+      if (b) b.addEventListener("click", () => {
+        state.sessions["scheme-c"] = makeSession("scheme-c");
+        state.revealStep = 0;
+        state.moreOpen = false;
+        state.cExTextVisible = false;
+        render();
+      });
+    });
+
+    // Stop propagation inside interactive sub-areas
+    body.querySelectorAll("[data-stop]").forEach(el => {
+      el.addEventListener("click", (e) => e.stopPropagation());
+    });
+
+    // Step dots direct jump
+    body.querySelectorAll("[data-step]").forEach(dot => {
+      dot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.revealStep = Number(dot.dataset.step);
+        if (state.revealStep >= 2) state.cExTextVisible = true;
+        renderPhone();
+      });
+    });
+
+    // Action buttons inside card
+    body.querySelectorAll("[data-action]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const act = btn.dataset.action;
+        if (act === "bookmark") toggleBookmark();
+        else if (act === "flag") showToast(t("reportToast"));
+        else if (act === "more") { state.moreOpen = !state.moreOpen; renderPhone(); }
+        else if (act === "slow") { state.cSlow = !state.cSlow; renderPhone(); }
+        else if (act === "reveal-ex") { state.cExTextVisible = true; renderPhone(); }
+        else if (act === "speak-word" && card) speak(wordText(card), state.cSlow ? 0.78 : 0.96, btn);
+        else if (act === "speak-ex" && card) speak(exText(card), state.cSlow ? 0.78 : 0.96, btn);
+      });
+    });
+
+    // Rating buttons
+    body.querySelectorAll("[data-rate]").forEach(btn => {
+      btn.addEventListener("click", () => applyRating(btn.dataset.rate));
+    });
+
+    // Tap card to reveal + Drag Swipe for Scheme B
+    if (cardEl && card) {
+      let startX = 0, startY = 0, dx = 0, dy = 0, dragging = false, moved = false;
+      const enableSwipe = cardEl.dataset.swipe === "1";
+
+      cardEl.addEventListener("click", () => {
+        if (moved) { moved = false; return; }
+        advanceReveal();
+      });
+
+      if (enableSwipe) {
+        const sLeft = document.getElementById("stampLeft");
+        const sUp = document.getElementById("stampUp");
+        const sRight = document.getElementById("stampRight");
+
+        const onStart = (x, y) => {
+          dragging = true; moved = false;
+          startX = x; startY = y; dx = 0; dy = 0;
+          cardEl.classList.add("dragging");
+        };
+        const onMove = (x, y) => {
+          if (!dragging) return;
+          dx = x - startX; dy = y - startY;
+          if (Math.hypot(dx, dy) > 8) moved = true;
+          cardEl.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.04}deg)`;
+          if (sLeft) sLeft.style.opacity = Math.max(0, Math.min(1, (-dx - 20) / 70));
+          if (sRight) sRight.style.opacity = Math.max(0, Math.min(1, (dx - 20) / 70));
+          if (sUp) sUp.style.opacity = Math.max(0, Math.min(1, (-dy - 30) / 70) * (Math.abs(dx) < 55 ? 1 : 0));
+        };
+        const onEnd = () => {
+          if (!dragging) return;
+          dragging = false;
+          cardEl.classList.remove("dragging");
+          if (dx < -90) {
+            cardEl.style.transform = "translate(-420px, 20px) rotate(-18deg)";
+            setTimeout(() => applyRating("still"), 120);
+          } else if (dx > 90) {
+            cardEl.style.transform = "translate(420px, 20px) rotate(18deg)";
+            setTimeout(() => applyRating("learned"), 120);
+          } else if (dy < -90 && Math.abs(dx) < 70) {
+            cardEl.style.transform = "translate(0px, -420px)";
+            setTimeout(() => applyRating("almost"), 120);
+          } else {
+            cardEl.style.transform = "";
+            if (sLeft) sLeft.style.opacity = 0;
+            if (sRight) sRight.style.opacity = 0;
+            if (sUp) sUp.style.opacity = 0;
+          }
+        };
+
+        cardEl.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("[data-stop]")) return;
+          onStart(e.clientX, e.clientY);
+          cardEl.setPointerCapture(e.pointerId);
+        });
+        cardEl.addEventListener("pointermove", (e) => onMove(e.clientX, e.clientY));
+        cardEl.addEventListener("pointerup", onEnd);
+        cardEl.addEventListener("pointercancel", onEnd);
+      }
+    }
+  }
+
+  /* =========================
+     10. Mixing Simulator (Compare Tab)
+  ========================== */
+  let simPolicy = "reviewFirst";
+  function updateSimulator() {
+    const goal = Number(document.getElementById("simGoal").value);
+    const backlog = Number(document.getElementById("simBacklog").value);
+
+    document.getElementById("simGoalVal").textContent = `${goal} 字/天`;
+    document.getElementById("simBacklogVal").textContent = `${backlog} 词`;
+
+    let recNew = 0;
+    let advice = "";
+    if (simPolicy === "reviewFirst") {
+      if (backlog >= goal * 2) recNew = Math.max(0, Math.round(goal * 0.15));
+      else if (backlog >= goal) recNew = Math.round(goal * 0.25);
+      else recNew = Math.round(goal * 0.4);
+      advice = backlog > 40
+        ? `当前积压（${backlog}）偏高，建议今天先用 ${goal - recNew} 个名额清理到期旧词，新词压到 ${recNew} 个，既不断档也能稳定减压。`
+        : `积压处于可控范围，推荐 ${goal - recNew} 复习 + ${recNew} 新词，节奏平稳且不易遗忘。`;
+    } else if (simPolicy === "interleaved") {
+      recNew = Math.max(2, Math.round(goal * 0.35));
+      if (backlog === 0) recNew = goal;
+      advice = `固定穿插（约 65% 复习 / 35% 新词）新鲜感最强，但当待复习超过 60 词时，积压会下降很慢甚至反弹。`;
+    } else {
+      // Auto-throttle
+      if (backlog >= 60) recNew = 0;
+      else if (backlog >= 30) recNew = Math.min(3, Math.round(goal * 0.15));
+      else recNew = Math.round(goal * 0.35);
+      advice = recNew === 0
+        ? `触发积压保护（≥60 词）：系统自动暂停新词，连续几天全速清库，等积压回落到 30 以下再恢复新词配额。`
+        : `未触发熔断或处于缓释区，新词限制在 ${recNew} 词/天，兼顾推进与防崩盘。`;
+    }
+    if (backlog === 0) recNew = goal;
+    const recRev = Math.max(0, goal - recNew);
+
+    // 7-day illustrative simulation: assume 25% of today's reviewed come back within 1-2 days,
+    // and new words add 1 due review next day
+    let b = backlog;
+    const days = [];
+    for (let d = 1; d <= 7; d++) {
+      const dailyRev = Math.min(b, recRev);
+      const dailyNew = b === 0 ? goal : recNew;
+      const bounceBack = Math.round(dailyRev * 0.25);
+      const incomingFromNew = Math.round(dailyNew * 0.85);
+      const baselineOther = d > 2 ? Math.round(goal * 0.12) : 0;
+      b = Math.max(0, b - dailyRev + bounceBack + incomingFromNew + baselineOther);
+      days.push(b);
+    }
+
+    document.getElementById("kpiRev").textContent = recRev;
+    document.getElementById("kpiRevPct").textContent = `${Math.round((recRev / goal) * 100)}%`;
+    document.getElementById("kpiNew").textContent = recNew;
+    document.getElementById("kpiMin").textContent = `${Math.max(3, Math.round(goal * 0.55))}m`;
+    document.getElementById("kpiDay7").textContent = days[6];
+    document.getElementById("kpiDay7").style.color = days[6] <= backlog ? "var(--accent-learned)" : "var(--accent-saved)";
+    document.getElementById("simAdviceBody").textContent = advice;
+
+    const maxV = Math.max(30, backlog, ...days);
+    document.getElementById("backlogChart").innerHTML = days.map((v, i) => {
+      const h = Math.max(6, Math.round((v / maxV) * 112));
+      const color = v > 60 ? "var(--accent-saved)" : (v > 30 ? "var(--accent-review)" : "var(--accent-learned)");
+      return `
+        <div class="bar-col">
+          <div class="bar-val">${v}</div>
+          <div class="bar-fill" style="height:${h}px;background:${color};"></div>
+          <div class="bar-day">D${i+1}</div>
+        </div>`;
+    }).join("");
+  }
+
+  /* =========================
+     11. Static Translations & Global Render
+  ========================== */
+  function applyStaticI18n() {
+    document.getElementById("hdrTitle").textContent = t("hdrTitle");
+    document.getElementById("hdrSub").textContent = t("hdrSub");
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      el.textContent = t(el.dataset.i18n);
+    });
+  }
+
+  function render() {
+    applyStaticI18n();
+    const isCompare = state.view === "compare";
+    document.getElementById("protoView").classList.toggle("hidden", isCompare);
+    document.getElementById("compareView").classList.toggle("active", isCompare);
+    if (!isCompare) {
+      renderPhone();
+      renderInspector();
+    } else {
+      updateSimulator();
+    }
+  }
+
+  // Close dropdown on outside click
+  document.addEventListener("click", () => {
+    if (state.catMenuOpen) {
+      state.catMenuOpen = false;
+      renderPhone();
+    }
+  });
+
+  // Scheme tabs
+  document.querySelectorAll(".scheme-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".scheme-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.view = btn.dataset.view;
+      state.revealStep = 0;
+      state.moreOpen = false;
+      state.cExTextVisible = false;
+      render();
+    });
+  });
+
+  // Theme / Font / Script / Lang controls
+  const bindGroup = (attr, key, docAttr) => {
+    document.querySelectorAll(`[${attr}]`).forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute(attr);
+        state[key] = val;
+        document.querySelectorAll(`[${attr}]`).forEach(b => b.classList.toggle("active", b === btn));
+        document.documentElement.setAttribute(docAttr, val);
+        render();
+      });
+    });
+  };
+  bindGroup("data-set-theme", "theme", "data-theme");
+  bindGroup("data-set-font", "font", "data-font");
+  bindGroup("data-set-script", "script", "data-script");
+  bindGroup("data-set-lang", "lang", "data-lang");
+
+  // Simulator controls
+  document.getElementById("simGoal").addEventListener("input", updateSimulator);
+  document.getElementById("simBacklog").addEventListener("input", updateSimulator);
+  document.querySelectorAll("[data-sim-policy]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      simPolicy = btn.dataset.simPolicy;
+      document.querySelectorAll("[data-sim-policy]").forEach(b => b.classList.toggle("active", b === btn));
+      updateSimulator();
+    });
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", (e) => {
+    if (state.view === "compare") return;
+    if (e.target.tagName === "INPUT") return;
+    if (e.code === "Space") { e.preventDefault(); advanceReveal(); }
+    else if (e.key === "1") applyRating("still");
+    else if (e.key === "2") applyRating("almost");
+    else if (e.key === "3") applyRating("learned");
+    else if (e.key.toLowerCase() === "b") toggleBookmark();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

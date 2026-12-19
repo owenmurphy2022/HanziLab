@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HanziLab · 个人主页详情页（方案 C 修订版）</title>
+<style>
+  :root[data-theme="dark"] {
+    --bg-page: #120f0f;
+    --bg-canvas: #1B1717;
+    --surface-card: #2C2827;
+    --surface-tabbar: #221E1E;
+    --surface-tab-active: #3D2D2E;
+    --border-subtle: #463F3E;
+    --text-primary: #F5F2F0;
+    --text-secondary: #A8A09C;
+    --text-tertiary: #7A716D;
+    --text-on-accent: #FFFFFF;
+    --accent-streak: #FF7A00;
+    --accent-review: #86549E;
+    --accent-learned: #45A878;
+    --accent-saved: #EE5550;
+    --accent-reading: #C24E56;
+    --accent-prefs: #458F97;
+    --bezel: #0d0b0b;
+    --bezel-border: #3a3433;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  :root[data-theme="classic"] {
+    --bg-page: #ECE8E3;
+    --bg-canvas: #F7F5F2;
+    --surface-card: #FFFFFF;
+    --surface-tabbar: #FFFFFF;
+    --surface-tab-active: #F2E3E4;
+    --border-subtle: #E6E0DA;
+    --text-primary: #1C1917;
+    --text-secondary: #665E5A;
+    --text-tertiary: #968C87;
+    --text-on-accent: #FFFFFF;
+    --accent-streak: #F06E00;
+    --accent-review: #7B4B94;
+    --accent-learned: #389A6A;
+    --accent-saved: #E34A45;
+    --accent-reading: #B3464E;
+    --accent-prefs: #387F87;
+    --bezel: #221E1E;
+    --bezel-border: #d4cdc6;
+    --shadow: 0 20px 50px rgba(28, 25, 23, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SF Pro Display", sans-serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 28px 20px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .header {
+    width: 100%;
+    max-width: 520px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .header-title h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .header-title p {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .theme-switch {
+    display: inline-flex;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .theme-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+  }
+  .theme-btn.active {
+    background: var(--accent-saved);
+    color: #fff;
+  }
+  .swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .concept-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* iPhone Frame */
+  .phone {
+    width: 375px;
+    height: 800px;
+    background: var(--bg-canvas);
+    border-radius: 46px;
+    border: 7px solid var(--bezel);
+    box-shadow: var(--shadow), 0 0 0 1px var(--bezel-border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: background 0.2s ease;
+  }
+
+  .statusbar {
+    height: 36px;
+    padding: 10px 26px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+  .notch {
+    width: 84px;
+    height: 20px;
+    background: var(--bezel);
+    border-radius: 999px;
+  }
+
+  .navbar {
+    height: 44px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .nav-title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .icon-btn:hover { background: var(--surface-card); }
+
+  .screen-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 16px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scrollbar-width: none;
+  }
+  .screen-scroll::-webkit-scrollbar { display: none; }
+
+  .card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 16px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  /* Avatar */
+  .avatar-sm {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent-streak) 22%, transparent);
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+  .avatar-ring {
+    width: 72px;
+    height: 72px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .avatar-ring svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+
+  .btn-outline {
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-card);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 9px 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .btn-outline:hover { border-color: var(--text-secondary); }
+  .btn-primary {
+    border: none;
+    background: var(--accent-saved);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 9px 0;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+
+  .social-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .social-link {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 8px;
+  }
+  .social-link:hover { background: var(--surface-card); }
+  .social-link strong {
+    color: var(--text-primary);
+    font-weight: 700;
+    margin-right: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Charts */
+  .chart-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .big-val {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .sub-hint {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+  .pill-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-saved);
+    background: color-mix(in srgb, var(--accent-saved) 16%, transparent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* HSK Ladder (from Plan B, including HSK 7-9) */
+  .hsk-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .hsk-row {
+    display: grid;
+    grid-template-columns: 54px 1fr 62px;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .hsk-label {
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+  .hsk-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--bg-canvas);
+    overflow: hidden;
+    position: relative;
+  }
+  .hsk-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+  .hsk-count {
+    text-align: right;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Follow List Bottom Sheet inside Phone */
+  .sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.48);
+    display: none;
+    align-items: flex-end;
+    z-index: 20;
+  }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%;
+    height: 68%;
+    background: var(--bg-canvas);
+    border-top-left-radius: 26px;
+    border-top-right-radius: 26px;
+    border-top: 1px solid var(--border-subtle);
+    padding: 10px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: slideUp 0.2s ease-out;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0.4; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-subtle);
+    margin: 0 auto;
+  }
+  .sheet-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 3px;
+  }
+  .sheet-tabs button {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 0;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .sheet-tabs button.active {
+    background: var(--accent-saved);
+    color: #fff;
+  }
+  .user-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .user-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+  }
+  .user-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .user-sub { font-size: 11px; color: var(--text-secondary); }
+  .follow-btn {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .follow-btn.following {
+    background: transparent;
+    color: var(--text-secondary);
+  }
+  .follow-btn:not(.following) {
+    background: var(--accent-saved);
+    border-color: var(--accent-saved);
+    color: #fff;
+  }
+
+  .caption-note {
+    width: 100%;
+    max-width: 375px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 0 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">
+    <h1>HanziLab · 个人主页详情页</h1>
+    <p>方案 C 修订版：趋势与 HSK 拆分为两张独立卡片，并补充 HSK 7–9。</p>
+  </div>
+  <div class="theme-switch" role="group" aria-label="Theme">
+    <button class="theme-btn" id="btn-classic" onclick="setTheme('classic')">
+      <span class="swatch" style="background:#C24E56"></span>Classic
+    </button>
+    <button class="theme-btn active" id="btn-dark" onclick="setTheme('dark')">
+      <span class="swatch" style="background:#1C1917; border:1px solid #666"></span>Dark
+    </button>
+  </div>
+</div>
+
+<div class="concept-wrap">
+  <div class="phone" id="phone-main">
+    <div class="statusbar"><span>9:41</span><div class="notch"></div><span>5G 100%</span></div>
+    <div class="navbar">
+      <button class="icon-btn" title="返回">←</button>
+      <span class="nav-title">个人档案</span>
+      <button class="icon-btn" title="设置">⚙</button>
+    </div>
+
+    <div class="screen-scroll">
+      <!-- Header: Ring Avatar (Left) + Name & Follow/Followers (Right) -->
+      <div style="display:flex; align-items:center; gap:14px; padding:6px 2px 2px;">
+        <div class="avatar-ring">
+          <svg viewBox="0 0 72 72" width="72" height="72">
+            <circle cx="36" cy="36" r="33" fill="none" stroke="var(--border-subtle)" stroke-width="3.5"/>
+            <circle cx="36" cy="36" r="33" fill="none" stroke="var(--accent-saved)" stroke-width="3.5"
+              stroke-dasharray="207.3" stroke-dashoffset="58" stroke-linecap="round"/>
+          </svg>
+          <div class="avatar-sm">O</div>
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:17px; font-weight:700;">owenmurphy2022</div>
+          <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">@owenmurphy2022 · <span style="color:var(--accent-saved); font-weight:600;">HSK 2</span></div>
+          <div class="social-inline" style="margin-top:6px;">
+            <button class="social-link" style="padding-left:0;" onclick="openSheet('phone-main','following')"><strong>12</strong>关注</button>
+            <button class="social-link" onclick="openSheet('phone-main','followers')"><strong>28</strong>粉丝</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions: Edit Profile & Share Profile -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button class="btn-outline">编辑资料</button>
+        <button class="btn-primary">分享档案</button>
+      </div>
+
+      <!-- Card 1: Trend Chart (Standalone) -->
+      <div class="card">
+        <div class="chart-header">
+          <div>
+            <div style="font-size:12px; color:var(--text-secondary); font-weight:600;">估算已知词汇趋势</div>
+            <div class="big-val" style="margin-top:4px;">≈ 340 <span style="font-size:13px; font-weight:600; color:var(--text-secondary);">词</span></div>
+            <div class="sub-hint">距离 HSK 2 目标还差 <span style="color:var(--accent-saved); font-weight:600;">160</span> 词</div>
+          </div>
+          <span class="pill-badge">持续增长中</span>
+        </div>
+
+        <svg viewBox="0 0 300 156" width="100%" style="display:block; overflow:visible;">
+          <defs>
+            <linearGradient id="gradC" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--accent-saved)" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="var(--accent-saved)" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="102" x2="258" y2="102" stroke="var(--border-subtle)" stroke-dasharray="4 4" stroke-width="1" />
+          <text x="264" y="105" font-size="9" fill="var(--text-tertiary)" font-weight="600">HSK 1</text>
+          <line x1="0" y1="54" x2="258" y2="54" stroke="var(--accent-saved)" stroke-opacity="0.55" stroke-dasharray="4 4" stroke-width="1" />
+          <text x="264" y="57" font-size="9" fill="var(--accent-saved)" font-weight="600">HSK 2</text>
+          <line x1="0" y1="14" x2="258" y2="14" stroke="var(--border-subtle)" stroke-dasharray="4 4" stroke-width="1" />
+          <text x="264" y="17" font-size="9" fill="var(--text-tertiary)" font-weight="600">HSK 3</text>
+          <path d="M0,128 C35,120 65,112 95,100 C130,86 165,78 200,68 C225,60 242,48 256,42 L256,136 L0,136 Z" fill="url(#gradC)" />
+          <path d="M0,128 C35,120 65,112 95,100 C130,86 165,78 200,68 C225,60 242,48 256,42" fill="none" stroke="var(--accent-saved)" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="256" cy="42" r="4.5" fill="var(--accent-saved)" stroke="var(--surface-card)" stroke-width="2" />
+          <text x="0" y="150" font-size="9" fill="var(--text-tertiary)">8月</text>
+          <text x="82" y="150" font-size="9" fill="var(--text-tertiary)">10月</text>
+          <text x="168" y="150" font-size="9" fill="var(--text-tertiary)">11月</text>
+          <text x="242" y="150" font-size="9" fill="var(--text-tertiary)">今天</text>
+        </svg>
+      </div>
+
+      <!-- Card 2: HSK Progress Ladder (Plan B Design + HSK 7-9) -->
+      <div class="card">
+        <div class="chart-header" style="margin-bottom:16px;">
+          <div>
+            <div style="font-size:14px; font-weight:700;">HSK 等级掌握进度</div>
+            <div class="sub-hint">按已掌握词库动态估算（含 HSK 7–9）</div>
+          </div>
+          <div style="font-size:14px; font-weight:800; color:var(--accent-learned); white-space:nowrap;">≈ 340 词</div>
+        </div>
+        <div class="hsk-list">
+          <div class="hsk-row">
+            <span class="hsk-label">HSK 1</span>
+            <div class="hsk-track"><div class="hsk-fill" style="width:100%; background:var(--accent-learned);"></div></div>
+            <span class="hsk-count">150/150</span>
+          </div>
+          <div class="hsk-row">
+            <span class="hsk-label">HSK 2</span>
+            <div class="hsk-track"><div class="hsk-fill" style="width:80%; background:var(--accent-learned);"></div></div>
+            <span class="hsk-count">120/150</span>
+          </div>
+          <div class="hsk-row">
+            <span class="hsk-label">HSK 3</span>
+            <div class="hsk-track"><div class="hsk-fill" style="width:23%; background:var(--accent-review);"></div></div>
+            <span class="hsk-count">70/300</span>
+          </div>
+          <div class="hsk-row">
+            <span class="hsk-label">HSK 4</span>
+            <div class="hsk-track"><div class="hsk-fill" style="width:0%; background:var(--accent-prefs);"></div></div>
+            <span class="hsk-count">0/600</span>
+          </div>
+          <div class="hsk-row">
+            <span class="hsk-label">HSK 5</span>
+            <div class="hsk-track"><div class="hsk-fill" style="width:0%; background:var(--accent-reading);"></div></div>
+            <span class="hsk-count">0/1300</span>
+          </div>
+          <div class="hsk-row">
+            <span class="hsk-label">HSK 6</span>
+            <div class="hsk-track"><div class="hsk-fill" style="width:0%; background:var(--accent-streak);"></div></div>
+            <span class="hsk-count">0/2500</span>
+          </div>
+          <div class="hsk-row">
+            <span class="hsk-label">HSK 7–9</span>
+            <div class="hsk-track"><div class="hsk-fill" style="width:0%; background:var(--accent-saved);"></div></div>
+            <span class="hsk-count">0/5600</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center; font-size:11px; color:var(--text-tertiary); padding-top:2px;">
+        2026年8月加入 · 已连续学习 2 天 · 已学 67 字
+      </div>
+    </div>
+
+    <div class="sheet-backdrop" onclick="closeSheetOnBackdrop(event, 'phone-main')"></div>
+  </div>
+
+  <p class="caption-note">点击「关注」或「粉丝」数字可预览极简社交列表弹窗；右上角可切换 Classic / Dark 主题。</p>
+</div>
+
+<script>
+  const mockUsers = {
+    following: [
+      { name: "林晓雨", handle: "@linxiaoyu", hsk: "HSK 4", color: "#45A878", isFollowing: true },
+      { name: "Marcus Chen", handle: "@marcus_zh", hsk: "HSK 3", color: "#86549E", isFollowing: true },
+      { name: "Sarah Kim", handle: "@sarahlearns", hsk: "HSK 2", color: "#458F97", isFollowing: true },
+      { name: "周明", handle: "@zhouming_dev", hsk: "HSK 5", color: "#C24E56", isFollowing: true }
+    ],
+    followers: [
+      { name: "Alex Wu", handle: "@alexwu", hsk: "HSK 2", color: "#FF7A00", isFollowing: false },
+      { name: "林晓雨", handle: "@linxiaoyu", hsk: "HSK 4", color: "#45A878", isFollowing: true },
+      { name: "Elena R.", handle: "@elena_hanzi", hsk: "HSK 1", color: "#EE5550", isFollowing: false },
+      { name: "David Park", handle: "@dpark", hsk: "HSK 3", color: "#86549E", isFollowing: true }
+    ]
+  };
+
+  function setTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("btn-classic").classList.toggle("active", theme === "classic");
+    document.getElementById("btn-dark").classList.toggle("active", theme === "dark");
+  }
+
+  function openSheet(phoneId, tab) {
+    const phone = document.getElementById(phoneId);
+    const backdrop = phone.querySelector(".sheet-backdrop");
+    backdrop.innerHTML = renderSheet(phoneId, tab);
+    backdrop.classList.add("open");
+  }
+
+  function renderSheet(phoneId, tab) {
+    const rows = mockUsers[tab].map((u, idx) => `
+      <div class="user-row">
+        <div class="user-avatar" style="background:${u.color};">${u.name[0]}</div>
+        <div class="user-info">
+          <div class="user-name">${u.name}</div>
+          <div class="user-sub">${u.handle} · ${u.hsk}</div>
+        </div>
+        <button class="follow-btn ${u.isFollowing ? 'following' : ''}" onclick="toggleFollow('${phoneId}','${tab}',${idx})">
+          ${u.isFollowing ? '已关注' : '关注'}
+        </button>
+      </div>
+    `).join("");
+
+    return `
+      <div class="sheet" onclick="event.stopPropagation()">
+        <div class="sheet-handle"></div>
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:14px; font-weight:700;">@owenmurphy2022</span>
+          <button class="icon-btn" onclick="closeSheet('${phoneId}')">✕</button>
+        </div>
+        <div class="sheet-tabs">
+          <button class="${tab === 'following' ? 'active' : ''}" onclick="openSheet('${phoneId}','following')">关注 (12)</button>
+          <button class="${tab === 'followers' ? 'active' : ''}" onclick="openSheet('${phoneId}','followers')">粉丝 (28)</button>
+        </div>
+        <div class="user-list">${rows}</div>
+      </div>
+    `;
+  }
+
+  function toggleFollow(phoneId, tab, idx) {
+    mockUsers[tab][idx].isFollowing = !mockUsers[tab][idx].isFollowing;
+    openSheet(phoneId, tab);
+  }
+
+  function closeSheet(phoneId) {
+    document.getElementById(phoneId).querySelector(".sheet-backdrop").classList.remove("open");
+  }
+
+  function closeSheetOnBackdrop(e, phoneId) {
+    if (e.target.classList.contains("sheet-backdrop")) closeSheet(phoneId);
+  }
+</script>
+</body>
+</html>

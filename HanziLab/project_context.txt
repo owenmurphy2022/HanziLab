@@ -197,6 +197,11 @@ FILE: App/Navigation/AppRouter.swift
 import Observation
 import SwiftUI
 
+enum ProfileRoute: Hashable {
+    case streakHistory
+    case settings
+}
+
 @Observable
 final class AppRouter {
     var selectedTab: AppTab = .home
@@ -1067,8 +1072,8 @@ FILE: Features/Profile/ProfileView.swift
 import SwiftUI
 
 struct ProfileView: View {
+    @Environment(AppRouter.self) private var router
     @State private var showAppearanceSheet = false
-    @State private var navigateToSettings = false
 
     private let gridColumns = [
         GridItem(.flexible(), spacing: SpacingTokens.md),
@@ -1076,7 +1081,7 @@ struct ProfileView: View {
     ]
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: router.pathBinding(for: .me)) {
             ZStack {
                 ColorTokens.bgCanvas.ignoresSafeArea()
 
@@ -1093,7 +1098,9 @@ struct ProfileView: View {
                                 accentColor: ColorTokens.accentStreak,
                                 value: "2",
                                 label: L10n.Profile.statStreak
-                            )
+                            ) {
+                                router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.streakHistory)
+                            }
                             StatMetricCard(
                                 iconName: "clock.arrow.circlepath",
                                 accentColor: ColorTokens.accentReview,
@@ -1131,7 +1138,6 @@ struct ProfileView: View {
                             title: L10n.Profile.preferencesTitle,
                             subtitle: L10n.Profile.preferencesSubtitle
                         ) {
-                            // 还原截图里的三角 + 方块 + 圆形组合图标
                             VStack(spacing: 2) {
                                 Image(systemName: "triangle.fill")
                                     .font(.system(size: 9))
@@ -1153,8 +1159,15 @@ struct ProfileView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $navigateToSettings) {
-                SettingsView()
+            .navigationDestination(for: ProfileRoute.self) { route in
+                switch route {
+                case .streakHistory:
+                    StreakHistoryView {
+                        router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.settings)
+                    }
+                case .settings:
+                    SettingsView()
+                }
             }
             .sheet(isPresented: $showAppearanceSheet) {
                 ProfileSettingsSheet()
@@ -1192,7 +1205,7 @@ struct ProfileView: View {
                     }
 
                     Button {
-                        navigateToSettings = true
+                        router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.settings)
                     } label: {
                         Image(systemName: "gearshape.fill")
                             .font(.system(size: 20, weight: .medium))
@@ -1254,45 +1267,52 @@ private struct StatMetricCard: View {
     let accentColor: Color
     let value: String
     let label: LocalizedStringKey
+    var action: (() -> Void)? = nil
 
     var body: some View {
-        VStack(spacing: SpacingTokens.sm) {
-            HStack {
-                Spacer()
-                Text(L10n.Profile.seeAll)
-                    .font(TypographyTokens.caption)
-                    .foregroundStyle(ColorTokens.textTertiary)
+        Button {
+            action?()
+        } label: {
+            VStack(spacing: SpacingTokens.sm) {
+                HStack {
+                    Spacer()
+                    Text(L10n.Profile.seeAll)
+                        .font(TypographyTokens.caption)
+                        .foregroundStyle(ColorTokens.textTertiary)
+                }
+
+                RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                    .fill(accentColor)
+                    .frame(width: 52, height: 52)
+                    .overlay(
+                        Image(systemName: iconName)
+                            .font(.system(size: 24, weight: .semibold))
+                            .foregroundStyle(ColorTokens.textOnAccent)
+                    )
+                    .padding(.top, SpacingTokens.xs)
+
+                Text(value)
+                    .font(TypographyTokens.statDisplay)
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .padding(.top, SpacingTokens.xxs)
+
+                Text(label)
+                    .font(TypographyTokens.body)
+                    .foregroundStyle(ColorTokens.textSecondary)
+                    .padding(.bottom, SpacingTokens.xs)
             }
-
-            RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
-                .fill(accentColor)
-                .frame(width: 52, height: 52)
-                .overlay(
-                    Image(systemName: iconName)
-                        .font(.system(size: 24, weight: .semibold))
-                        .foregroundStyle(ColorTokens.textOnAccent)
-                )
-                .padding(.top, SpacingTokens.xs)
-
-            Text(value)
-                .font(TypographyTokens.statDisplay)
-                .foregroundStyle(ColorTokens.textPrimary)
-                .padding(.top, SpacingTokens.xxs)
-
-            Text(label)
-                .font(TypographyTokens.body)
-                .foregroundStyle(ColorTokens.textSecondary)
-                .padding(.bottom, SpacingTokens.xs)
+            .padding(.horizontal, SpacingTokens.md)
+            .padding(.vertical, SpacingTokens.sm)
+            .frame(maxWidth: .infinity)
+            .background(ColorTokens.surfaceCard)
+            .overlay(
+                RoundedRectangle(cornerRadius: RadiusTokens.card)
+                    .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
         }
-        .padding(.horizontal, SpacingTokens.md)
-        .padding(.vertical, SpacingTokens.sm)
-        .frame(maxWidth: .infinity)
-        .background(ColorTokens.surfaceCard)
-        .overlay(
-            RoundedRectangle(cornerRadius: RadiusTokens.card)
-                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+        .buttonStyle(.plain)
+        .disabled(action == nil)
     }
 }
 
@@ -2943,10 +2963,39 @@ FILE: Resources/Localizable.xcstrings
     "" : {
 
     },
+    "-" : {
+
+    },
     "@owenmurphy2022" : {
 
     },
     "%lld" : {
+
+    },
+    "%lld / %lld 天" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld 天"
+          }
+        }
+      }
+    },
+    "%lld / %lld 字" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld 字"
+          }
+        }
+      }
+    },
+    "❄️" : {
+
+    },
+    "🔥" : {
 
     },
     "appearance.font.default" : {
@@ -3888,6 +3937,234 @@ FILE: Resources/Localizable.xcstrings
         }
       }
     },
+    "streak.calendar.goal" : {
+
+    },
+    "streak.calendar.legend.full" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "满额"
+          }
+        }
+      }
+    },
+    "streak.calendar.legend.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未学"
+          }
+        }
+      }
+    },
+    "streak.detail.duration" : {
+
+    },
+    "streak.detail.reading" : {
+
+    },
+    "streak.detail.reading.done" : {
+
+    },
+    "streak.detail.reading.pending" : {
+
+    },
+    "streak.detail.today" : {
+
+    },
+    "streak.hero.distanceHint" : {
+
+    },
+    "streak.hero.monthSummary" : {
+
+    },
+    "streak.hero.unit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "day streak"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天连续学习"
+          }
+        }
+      }
+    },
+    "streak.milestones.active" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进行中"
+          }
+        }
+      }
+    },
+    "streak.milestones.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the rhythm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续保持节奏"
+          }
+        }
+      }
+    },
+    "streak.milestones.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak Milestones"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连胜里程碑"
+          }
+        }
+      }
+    },
+    "streak.shortcut.adjustGoal.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Settings to adjust pace & reminders"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往设置修改复习节奏与提醒时间"
+          }
+        }
+      }
+    },
+    "streak.shortcut.adjustGoal.title" : {
+
+    },
+    "streak.stat.freezes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freezes left"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "冻结卡剩余"
+          }
+        }
+      }
+    },
+    "streak.stat.goalDays" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal days"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月达标天数"
+          }
+        }
+      }
+    },
+    "streak.stat.longest" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longest"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长连胜"
+          }
+        }
+      }
+    },
+    "streak.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续学习"
+          }
+        }
+      }
+    },
+    "streak.unit.days" : {
+
+    },
+    "streak.unit.tickets" : {
+
+    },
+    "streak.weekly.targetHint" : {
+
+    },
+    "streak.weekly.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly Average Reviews"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周平均复习量"
+          }
+        }
+      }
+    },
     "support@hanzilab.app" : {
 
     },
@@ -3954,6 +4231,27 @@ FILE: Resources/Localizable.xcstrings
           }
         }
       }
+    },
+    "时长：%lld 分钟" : {
+
+    },
+    "目标：%lld 字/天" : {
+
+    },
+    "第%lld周" : {
+
+    },
+    "虚线 = %lld字/天目标" : {
+
+    },
+    "调整每日目标 (%lld字/天)" : {
+
+    },
+    "阅读挑战：✓ 已完成" : {
+
+    },
+    "阅读挑战：未完成" : {
+
     }
   },
   "version" : "1.0"

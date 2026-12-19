@@ -10,6 +10,9 @@
     "@owenmurphy2022" : {
 
     },
+    "/" : {
+
+    },
     "%lld" : {
 
     },
@@ -29,6 +32,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld / %2$lld 字"
+          }
+        }
+      }
+    },
+    "%lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld"
           }
         }
       }
@@ -186,11 +199,21 @@
     "Copied" : {
 
     },
-    "OK" : {
-
-    },
-    "owenmurphy2022" : {
-
+    "learn.audio.rate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0.8×"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0.8×"
+          }
+        }
+      }
     },
     "learn.audio.slow" : {
       "localizations" : {
@@ -204,22 +227,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "慢速朗读 0.8×"
-          }
-        }
-      }
-    },
-    "learn.audio.rate" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0.8×"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0.8×"
           }
         }
       }
@@ -304,38 +311,6 @@
         }
       }
     },
-    "learn.forYou" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For You"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为你推荐"
-          }
-        }
-      }
-    },
-    "learn.forYou.placeholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your personalized learning feed is coming soon."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "个性化学习内容即将推出。"
-          }
-        }
-      }
-    },
     "learn.finished.completed" : {
       "localizations" : {
         "en" : {
@@ -352,22 +327,6 @@
         }
       }
     },
-    "learn.finished.new" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New words"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新词"
-          }
-        }
-      }
-    },
     "learn.finished.known" : {
       "localizations" : {
         "en" : {
@@ -380,6 +339,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已掌握"
+          }
+        }
+      }
+    },
+    "learn.finished.new" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New words"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新词"
           }
         }
       }
@@ -448,6 +423,38 @@
         }
       }
     },
+    "learn.forYou" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For You"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为你推荐"
+          }
+        }
+      }
+    },
+    "learn.forYou.placeholder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your personalized learning feed is coming soon."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个性化学习内容即将推出。"
+          }
+        }
+      }
+    },
     "learn.kind.new" : {
       "localizations" : {
         "en" : {
@@ -476,6 +483,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "复习"
+          }
+        }
+      }
+    },
+    "learn.partOfSpeech.adjective" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adjective"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "形容词"
+          }
+        }
+      }
+    },
+    "learn.partOfSpeech.noun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noun"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名词"
+          }
+        }
+      }
+    },
+    "learn.partOfSpeech.nounVerb" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noun / verb"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名词 / 动词"
+          }
+        }
+      }
+    },
+    "learn.partOfSpeech.verb" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verb"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "动词"
+          }
+        }
+      }
+    },
+    "learn.preview" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview queue"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览队列"
           }
         }
       }
@@ -672,86 +759,6 @@
         }
       }
     },
-    "learn.preview" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preview queue"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "预览队列"
-          }
-        }
-      }
-    },
-    "learn.partOfSpeech.adjective" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "adjective"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "形容词"
-          }
-        }
-      }
-    },
-    "learn.partOfSpeech.noun" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "noun"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "名词"
-          }
-        }
-      }
-    },
-    "learn.partOfSpeech.nounVerb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "noun / verb"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "名词 / 动词"
-          }
-        }
-      }
-    },
-    "learn.partOfSpeech.verb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "verb"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "动词"
-          }
-        }
-      }
-    },
     "learn.reveal" : {
       "localizations" : {
         "en" : {
@@ -831,6 +838,12 @@
           }
         }
       }
+    },
+    "OK" : {
+
+    },
+    "owenmurphy2022" : {
+
     },
     "profile.preferences.subtitle" : {
       "localizations" : {

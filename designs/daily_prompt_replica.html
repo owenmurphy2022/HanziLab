@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Daily prompt</title>
+<style>
+  :root {
+    --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --page-bg: #110E0E;
+    --bg-canvas: #1B1717;
+    --surface-card: #2A2524;
+    --surface-card-elevated: #312B2A;
+    --surface-sheet: #231F1E;
+    --surface-input: #342F2E;
+    --surface-tab-bar: #24201F;
+    --surface-tab-active: #412C2D;
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --text-primary: #F5F2F0;
+    --text-secondary: #B0A7A2;
+    --text-tertiary: #7D7470;
+    --accent-coral: #F06262;
+    --accent-coral-dim: #C95252;
+    --accent-green: #45C466;
+    --pinyin-color: #E86A68;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+    background: var(--page-bg);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  input, textarea {
+    font-family: inherit;
+    color: var(--text-primary);
+  }
+
+  /* Phone Frame */
+  .phone-frame {
+    width: 393px;
+    height: 852px;
+    max-width: 100vw;
+    max-height: 100vh;
+    background: var(--bg-canvas);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    border-radius: 44px;
+  }
+
+  @media (max-width: 440px) {
+    body {
+      background: var(--bg-canvas);
+      align-items: stretch;
+    }
+    .phone-frame {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  /* iOS Status Bar */
+  .status-bar {
+    height: 50px;
+    padding: 14px 26px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .battery-pill {
+    width: 27px;
+    height: 13px;
+    border-radius: 4px;
+    background: var(--accent-green);
+    color: #0B1B0F;
+    font-size: 9px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+
+  .battery-pill::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 4px;
+    width: 2px;
+    height: 5px;
+    border-radius: 0 2px 2px 0;
+    background: rgba(255, 255, 255, 0.45);
+  }
+
+  /* App Header */
+  .app-header {
+    height: 46px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .header-icon-btn {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    color: var(--text-primary);
+    border-radius: 50%;
+    transition: background 0.15s ease;
+  }
+
+  .header-icon-btn:active {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .header-title {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  /* Scrollable Feed */
+  .feed-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px 104px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: none;
+  }
+
+  .feed-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface-card);
+    border-radius: 24px;
+    padding: 18px 18px 16px;
+    border: 1px solid var(--border-subtle);
+    transition: transform 0.15s ease;
+  }
+
+  /* Community Banner Card */
+  .banner-card {
+    text-align: center;
+    padding: 20px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .banner-copy {
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    max-width: 280px;
+    margin: 0;
+  }
+
+  .btn-community {
+    width: 100%;
+    height: 48px;
+    border-radius: 16px;
+    background: var(--accent-coral);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+    transition: opacity 0.15s ease, transform 0.12s ease;
+  }
+
+  .btn-community:active {
+    transform: scale(0.98);
+    opacity: 0.92;
+  }
+
+  /* Prompt Input Card */
+  .prompt-card {
+    padding: 18px 18px 20px;
+    cursor: pointer;
+  }
+
+  .card-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .prompt-label {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    letter-spacing: -0.01em;
+  }
+
+  .icon-coral {
+    color: var(--accent-coral);
+  }
+
+  .speaker-btn {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    color: var(--text-secondary);
+    border-radius: 50%;
+    transition: color 0.15s ease, transform 0.15s ease;
+  }
+
+  .speaker-btn:active {
+    color: var(--text-primary);
+    transform: scale(0.92);
+  }
+
+  .speaker-btn.speaking {
+    color: var(--accent-coral);
+  }
+
+  .prompt-text-wrap {
+    text-align: center;
+    padding: 2px 6px 0;
+  }
+
+  .zh-text {
+    font-size: 17px;
+    line-height: 1.52;
+    color: var(--text-primary);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    margin: 0;
+  }
+
+  .prompt-card .zh-text {
+    font-size: 17.5px;
+    font-weight: 500;
+  }
+
+  .tap-hint {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text-tertiary);
+    font-weight: 500;
+    text-align: center;
+    user-select: none;
+  }
+
+  .pinyin-text {
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.48;
+    color: var(--pinyin-color);
+    font-style: italic;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .meaning-text {
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #DED7D2;
+    text-align: center;
+    padding: 0 6px;
+  }
+
+  /* Post Cards */
+  .post-card {
+    padding: 16px 18px 14px;
+  }
+
+  .post-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .author-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .avatar-matt {
+    background: linear-gradient(135deg, #6E6A66 0%, #3E3A38 55%, #C9BFA9 100%);
+  }
+
+  .avatar-owen {
+    background: linear-gradient(145deg, #B86B43 0%, #6A341C 55%, #2D160B 100%);
+  }
+
+  .author-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+
+  .post-body {
+    text-align: center;
+    cursor: pointer;
+    padding: 2px 2px 6px;
+  }
+
+  .post-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 2px;
+  }
+
+  .footer-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    padding: 4px 2px;
+  }
+
+  .action-btn:active {
+    opacity: 0.7;
+  }
+
+  .emoji-badge {
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  .footer-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-tertiary);
+    font-size: 12.5px;
+  }
+
+  .more-btn {
+    color: var(--text-secondary);
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Floating 5-Tab Bar */
+  .tab-bar-wrap {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 18px;
+    height: 62px;
+    border-radius: 31px;
+    background: rgba(36, 32, 31, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 5px;
+    align-items: center;
+    z-index: 20;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .tab-btn {
+    height: 100%;
+    border-radius: 26px;
+    display: grid;
+    place-items: center;
+    color: var(--text-secondary);
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+
+  .tab-btn.active {
+    background: var(--surface-tab-active);
+    color: var(--text-primary);
+  }
+
+  /* Dimmed Backdrop for Sheets / Picker */
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.56);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+    z-index: 30;
+  }
+
+  .backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Comments & Reactions Bottom Sheet */
+  .bottom-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 70%;
+    background: var(--surface-sheet);
+    border-radius: 32px 32px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 40;
+    padding-bottom: 18px;
+  }
+
+  .bottom-sheet.open {
+    transform: translateY(0);
+  }
+
+  .sheet-grabber {
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    margin: 12px auto 14px;
+    flex-shrink: 0;
+  }
+
+  .sheet-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+
+  .sheet-tab {
+    padding: 14px 10px 12px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    position: relative;
+  }
+
+  .sheet-tab.active {
+    color: var(--accent-coral);
+  }
+
+  .sheet-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    background: var(--accent-coral);
+    border-radius: 3px 3px 0 0;
+  }
+
+  .sheet-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 18px 12px;
+  }
+
+  .comment-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .comment-main {
+    flex: 1;
+    cursor: pointer;
+  }
+
+  .comment-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .comment-time {
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+
+  .comment-text {
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #EAE4E0;
+    margin: 0;
+  }
+
+  .comment-tap {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .comment-pinyin {
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--pinyin-color);
+    font-style: italic;
+  }
+
+  .comment-meaning {
+    margin-top: 5px;
+    font-size: 12.5px;
+    line-height: 1.42;
+    color: var(--text-secondary);
+  }
+
+  .sheet-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .comment-input {
+    flex: 1;
+    height: 44px;
+    border-radius: 14px;
+    border: none;
+    outline: none;
+    background: var(--surface-input);
+    padding: 0 14px;
+    font-size: 14.5px;
+    color: var(--text-primary);
+  }
+
+  .comment-input::placeholder {
+    color: var(--text-tertiary);
+  }
+
+  .send-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #332E2D;
+    color: var(--text-secondary);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .send-btn.ready {
+    background: var(--accent-coral);
+    color: #FFFFFF;
+  }
+
+  .empty-reactions {
+    text-align: center;
+    color: var(--text-tertiary);
+    font-size: 13.5px;
+    padding: 40px 16px;
+  }
+
+  /* Floating Emoji Reaction Dock (matches Screenshot 4) */
+  .reaction-dock {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 22px;
+    height: 62px;
+    border-radius: 31px;
+    background: rgba(34, 30, 29, 0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    z-index: 45;
+    transform: translateY(120px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  }
+
+  .reaction-dock.open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .emoji-circle {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 23px;
+    display: grid;
+    place-items: center;
+    transition: transform 0.14s ease, background 0.14s ease;
+  }
+
+  .emoji-circle:active {
+    transform: scale(1.16);
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .emoji-plus {
+    font-size: 24px;
+    color: var(--text-primary);
+    font-weight: 300;
+  }
+
+  /* Answer Composer Sheet */
+  .answer-sheet {
+    height: 52%;
+  }
+
+  .answer-textarea {
+    width: 100%;
+    flex: 1;
+    min-height: 110px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-input);
+    padding: 14px;
+    font-size: 15px;
+    line-height: 1.5;
+    resize: none;
+    outline: none;
+    color: var(--text-primary);
+  }
+
+  .answer-textarea::placeholder {
+    color: var(--text-tertiary);
+  }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    top: 104px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(245, 242, 240, 0.94);
+    color: #1B1717;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+  <div class="phone-frame" id="phone">
+    <div class="toast" id="toast"></div>
+
+    <!-- iOS Status Bar -->
+    <div class="status-bar">
+      <div class="status-left">
+        <span>06:43</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M21 3L3 10.5l7.5 3L13.5 21 21 3z" transform="rotate(-12 12 12)"/>
+        </svg>
+      </div>
+      <div class="status-right">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+          <rect x="0" y="7" width="3" height="4" rx="1"/>
+          <rect x="4.5" y="5" width="3" height="6" rx="1"/>
+          <rect x="9" y="2.5" width="3" height="8.5" rx="1"/>
+          <rect x="13.5" y="0" width="3" height="11" rx="1"/>
+        </svg>
+        <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M1.5 4.2a9.8 9.8 0 0113 0"/>
+          <path d="M4.2 7a6 6 0 017.6 0"/>
+          <circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+        <div class="battery-pill">89</div>
+      </div>
+    </div>
+
+    <!-- App Header -->
+    <header class="app-header">
+      <button class="header-icon-btn" id="historyBtn" aria-label="Prompt history">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+      </button>
+      <div class="header-title">Daily prompt</div>
+      <button class="header-icon-btn" id="friendsBtn" aria-label="Community members">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="9" cy="8.5" r="3.2"/>
+          <path d="M3 18.5c0-3 2.7-5 6-5s6 2 6 5v.5H3v-.5z"/>
+          <circle cx="16.5" cy="9.5" r="2.6"/>
+          <path d="M15.8 14.2c2.8.2 5.2 1.9 5.2 4.3v.5h-4.5v-.5c0-1.6-.3-3.1-.7-4.3z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Scrollable Feed -->
+    <main class="feed-scroll" id="feed"></main>
+
+    <!-- Floating Bottom 5-Tab Bar -->
+    <nav class="tab-bar-wrap" aria-label="Bottom Navigation">
+      <button class="tab-btn active" data-tab="home" aria-label="Home">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3L3 10.5v9.5a1 1 0 001 1h5.5v-6h5v6H20a1 1 0 001-1v-9.5L12 3z"/>
+        </svg>
+      </button>
+      <button class="tab-btn" data-tab="cards" aria-label="Flashcards">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+          <rect x="8" y="4" width="10" height="15" rx="2" transform="rotate(-14 13 11.5)"/>
+          <path d="M4 17l3.5-8.5"/>
+        </svg>
+      </button>
+      <button class="tab-btn" data-tab="search" aria-label="Search">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M20 20l-4-4"/>
+        </svg>
+      </button>
+      <button class="tab-btn" data-tab="reading" aria-label="Reading">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M4 5.5A2 2 0 016 3.5h5a2 2 0 012 2v13.8a.4.4 0 01-.63.33A5 5 0 009.5 18.5H6a2 2 0 01-2-2v-11zm10 0a2 2 0 012-2h2a2 2 0 012 2v11a2 2 0 01-2 2h-3.5a5 5 0 00-2.87 1.13.4.4 0 01-.63-.33V5.5z"/>
+        </svg>
+      </button>
+      <button class="tab-btn" data-tab="profile" aria-label="Profile">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="12" cy="8" r="3.6"/>
+          <path d="M5 20c0-3.5 3.1-5.8 7-5.8s7 2.3 7 5.8"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Backdrop -->
+    <div class="backdrop" id="backdrop"></div>
+
+    <!-- Comments / Reactions Bottom Sheet -->
+    <section class="bottom-sheet" id="commentsSheet" aria-label="Comments and reactions">
+      <div class="sheet-grabber"></div>
+      <div class="sheet-tabs">
+        <button class="sheet-tab" id="tabReactions">Reactions (0)</button>
+        <button class="sheet-tab active" id="tabComments">Comments (1)</button>
+      </div>
+      <div class="sheet-content" id="sheetContent"></div>
+      <div class="sheet-input-row" id="sheetInputRow">
+        <input type="text" class="comment-input" id="commentInput" placeholder="Add a comment" />
+        <button class="send-btn" id="sendCommentBtn" aria-label="Send comment">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19V5"/>
+            <path d="M6 11l6-6 6 6"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Answer Composer Sheet -->
+    <section class="bottom-sheet answer-sheet" id="answerSheet" aria-label="Type your answer">
+      <div class="sheet-grabber"></div>
+      <div style="padding: 0 18px 10px; font-size: 16px; font-weight: 600;">Type your answer</div>
+      <div style="padding: 0 18px; flex: 1; display: flex; flex-direction: column; gap: 12px;">
+        <div style="font-size: 13.5px; color: var(--text-secondary);">你最近买了什么？花了多少钱？</div>
+        <textarea class="answer-textarea" id="answerInput" placeholder="用中文写下你的回答..."></textarea>
+        <button class="btn-community" id="submitAnswerBtn" style="margin-top: auto;">Post Answer</button>
+      </div>
+    </section>
+
+    <!-- Floating Emoji Reaction Picker -->
+    <div class="reaction-dock" id="reactionDock" aria-label="Choose a reaction">
+      <button class="emoji-circle" data-emoji="❤️">❤️</button>
+      <button class="emoji-circle" data-emoji="👏">👏</button>
+      <button class="emoji-circle" data-emoji="💡">💡</button>
+      <button class="emoji-circle" data-emoji="😊">😊</button>
+      <button class="emoji-circle" data-emoji="🎉">🎉</button>
+      <button class="emoji-circle emoji-plus" id="emojiPlusBtn" aria-label="More emojis">+</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const promptData = {
+    zh: "你最近买了什么？花了多少钱？",
+    pinyin: "nǐ zuì jìn mǎi le shén me? huā le duō shao qián?",
+    meaning: "What did you buy recently? How much did you spend?",
+    step: 0 // 0 = hidden, 1 = pinyin, 2 = pinyin + meaning
+  };
+
+  const posts = [
+    {
+      id: "matt",
+      author: "matt",
+      avatarClass: "avatar-matt",
+      avatarText: "",
+      time: "17h ago",
+      zh: "我最近买了一杯咖啡。花了tmd三十多块钱",
+      pinyin: "wǒ zuì jìn mǎi le yī bēi kā fēi. huā le tmd sān shí duō kuài qián",
+      meaning: "I bought a cup of coffee recently. It cost me over thirty bucks, damn it.",
+      step: 0,
+      reactions: [{ emoji: "😱", author: "sarah" }],
+      reactionCount: 1,
+      comments: [
+        {
+          id: "c-matt-1",
+          author: "linwei",
+          avatarClass: "avatar-owen",
+          time: "12h ago",
+          zh: "咖啡确实越来越贵了。",
+          pinyin: "kā fēi què shí yuè lái yuè guì le.",
+          meaning: "Coffee really is getting more and more expensive.",
+          step: 0
+        }
+      ]
+    },
+    {
+      id: "owen",
+      author: "owenmurphy2022",
+      avatarClass: "avatar-owen",
+      avatarText: "",
+      time: "22h ago",
+      zh: "我最近买了一个帽子，这个帽子很特别，他两边是盖住你的耳朵是棉花，也带着一个口罩，就是一根棉花的锯子而制作的口罩，感觉特别的好，特别的暖和",
+      pinyin: "wǒ zuì jìn mǎi le yī gè mào zi, zhè gè mào zi hěn tè bié, tā liǎng biān shì gài zhù nǐ de ěr duo shì mián hua, yě dài zhuó yī gè kǒu zhào, jiù shì yī gēn mián hua de jù zi ér zhì zuò de kǒu zhào, gǎn jué tè bié de hǎo, tè bié de nuǎn huo",
+      meaning: "I recently bought a hat. It's very special—both sides have cotton flaps to cover your ears, and it also comes with a cotton mask attached. It feels really great and very warm.",
+      step: 0,
+      reactions: [],
+      reactionCount: 0,
+      comments: [
+        {
+          id: "c-owen-1",
+          author: "owenmurphy2022",
+          avatarClass: "avatar-owen",
+          time: "22h ago",
+          zh: "纠正后：我最近买了一顶帽子，这个帽子很特别。两边是可以盖住耳朵的棉料，还连着一个口罩，口罩也是棉做的，戴着特别舒服、特别暖和。",
+          pinyin: "jiū zhèng hòu: wǒ zuì jìn mǎi le yī dǐng mào zi, zhè gè mào zi hěn tè bié. liǎng biān shì kě yǐ gài zhù ěr duo de mián liào, hái lián zhe yī gè kǒu zhào, kǒu zhào yě shì mián zuò de, dài zhe tè bié shū fu, tè bié nuǎn huo.",
+          meaning: "Corrected: I recently bought a hat that is very special. The sides are made of cotton material that covers the ears, and it's also attached to a cotton mask. It's super comfortable and warm to wear.",
+          step: 0
+        }
+      ]
+    }
+  ];
+
+  let activePostId = null;
+  let activeSheetTab = "comments"; // "reactions" | "comments"
+  let reactionTargetId = null;
+  let toastTimer = null;
+
+  const feedEl = document.getElementById("feed");
+  const backdrop = document.getElementById("backdrop");
+  const commentsSheet = document.getElementById("commentsSheet");
+  const answerSheet = document.getElementById("answerSheet");
+  const reactionDock = document.getElementById("reactionDock");
+  const tabReactions = document.getElementById("tabReactions");
+  const tabComments = document.getElementById("tabComments");
+  const sheetContent = document.getElementById("sheetContent");
+  const sheetInputRow = document.getElementById("sheetInputRow");
+  const commentInput = document.getElementById("commentInput");
+  const sendCommentBtn = document.getElementById("sendCommentBtn");
+  const answerInput = document.getElementById("answerInput");
+  const toastEl = document.getElementById("toast");
+
+  const icons = {
+    speaker: `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.6 5.6a9 9 0 010 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+    editList: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 11h7M4 16h5"/><path d="M14 19l5.5-5.5 1.8 1.8L15.8 20.8 13 21l1-2z" fill="currentColor" stroke="none"/></svg>`,
+    comment: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 5h16v12H9l-5 4V5z"/></svg>`,
+    smilePlus: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21a9 9 0 118.4-12.2"/><path d="M8.5 14.5a4.5 4.5 0 006.8 0"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M19 14v6M16 17h6"/></svg>`,
+    dots: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`
+  };
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+  }
+
+  function speakText(text, btn) {
+    if (btn) {
+      btn.classList.add("speaking");
+      setTimeout(() => btn.classList.remove("speaking"), 750);
+    }
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "zh-CN";
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+  }
+
+  function escapeHTML(str) {
+    return str.replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function renderRevealBlock(item) {
+    if (item.step === 0) {
+      return `<div class="tap-hint">Tap for pinyin</div>`;
+    }
+    if (item.step === 1) {
+      return `
+        <div class="pinyin-text">${escapeHTML(item.pinyin)}</div>
+        <div class="tap-hint">Tap for meaning</div>
+      `;
+    }
+    return `
+      <div class="pinyin-text">${escapeHTML(item.pinyin)}</div>
+      <div class="meaning-text">${escapeHTML(item.meaning)}</div>
+    `;
+  }
+
+  function renderFeed() {
+    const bannerHTML = `
+      <section class="card banner-card">
+        <p class="banner-copy">Share and see 60+ other Chinese learners' responses to today's daily prompt.</p>
+        <button class="btn-community" id="viewCommunityBtn">View Community</button>
+      </section>
+    `;
+
+    const promptHTML = `
+      <section class="card prompt-card" id="promptCard">
+        <div class="card-top-row">
+          <button class="header-icon-btn icon-coral" id="openAnswerBtn" aria-label="Type your answer" style="width:28px;height:28px;">
+            ${icons.editList}
+          </button>
+          <span class="prompt-label" id="openAnswerLabel">Type your answer</span>
+          <button class="speaker-btn" id="speakPromptBtn" aria-label="Play prompt audio">
+            ${icons.speaker}
+          </button>
+        </div>
+        <div class="prompt-text-wrap" id="promptRevealArea">
+          <p class="zh-text">${escapeHTML(promptData.zh)}</p>
+          ${renderRevealBlock(promptData)}
+        </div>
+      </section>
+    `;
+
+    const postsHTML = posts.map(post => {
+      const topReaction = post.reactions.length > 0 ? post.reactions[0].emoji : null;
+      const reactionBtnInner = topReaction
+        ? `<span class="emoji-badge">${topReaction}</span><span>${post.reactionCount}</span>`
+        : `${icons.smilePlus}<span>${post.reactionCount}</span>`;
+
+      return `
+        <article class="card post-card" data-post-id="${post.id}">
+          <div class="post-header">
+            <div class="author-row">
+              <div class="avatar ${post.avatarClass}"></div>
+              <span class="author-name">${escapeHTML(post.author)}</span>
+            </div>
+            <button class="speaker-btn" data-speak-post="${post.id}" aria-label="Play audio">
+              ${icons.speaker}
+            </button>
+          </div>
+          <div class="post-body" data-toggle-post="${post.id}">
+            <p class="zh-text">${escapeHTML(post.zh)}</p>
+            ${renderRevealBlock(post)}
+          </div>
+          <div class="post-footer">
+            <div class="footer-left">
+              <button class="action-btn" data-open-reaction="${post.id}" aria-label="React">
+                ${reactionBtnInner}
+              </button>
+              <button class="action-btn" data-open-comments="${post.id}" aria-label="Comments">
+                ${icons.comment}
+                <span>${post.comments.length}</span>
+              </button>
+            </div>
+            <div class="footer-right">
+              <span>${post.time}</span>
+              <button class="more-btn" data-more="${post.id}" aria-label="More options">${icons.dots}</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    feedEl.innerHTML = bannerHTML + promptHTML + postsHTML;
+    bindFeedEvents();
+  }
+
+  function bindFeedEvents() {
+    document.getElementById("viewCommunityBtn").addEventListener("click", () => {
+      showToast("Showing 60+ community responses");
+    });
+
+    document.getElementById("openAnswerBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openAnswerSheet();
+    });
+    document.getElementById("openAnswerLabel").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openAnswerSheet();
+    });
+
+    document.getElementById("speakPromptBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakText(promptData.zh, e.currentTarget);
+    });
+
+    document.getElementById("promptRevealArea").addEventListener("click", () => {
+      promptData.step = (promptData.step + 1) % 3;
+      renderFeed();
+    });
+
+    feedEl.querySelectorAll("[data-speak-post]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const post = posts.find(p => p.id === btn.dataset.speakPost);
+        if (post) speakText(post.zh, btn);
+      });
+    });
+
+    feedEl.querySelectorAll("[data-toggle-post]").forEach(el => {
+      el.addEventListener("click", () => {
+        const post = posts.find(p => p.id === el.dataset.togglePost);
+        if (!post) return;
+        post.step = (post.step + 1) % 3;
+        renderFeed();
+      });
+    });
+
+    feedEl.querySelectorAll("[data-open-comments]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openCommentsSheet(btn.dataset.openComments, "comments");
+      });
+    });
+
+    feedEl.querySelectorAll("[data-open-reaction]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openReactionDock(btn.dataset.openReaction);
+      });
+    });
+
+    feedEl.querySelectorAll("[data-more]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showToast("More options");
+      });
+    });
+  }
+
+  function closeAllOverlays() {
+    backdrop.classList.remove("open");
+    commentsSheet.classList.remove("open");
+    answerSheet.classList.remove("open");
+    reactionDock.classList.remove("open");
+    reactionTargetId = null;
+  }
+
+  function openReactionDock(postId) {
+    closeAllOverlays();
+    reactionTargetId = postId;
+    backdrop.classList.add("open");
+    reactionDock.classList.add("open");
+  }
+
+  function openAnswerSheet() {
+    closeAllOverlays();
+    backdrop.classList.add("open");
+    answerSheet.classList.add("open");
+    setTimeout(() => answerInput.focus(), 200);
+  }
+
+  function openCommentsSheet(postId, tab = "comments") {
+    closeAllOverlays();
+    activePostId = postId;
+    activeSheetTab = tab;
+    renderCommentsSheet();
+    backdrop.classList.add("open");
+    commentsSheet.classList.add("open");
+  }
+
+  function renderCommentsSheet() {
+    const post = posts.find(p => p.id === activePostId);
+    if (!post) return;
+
+    tabReactions.textContent = `Reactions (${post.reactionCount})`;
+    tabComments.textContent = `Comments (${post.comments.length})`;
+    tabReactions.classList.toggle("active", activeSheetTab === "reactions");
+    tabComments.classList.toggle("active", activeSheetTab === "comments");
+    sheetInputRow.style.display = activeSheetTab === "comments" ? "flex" : "none";
+
+    if (activeSheetTab === "reactions") {
+      if (post.reactions.length === 0) {
+        sheetContent.innerHTML = `<div class="empty-reactions">No reactions yet</div>`;
+      } else {
+        sheetContent.innerHTML = post.reactions.map(r => `
+          <div class="comment-item" style="align-items:center;">
+            <span style="font-size:24px;">${r.emoji}</span>
+            <span class="author-name">${escapeHTML(r.author)}</span>
+          </div>
+        `).join("");
+      }
+      return;
+    }
+
+    if (post.comments.length === 0) {
+      sheetContent.innerHTML = `<div class="empty-reactions">No comments yet</div>`;
+      return;
+    }
+
+    sheetContent.innerHTML = post.comments.map(c => `
+      <div class="comment-item">
+        <div class="avatar ${c.avatarClass}"></div>
+        <div class="comment-main" data-comment-id="${c.id}">
+          <div class="comment-meta">
+            <span class="author-name">${escapeHTML(c.author)}</span>
+            <span class="comment-time">${c.time}</span>
+          </div>
+          <p class="comment-text">${escapeHTML(c.zh)}</p>
+          ${c.step === 0 ? `<div class="comment-tap">Tap for pinyin</div>` : ""}
+          ${c.step >= 1 ? `<div class="comment-pinyin">${escapeHTML(c.pinyin)}</div>` : ""}
+          ${c.step === 1 ? `<div class="comment-tap">Tap for meaning</div>` : ""}
+          ${c.step >= 2 ? `<div class="comment-meaning">${escapeHTML(c.meaning)}</div>` : ""}
+        </div>
+      </div>
+    `).join("");
+
+    sheetContent.querySelectorAll("[data-comment-id]").forEach(el => {
+      el.addEventListener("click", () => {
+        const cm = post.comments.find(x => x.id === el.dataset.commentId);
+        if (!cm) return;
+        cm.step = (cm.step + 1) % 3;
+        renderCommentsSheet();
+      });
+    });
+  }
+
+  // Event wiring for overlays
+  backdrop.addEventListener("click", closeAllOverlays);
+
+  tabReactions.addEventListener("click", () => {
+    activeSheetTab = "reactions";
+    renderCommentsSheet();
+  });
+
+  tabComments.addEventListener("click", () => {
+    activeSheetTab = "comments";
+    renderCommentsSheet();
+  });
+
+  commentInput.addEventListener("input", () => {
+    sendCommentBtn.classList.toggle("ready", commentInput.value.trim().length > 0);
+  });
+
+  function submitComment() {
+    const text = commentInput.value.trim();
+    if (!text || !activePostId) return;
+    const post = posts.find(p => p.id === activePostId);
+    if (!post) return;
+    post.comments.push({
+      id: "c-" + Date.now(),
+      author: "owenmurphy2022",
+      avatarClass: "avatar-owen",
+      time: "just now",
+      zh: text,
+      pinyin: "—",
+      meaning: "User comment",
+      step: 0
+    });
+    commentInput.value = "";
+    sendCommentBtn.classList.remove("ready");
+    renderCommentsSheet();
+    renderFeed();
+  }
+
+  sendCommentBtn.addEventListener("click", submitComment);
+  commentInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") submitComment();
+  });
+
+  document.getElementById("submitAnswerBtn").addEventListener("click", () => {
+    const text = answerInput.value.trim();
+    if (!text) return;
+    posts.unshift({
+      id: "p-" + Date.now(),
+      author: "owenmurphy2022",
+      avatarClass: "avatar-owen",
+      avatarText: "",
+      time: "just now",
+      zh: text,
+      pinyin: "—",
+      meaning: "Your response to today's prompt",
+      step: 0,
+      reactions: [],
+      reactionCount: 0,
+      comments: []
+    });
+    answerInput.value = "";
+    closeAllOverlays();
+    renderFeed();
+    showToast("Response posted");
+  });
+
+  reactionDock.querySelectorAll("[data-emoji]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const post = posts.find(p => p.id === reactionTargetId);
+      if (post) {
+        const emoji = btn.dataset.emoji;
+        post.reactions.unshift({ emoji, author: "owenmurphy2022" });
+        post.reactionCount += 1;
+        renderFeed();
+        showToast(`Reacted with ${emoji}`);
+      }
+      closeAllOverlays();
+    });
+  });
+
+  document.getElementById("emojiPlusBtn").addEventListener("click", () => {
+    closeAllOverlays();
+    showToast("More emojis");
+  });
+
+  document.getElementById("historyBtn").addEventListener("click", () => {
+    showToast("Past daily prompts");
+  });
+
+  document.getElementById("friendsBtn").addEventListener("click", () => {
+    showToast("60+ learners active today");
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
+
+  renderFeed();
+})();
+</script>
+</body>
+</html>

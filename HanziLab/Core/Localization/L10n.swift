@@ -119,6 +119,38 @@ enum L10n {
         static let errorTitle: LocalizedStringKey = "learn.error.title"
         static let dismiss: LocalizedStringKey = "learn.dismiss"
     }
+
+    enum DailyPrompt {
+        static let title: LocalizedStringKey = "dailyPrompt.title"
+        static let history: LocalizedStringKey = "dailyPrompt.history"
+        static let members: LocalizedStringKey = "dailyPrompt.members"
+        static let banner: LocalizedStringKey = "dailyPrompt.banner"
+        static let viewCommunity: LocalizedStringKey = "dailyPrompt.viewCommunity"
+        static let typeAnswer: LocalizedStringKey = "dailyPrompt.typeAnswer"
+        static let playAudio: LocalizedStringKey = "dailyPrompt.playAudio"
+        static let reactions: LocalizedStringKey = "dailyPrompt.reactions"
+        static let comments: LocalizedStringKey = "dailyPrompt.comments"
+        static let reaction: LocalizedStringKey = "dailyPrompt.reaction"
+        static let noReactions: LocalizedStringKey = "dailyPrompt.noReactions"
+        static let noComments: LocalizedStringKey = "dailyPrompt.noComments"
+        static let addComment: LocalizedStringKey = "dailyPrompt.addComment"
+        static let sendComment: LocalizedStringKey = "dailyPrompt.sendComment"
+        static let postAnswer: LocalizedStringKey = "dailyPrompt.postAnswer"
+        static let answerPlaceholder: LocalizedStringKey = "dailyPrompt.answerPlaceholder"
+        static let postUnavailable: LocalizedStringKey = "dailyPrompt.postUnavailable"
+        static let justNow: LocalizedStringKey = "dailyPrompt.justNow"
+        static let moreOptions: LocalizedStringKey = "dailyPrompt.moreOptions"
+        static let moreEmojis: LocalizedStringKey = "dailyPrompt.moreEmojis"
+        static let dismiss: LocalizedStringKey = "dailyPrompt.dismiss"
+        static let historyTitle: LocalizedStringKey = "dailyPrompt.history.title"
+        static let historyMessage: LocalizedStringKey = "dailyPrompt.history.message"
+        static let communityTitle: LocalizedStringKey = "dailyPrompt.community.title"
+        static let communityMessage: LocalizedStringKey = "dailyPrompt.community.message"
+        static let membersTitle: LocalizedStringKey = "dailyPrompt.members.title"
+        static let membersMessage: LocalizedStringKey = "dailyPrompt.members.message"
+        static let moreTitle: LocalizedStringKey = "dailyPrompt.more.title"
+        static let moreMessage: LocalizedStringKey = "dailyPrompt.more.message"
+    }
     
     enum Streak {
         static let title: LocalizedStringKey = "streak.title"

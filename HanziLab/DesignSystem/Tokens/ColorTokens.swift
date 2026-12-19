@@ -6,6 +6,10 @@ enum ColorTokens {
     static let bgCanvas = Color(light: "#F7F5F2", dark: "#1B1717")
     /// 一级卡片背景（截图中的 Streak / Review 等卡片）
     static let surfaceCard = Color(light: "#FFFFFF", dark: "#2C2827")
+    /// 卡片内部柔和底色
+    static let surfaceInset = Color(light: "#F1EDE7", dark: "#221E1D")
+    /// 浮层与交互悬停底色
+    static let surfaceElevated = Color(light: "#ECE7E0", dark: "#363130")
     /// 卡片内部柔和描边
     static let borderSubtle = Color(light: "#E6E0DA", dark: "#463F3E")
     /// 底部导航栏背景
@@ -36,6 +40,12 @@ enum ColorTokens {
     static let accentReading = Color(light: "#B3464E", dark: "#C24E56")
     /// Preferences（青黛蓝绿）
     static let accentPreferences = Color(light: "#387F87", dark: "#458F97")
+
+    // MARK: - Learn Rating Actions
+    static let ratingStill = Color(hex: "#C93A35")
+    static let ratingAlmost = Color(light: "#F0AD2E", dark: "#F5B73B")
+    static let ratingLearned = Color(hex: "#2D8056")
+    static let ratingAlmostForeground = Color(hex: "#1C1917")
     
     // MARK: - Appearance Sheet Tokens
     /// 未选中主题按钮底色（暖白纸感）

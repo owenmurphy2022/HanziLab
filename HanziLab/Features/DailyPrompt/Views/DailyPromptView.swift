@@ -6,7 +6,6 @@ struct DailyPromptView: View {
     @State private var viewModel = DailyPromptViewModel()
     @State private var speechPlayer = LearnSpeechPlayer()
     @State private var activeSheet: DailyPromptSheet?
-    @State private var reactionTargetID: String?
 
     var body: some View {
         NavigationStack {
@@ -56,11 +55,8 @@ struct DailyPromptView: View {
                                             useTraditional: preferences.useTraditionalCharacters
                                         )
                                     },
-                                    onReact: {
-                                        reactionTargetID = post.id;
-                                        withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) {
-                                            reactionTargetID = post.id
-                                        }
+                                    onReact: { emoji in
+                                        viewModel.addReaction(emoji, to: post.id)
                                     },
                                     onComments: { activeSheet = .conversation(postID: post.id) },
                                     onMore: viewModel.showMoreNotice
@@ -76,11 +72,6 @@ struct DailyPromptView: View {
                     .scrollIndicators(.hidden)
                 }
 
-                if let reactionTargetID {
-                    reactionPicker(for: reactionTargetID)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                        .zIndex(1)
-                }
             }
             .toolbar(.hidden, for: .navigationBar)
             .onAppear(perform: viewModel.loadIfNeeded)
@@ -133,61 +124,6 @@ struct DailyPromptView: View {
         }
         .padding(.horizontal, SpacingTokens.md)
         .padding(.vertical, SpacingTokens.xs)
-    }
-
-    // reactionPicker 方法
-    private func reactionPicker(for postID: String) -> some View {
-        ZStack(alignment: .bottom) {
-            ColorTokens.overlayScrim
-                .ignoresSafeArea()
-                .onTapGesture {
-                    withAnimation(.easeOut(duration: 0.18)) {
-                        reactionTargetID = nil
-                    }
-                }
-                .accessibilityLabel(L10n.DailyPrompt.dismiss)
-
-            HStack(spacing: SpacingTokens.xs) {
-                ForEach(["❤️", "👏", "💡", "😊", "🎉"], id: \.self) { emoji in
-                    Button {
-                        viewModel.addReaction(emoji, to: postID)
-                        withAnimation(.easeOut(duration: 0.18)) {
-                            reactionTargetID = nil
-                        }
-                    } label: {
-                        Text(emoji)
-                            .font(TypographyTokens.sectionTitle)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: SpacingTokens.xxl + SpacingTokens.xl)
-                            .background(ColorTokens.surfaceElevated, in: Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(emoji)
-                }
-
-                Button {
-                    reactionTargetID = nil
-                    viewModel.showMoreNotice()
-                } label: {
-                    Image(systemName: "plus")
-                        .font(TypographyTokens.sectionTitle)
-                        .foregroundStyle(ColorTokens.textPrimary)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: SpacingTokens.xxl + SpacingTokens.xl)
-                        .background(ColorTokens.surfaceElevated, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.DailyPrompt.moreEmojis)
-            }
-            .padding(.horizontal, SpacingTokens.sm)
-            .padding(.vertical, SpacingTokens.xs)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay {
-                Capsule().stroke(ColorTokens.borderSubtle, lineWidth: 1)
-            }
-            .padding(.horizontal, SpacingTokens.md)
-            .padding(.bottom, SpacingTokens.md)
-        }
     }
 
     @ViewBuilder

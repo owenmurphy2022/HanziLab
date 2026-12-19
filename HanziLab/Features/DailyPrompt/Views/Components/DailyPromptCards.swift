@@ -102,9 +102,11 @@ struct DailyPromptPostCard: View {
     let usesChinese: Bool
     let onReveal: () -> Void
     let onSpeak: () -> Void
-    let onReact: () -> Void
+    let onReact: (String) -> Void
     let onComments: () -> Void
     let onMore: () -> Void
+
+    @State private var isReactionPickerPresented = false
 
     var body: some View {
         VStack(spacing: SpacingTokens.sm) {
@@ -152,7 +154,9 @@ struct DailyPromptPostCard: View {
             .buttonStyle(.plain)
 
             HStack(spacing: SpacingTokens.md) {
-                Button(action: onReact) {
+                Button {
+                    isReactionPickerPresented = true
+                } label: {
                     HStack(spacing: SpacingTokens.xxs) {
                         if let reaction = post.reactions.first {
                             Text(reaction.emoji)
@@ -171,6 +175,23 @@ struct DailyPromptPostCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L10n.DailyPrompt.reaction)
+                .popover(
+                    isPresented: $isReactionPickerPresented,
+                    attachmentAnchor: .rect(.bounds),
+                    arrowEdge: .bottom
+                ) {
+                    DailyPromptReactionPicker(
+                        onSelect: { emoji in
+                            isReactionPickerPresented = false
+                            onReact(emoji)
+                        },
+                        onMore: {
+                            isReactionPickerPresented = false
+                            onMore()
+                        }
+                    )
+                    .presentationCompactAdaptation(.popover)
+                }
 
                 Button(action: onComments) {
                     Label("\(post.commentCount)", systemImage: "bubble.right")
@@ -207,6 +228,46 @@ struct DailyPromptPostCard: View {
                 .font(TypographyTokens.caption)
                 .foregroundStyle(ColorTokens.textTertiary)
         }
+    }
+}
+
+private struct DailyPromptReactionPicker: View {
+    let onSelect: (String) -> Void
+    let onMore: () -> Void
+
+    var body: some View {
+        HStack(spacing: SpacingTokens.xs) {
+            ForEach(["❤️", "👏", "💡", "😊", "🎉"], id: \.self) { emoji in
+                Button {
+                    onSelect(emoji)
+                } label: {
+                    Text(emoji)
+                        .font(TypographyTokens.sectionTitle)
+                        .frame(width: SpacingTokens.xxl + SpacingTokens.xs, height: SpacingTokens.xxl + SpacingTokens.xs)
+                        .background(ColorTokens.surfaceElevated, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(emoji)
+            }
+
+            Button(action: onMore) {
+                Image(systemName: "plus")
+                    .font(TypographyTokens.sectionTitle)
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .frame(width: SpacingTokens.xxl + SpacingTokens.xs, height: SpacingTokens.xxl + SpacingTokens.xs)
+                    .background(ColorTokens.surfaceElevated, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.DailyPrompt.moreEmojis)
+        }
+        .padding(.horizontal, SpacingTokens.sm)
+        .padding(.vertical, SpacingTokens.xs)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay {
+            Capsule().stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        }
+        .padding(.horizontal, SpacingTokens.xs)
+        .padding(.vertical, SpacingTokens.xxs)
     }
 }
 

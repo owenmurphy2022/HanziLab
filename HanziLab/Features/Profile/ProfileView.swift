@@ -66,7 +66,7 @@ struct ProfileView: View {
                                 .font(.system(size: 20, weight: .semibold))
                                 .foregroundStyle(ColorTokens.textOnAccent)
                         } action: {
-                            // 后续跳转 Daily Reading Challenge
+                            router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.reading)
                         }
 
                         ActionFeatureCard(
@@ -97,6 +97,9 @@ struct ProfileView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: ProfileRoute.self) { route in
                 switch route {
+                case .reading:
+                    ReadingView()
+                        .toolbar(.hidden, for: .navigationBar)
                 case .streakHistory:
                     StreakHistoryView {
                         router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.settings)

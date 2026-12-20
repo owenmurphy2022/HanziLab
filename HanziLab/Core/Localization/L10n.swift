@@ -120,6 +120,33 @@ enum L10n {
         static let dismiss: LocalizedStringKey = "learn.dismiss"
     }
 
+    enum Reading {
+        static let title: LocalizedStringKey = "reading.title"
+        static let story: LocalizedStringKey = "reading.story"
+        static let back: LocalizedStringKey = "reading.back"
+        static let stories: LocalizedStringKey = "reading.tab.stories"
+        static let sentences: LocalizedStringKey = "reading.tab.sentences"
+        static let today: LocalizedStringKey = "reading.date.today"
+        static let readStatus: LocalizedStringKey = "reading.status.read"
+        static let unreadStatus: LocalizedStringKey = "reading.status.unread"
+        static let hsk: LocalizedStringKey = "reading.meta.hsk"
+        static let recommended: LocalizedStringKey = "reading.meta.recommended"
+        static let about: LocalizedStringKey = "reading.meta.about"
+        static let minutes: LocalizedStringKey = "reading.meta.minutes"
+        static let newWords: LocalizedStringKey = "reading.meta.newWords"
+        static let wordCountUnit: LocalizedStringKey = "reading.meta.wordCountUnit"
+        static let tapCharacters: LocalizedStringKey = "reading.tapCharacters"
+        static let learningWords: LocalizedStringKey = "reading.learningWords"
+        static let addToVocabulary: LocalizedStringKey = "reading.vocabulary.add"
+        static let removeFromVocabulary: LocalizedStringKey = "reading.vocabulary.remove"
+        static let sentencePinyinPrompt: LocalizedStringKey = "reading.sentence.pinyinPrompt"
+        static let sentenceTranslationPrompt: LocalizedStringKey = "reading.sentence.translationPrompt"
+        static let structureTitle: LocalizedStringKey = "reading.sentence.structureTitle"
+        static let read: LocalizedStringKey = "reading.read"
+        static let readAloud: LocalizedStringKey = "reading.readAloud"
+        static let errorTitle: LocalizedStringKey = "reading.error.title"
+    }
+
     enum DailyPrompt {
         static let title: LocalizedStringKey = "dailyPrompt.title"
         static let history: LocalizedStringKey = "dailyPrompt.history"

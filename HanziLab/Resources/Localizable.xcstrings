@@ -2790,18 +2790,18 @@
         }
       }
     },
-    "tab.review" : {
+    "tab.reading" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review"
+            "value" : "Reading"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "复习"
+            "value" : "阅读"
           }
         }
       }

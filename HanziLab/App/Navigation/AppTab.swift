@@ -10,7 +10,7 @@ import SwiftUI
 enum AppTab: String, CaseIterable, Identifiable, Hashable {
     case home
     case learn
-    case review
+    case reading
     case me
 
     var id: String { rawValue }
@@ -19,7 +19,7 @@ enum AppTab: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .home: return L10n.Tab.home
         case .learn: return L10n.Tab.learn
-        case .review: return L10n.Tab.review
+        case .reading: return L10n.Tab.reading
         case .me: return L10n.Tab.me
         }
     }
@@ -28,7 +28,7 @@ enum AppTab: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .home: return "house"
         case .learn: return "book"
-        case .review: return "clock.arrow.circlepath"
+        case .reading: return "text.book.closed"
         case .me: return "person"
         }
     }
@@ -37,7 +37,7 @@ enum AppTab: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .home: return "house.fill"
         case .learn: return "book.fill"
-        case .review: return "clock.arrow.circlepath"
+        case .reading: return "text.book.closed.fill"
         case .me: return "person.fill"
         }
     }

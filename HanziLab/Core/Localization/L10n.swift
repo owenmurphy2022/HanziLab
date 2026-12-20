@@ -73,7 +73,7 @@ enum L10n {
     enum Tab {
         static let home: LocalizedStringKey = "tab.home"
         static let learn: LocalizedStringKey = "tab.learn"
-        static let review: LocalizedStringKey = "tab.review"
+        static let reading: LocalizedStringKey = "tab.reading"
         static let me: LocalizedStringKey = "tab.me"
     }
 

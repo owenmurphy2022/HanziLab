@@ -22,8 +22,8 @@ struct MainTabView: View {
                 .tag(AppTab.learn)
                 .toolbar(.hidden, for: .tabBar)
 
-            ReviewView()
-                .tag(AppTab.review)
+            ReadingView()
+                .tag(AppTab.reading)
                 .toolbar(.hidden, for: .tabBar)
 
             ProfileView()

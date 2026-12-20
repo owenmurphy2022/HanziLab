@@ -34,6 +34,14 @@ HanziLab/
   - Features/Learn/Views/Components/LearnSpeechPlayer.swift
   - Features/Profile/ProfileSettingsSheet.swift
   - Features/Profile/ProfileView.swift
+  - Features/Reading/Data/ReadingRepository.swift
+  - Features/Reading/Models/ReadingModels.swift
+  - Features/Reading/ViewModels/ReadingViewModel.swift
+  - Features/Reading/Views/Components/ReadingComponents.swift
+  - Features/Reading/Views/Components/ReadingSentenceCard.swift
+  - Features/Reading/Views/Components/ReadingStoryCard.swift
+  - Features/Reading/Views/Components/ReadingStoryDetailView.swift
+  - Features/Reading/Views/ReadingView.swift
   - Features/Review/ReviewView.swift
   - Features/Settings/SettingsView.swift
   - Features/Streak/Data/StreakRepository.swift
@@ -133,8 +141,8 @@ struct MainTabView: View {
                 .tag(AppTab.learn)
                 .toolbar(.hidden, for: .tabBar)
 
-            ReviewView()
-                .tag(AppTab.review)
+            ReadingView()
+                .tag(AppTab.reading)
                 .toolbar(.hidden, for: .tabBar)
 
             ProfileView()
@@ -213,6 +221,7 @@ import Observation
 import SwiftUI
 
 enum ProfileRoute: Hashable {
+    case reading
     case streakHistory
     case settings
 }
@@ -259,7 +268,7 @@ import SwiftUI
 enum AppTab: String, CaseIterable, Identifiable, Hashable {
     case home
     case learn
-    case review
+    case reading
     case me
 
     var id: String { rawValue }
@@ -268,7 +277,7 @@ enum AppTab: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .home: return L10n.Tab.home
         case .learn: return L10n.Tab.learn
-        case .review: return L10n.Tab.review
+        case .reading: return L10n.Tab.reading
         case .me: return L10n.Tab.me
         }
     }
@@ -277,7 +286,7 @@ enum AppTab: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .home: return "house"
         case .learn: return "book"
-        case .review: return "clock.arrow.circlepath"
+        case .reading: return "text.book.closed"
         case .me: return "person"
         }
     }
@@ -286,7 +295,7 @@ enum AppTab: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .home: return "house.fill"
         case .learn: return "book.fill"
-        case .review: return "clock.arrow.circlepath"
+        case .reading: return "text.book.closed.fill"
         case .me: return "person.fill"
         }
     }
@@ -375,7 +384,7 @@ enum L10n {
     enum Tab {
         static let home: LocalizedStringKey = "tab.home"
         static let learn: LocalizedStringKey = "tab.learn"
-        static let review: LocalizedStringKey = "tab.review"
+        static let reading: LocalizedStringKey = "tab.reading"
         static let me: LocalizedStringKey = "tab.me"
     }
 
@@ -420,6 +429,33 @@ enum L10n {
         static let startAgain: LocalizedStringKey = "learn.finished.startAgain"
         static let errorTitle: LocalizedStringKey = "learn.error.title"
         static let dismiss: LocalizedStringKey = "learn.dismiss"
+    }
+
+    enum Reading {
+        static let title: LocalizedStringKey = "reading.title"
+        static let story: LocalizedStringKey = "reading.story"
+        static let back: LocalizedStringKey = "reading.back"
+        static let stories: LocalizedStringKey = "reading.tab.stories"
+        static let sentences: LocalizedStringKey = "reading.tab.sentences"
+        static let today: LocalizedStringKey = "reading.date.today"
+        static let readStatus: LocalizedStringKey = "reading.status.read"
+        static let unreadStatus: LocalizedStringKey = "reading.status.unread"
+        static let hsk: LocalizedStringKey = "reading.meta.hsk"
+        static let recommended: LocalizedStringKey = "reading.meta.recommended"
+        static let about: LocalizedStringKey = "reading.meta.about"
+        static let minutes: LocalizedStringKey = "reading.meta.minutes"
+        static let newWords: LocalizedStringKey = "reading.meta.newWords"
+        static let wordCountUnit: LocalizedStringKey = "reading.meta.wordCountUnit"
+        static let tapCharacters: LocalizedStringKey = "reading.tapCharacters"
+        static let learningWords: LocalizedStringKey = "reading.learningWords"
+        static let addToVocabulary: LocalizedStringKey = "reading.vocabulary.add"
+        static let removeFromVocabulary: LocalizedStringKey = "reading.vocabulary.remove"
+        static let sentencePinyinPrompt: LocalizedStringKey = "reading.sentence.pinyinPrompt"
+        static let sentenceTranslationPrompt: LocalizedStringKey = "reading.sentence.translationPrompt"
+        static let structureTitle: LocalizedStringKey = "reading.sentence.structureTitle"
+        static let read: LocalizedStringKey = "reading.read"
+        static let readAloud: LocalizedStringKey = "reading.readAloud"
+        static let errorTitle: LocalizedStringKey = "reading.error.title"
     }
 
     enum DailyPrompt {
@@ -916,6 +952,15 @@ enum TypographyTokens {
     static let learnPinyin = Font.system(.title3, design: .rounded).weight(.semibold)
     static let learnPreview = Font.system(.callout, design: .serif)
     static let learnExample = Font.system(.body, design: .serif)
+
+    static let readingStoryTitle = Font.system(.title3, design: .default).weight(.bold)
+    static let readingEnglishSubtitle = Font.system(.caption, design: .default).weight(.semibold)
+    static let readingMeta = Font.system(.caption, design: .default).weight(.semibold)
+    static let readingBodySize: CGFloat = 18
+    static let readingSentenceSize: CGFloat = 17
+    static let readingWordSize: CGFloat = 16
+    static let readingPinyin = Font.system(.subheadline, design: .rounded).weight(.medium)
+    static let readingStructure = Font.system(.caption, design: .default)
 }
 
 
@@ -934,7 +979,7 @@ protocol DailyPromptRepositoryProtocol {
 
 final class MockDailyPromptRepository: DailyPromptRepositoryProtocol {
     private let currentUser = "owenmurphy2022"
-    private var posts = Self.makePosts()
+    private var posts = MockDailyPromptRepository.makePosts()
 
     func fetchPrompt() throws -> DailyPrompt {
         DailyPrompt(
@@ -1407,9 +1452,11 @@ struct DailyPromptPostCard: View {
     let usesChinese: Bool
     let onReveal: () -> Void
     let onSpeak: () -> Void
-    let onReact: () -> Void
+    let onReact: (String) -> Void
     let onComments: () -> Void
     let onMore: () -> Void
+
+    @State private var isReactionPickerPresented = false
 
     var body: some View {
         VStack(spacing: SpacingTokens.sm) {
@@ -1457,7 +1504,9 @@ struct DailyPromptPostCard: View {
             .buttonStyle(.plain)
 
             HStack(spacing: SpacingTokens.md) {
-                Button(action: onReact) {
+                Button {
+                    isReactionPickerPresented = true
+                } label: {
                     HStack(spacing: SpacingTokens.xxs) {
                         if let reaction = post.reactions.first {
                             Text(reaction.emoji)
@@ -1470,9 +1519,29 @@ struct DailyPromptPostCard: View {
                             .font(TypographyTokens.caption)
                     }
                     .foregroundStyle(ColorTokens.textPrimary)
+                    .padding(.vertical, SpacingTokens.xxs)
+                    .padding(.trailing, SpacingTokens.xs)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L10n.DailyPrompt.reaction)
+                .popover(
+                    isPresented: $isReactionPickerPresented,
+                    attachmentAnchor: .rect(.bounds),
+                    arrowEdge: .bottom
+                ) {
+                    DailyPromptReactionPicker(
+                        onSelect: { emoji in
+                            isReactionPickerPresented = false
+                            onReact(emoji)
+                        },
+                        onMore: {
+                            isReactionPickerPresented = false
+                            onMore()
+                        }
+                    )
+                    .presentationCompactAdaptation(.popover)
+                }
 
                 Button(action: onComments) {
                     Label("\(post.commentCount)", systemImage: "bubble.right")
@@ -1509,6 +1578,46 @@ struct DailyPromptPostCard: View {
                 .font(TypographyTokens.caption)
                 .foregroundStyle(ColorTokens.textTertiary)
         }
+    }
+}
+
+private struct DailyPromptReactionPicker: View {
+    let onSelect: (String) -> Void
+    let onMore: () -> Void
+
+    var body: some View {
+        HStack(spacing: SpacingTokens.xs) {
+            ForEach(["❤️", "👏", "💡", "😊", "🎉"], id: \.self) { emoji in
+                Button {
+                    onSelect(emoji)
+                } label: {
+                    Text(emoji)
+                        .font(TypographyTokens.sectionTitle)
+                        .frame(width: SpacingTokens.xxl + SpacingTokens.xs, height: SpacingTokens.xxl + SpacingTokens.xs)
+                        .background(ColorTokens.surfaceElevated, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(emoji)
+            }
+
+            Button(action: onMore) {
+                Image(systemName: "plus")
+                    .font(TypographyTokens.sectionTitle)
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .frame(width: SpacingTokens.xxl + SpacingTokens.xs, height: SpacingTokens.xxl + SpacingTokens.xs)
+                    .background(ColorTokens.surfaceElevated, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.DailyPrompt.moreEmojis)
+        }
+        .padding(.horizontal, SpacingTokens.sm)
+        .padding(.vertical, SpacingTokens.xs)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay {
+            Capsule().stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        }
+        .padding(.horizontal, SpacingTokens.xs)
+        .padding(.vertical, SpacingTokens.xxs)
     }
 }
 
@@ -1839,7 +1948,6 @@ struct DailyPromptView: View {
     @State private var viewModel = DailyPromptViewModel()
     @State private var speechPlayer = LearnSpeechPlayer()
     @State private var activeSheet: DailyPromptSheet?
-    @State private var reactionTargetID: String?
 
     var body: some View {
         NavigationStack {
@@ -1889,7 +1997,9 @@ struct DailyPromptView: View {
                                             useTraditional: preferences.useTraditionalCharacters
                                         )
                                     },
-                                    onReact: { reactionTargetID = post.id },
+                                    onReact: { emoji in
+                                        viewModel.addReaction(emoji, to: post.id)
+                                    },
                                     onComments: { activeSheet = .conversation(postID: post.id) },
                                     onMore: viewModel.showMoreNotice
                                 )
@@ -1904,11 +2014,6 @@ struct DailyPromptView: View {
                     .scrollIndicators(.hidden)
                 }
 
-                if let reactionTargetID {
-                    reactionPicker(for: reactionTargetID)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                        .zIndex(1)
-                }
             }
             .toolbar(.hidden, for: .navigationBar)
             .onAppear(perform: viewModel.loadIfNeeded)
@@ -1961,55 +2066,6 @@ struct DailyPromptView: View {
         }
         .padding(.horizontal, SpacingTokens.md)
         .padding(.vertical, SpacingTokens.xs)
-    }
-
-    private func reactionPicker(for postID: String) -> some View {
-        ZStack(alignment: .bottom) {
-            ColorTokens.overlayScrim
-                .ignoresSafeArea()
-                .onTapGesture { reactionTargetID = nil }
-                .accessibilityLabel(L10n.DailyPrompt.dismiss)
-
-            HStack(spacing: SpacingTokens.xs) {
-                ForEach(["❤️", "👏", "💡", "😊", "🎉"], id: \.self) { emoji in
-                    Button {
-                        viewModel.addReaction(emoji, to: postID)
-                        reactionTargetID = nil
-                    } label: {
-                        Text(emoji)
-                            .font(TypographyTokens.sectionTitle)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: SpacingTokens.xxl + SpacingTokens.xl)
-                            .background(ColorTokens.surfaceElevated, in: Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(emoji)
-                }
-
-                Button {
-                    reactionTargetID = nil
-                    viewModel.showMoreNotice()
-                } label: {
-                    Image(systemName: "plus")
-                        .font(TypographyTokens.sectionTitle)
-                        .foregroundStyle(ColorTokens.textPrimary)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: SpacingTokens.xxl + SpacingTokens.xl)
-                        .background(ColorTokens.surfaceElevated, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.DailyPrompt.moreEmojis)
-            }
-            .padding(.horizontal, SpacingTokens.sm)
-            .padding(.vertical, SpacingTokens.xs)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay {
-                Capsule().stroke(ColorTokens.borderSubtle, lineWidth: 1)
-            }
-            .padding(.horizontal, SpacingTokens.md)
-            .padding(.bottom, SpacingTokens.md)
-        }
-        .ignoresSafeArea(edges: .bottom)
     }
 
     @ViewBuilder
@@ -3460,7 +3516,7 @@ struct ProfileView: View {
                                 .font(.system(size: 20, weight: .semibold))
                                 .foregroundStyle(ColorTokens.textOnAccent)
                         } action: {
-                            // 后续跳转 Daily Reading Challenge
+                            router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.reading)
                         }
 
                         ActionFeatureCard(
@@ -3491,6 +3547,9 @@ struct ProfileView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: ProfileRoute.self) { route in
                 switch route {
+                case .reading:
+                    ReadingView()
+                        .toolbar(.hidden, for: .navigationBar)
                 case .streakHistory:
                     StreakHistoryView {
                         router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.settings)
@@ -3705,6 +3764,1155 @@ private struct ProfileViewPreviewHost: View {
 
 #Preview {
     ProfileViewPreviewHost()
+}
+
+
+============================================================
+FILE: Features/Reading/Data/ReadingRepository.swift
+============================================================
+import Foundation
+
+protocol ReadingRepositoryProtocol {
+    func fetchStories() throws -> [ReadingStory]
+    func fetchSentences() throws -> [ReadingSentence]
+    func fetchSavedVocabularyIDs() throws -> Set<String>
+    func setStoryRead(_ isRead: Bool, storyID: String) throws
+    func setSentenceRead(_ isRead: Bool, sentenceID: String) throws
+    func setVocabularySaved(_ isSaved: Bool, wordID: String) throws
+}
+
+final class MockReadingRepository: ReadingRepositoryProtocol {
+    private enum Keys {
+        static let storyReadOverrides = "reading.mock.storyReadOverrides"
+        static let sentenceReadOverrides = "reading.mock.sentenceReadOverrides"
+        static let savedVocabularyIDs = "reading.mock.savedVocabularyIDs"
+    }
+
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
+    func fetchStories() throws -> [ReadingStory] {
+        let overrides = defaults.dictionary(forKey: Keys.storyReadOverrides) as? [String: Bool] ?? [:]
+        return Self.stories.map { $0.replacingReadStatus(overrides[$0.id] ?? $0.isRead) }
+    }
+
+    func fetchSentences() throws -> [ReadingSentence] {
+        let overrides = defaults.dictionary(forKey: Keys.sentenceReadOverrides) as? [String: Bool] ?? [:]
+        return Self.sentences.map { $0.replacingReadStatus(overrides[$0.id] ?? $0.isRead) }
+    }
+
+    func fetchSavedVocabularyIDs() throws -> Set<String> {
+        Set(defaults.stringArray(forKey: Keys.savedVocabularyIDs) ?? ["paralysis"])
+    }
+
+    func setStoryRead(_ isRead: Bool, storyID: String) throws {
+        var overrides = defaults.dictionary(forKey: Keys.storyReadOverrides) as? [String: Bool] ?? [:]
+        overrides[storyID] = isRead
+        defaults.set(overrides, forKey: Keys.storyReadOverrides)
+    }
+
+    func setSentenceRead(_ isRead: Bool, sentenceID: String) throws {
+        var overrides = defaults.dictionary(forKey: Keys.sentenceReadOverrides) as? [String: Bool] ?? [:]
+        overrides[sentenceID] = isRead
+        defaults.set(overrides, forKey: Keys.sentenceReadOverrides)
+    }
+
+    func setVocabularySaved(_ isSaved: Bool, wordID: String) throws {
+        var savedIDs = try fetchSavedVocabularyIDs()
+        if isSaved {
+            savedIDs.insert(wordID)
+        } else {
+            savedIDs.remove(wordID)
+        }
+        defaults.set(Array(savedIDs), forKey: Keys.savedVocabularyIDs)
+    }
+
+    private static let stories: [ReadingStory] = [
+        ReadingStory(
+            id: "internet-down",
+            date: date(daysAgo: 0),
+            title: "断网的下午",
+            englishTitle: "THE DAY THE INTERNET WENT DOWN",
+            recommendedHSKLevel: 6,
+            durationMinutes: 2,
+            newWordCount: 5,
+            excerpt: "今天下午，我正准备在线提交一份紧急的工作报告，屏幕右下角的网络图标却突然变成了感叹号。我反复重启路由器，结果依然无济于事，打电话询问客服才得知整个区域的网络都瘫痪了。",
+            body: "今天下午，我正准备在线提交一份紧急的工作报告，屏幕右下角的网络图标却突然变成了感叹号。我反复重启路由器，结果依然无济于事，打电话询问客服才得知整个区域的网络都瘫痪了。起初我感到无比焦虑，但既然什么事也做不了，我干脆放下手机，走出门去散步。街道两旁的咖啡馆里，大家不再低头刷手机，而是坐在一起面对面地聊天、喝茶。那一刻，我突然意识到，偶尔脱离网络的世界，反而能让人体会到久违的平静与真实。",
+            words: words(["paralysis", "futile", "simply", "disconnect", "long-missed"]),
+            isRead: true
+        ),
+        ReadingStory(
+            id: "cheap-meal",
+            date: date(daysAgo: 0, hour: 12),
+            title: "最便宜的美味",
+            englishTitle: "THE CHEAPEST DELICACY",
+            recommendedHSKLevel: 5,
+            durationMinutes: 2,
+            newWordCount: 4,
+            excerpt: "月末我的预算十分紧张，走进餐厅时，只能仔细寻找菜单上最便宜的菜。那是一碗价格低廉的青菜蛋花汤面，甚至连肉末都没有。",
+            body: "月末我的预算十分紧张，走进餐厅时，只能仔细寻找菜单上最便宜的菜。那是一碗价格低廉的青菜蛋花汤面，甚至连肉末都没有。然而当热气腾腾的面端上桌时，淡淡的葱花香让我瞬间放松下来。喝下第一口汤，暖意立刻传遍全身。原来，真正能安慰人心的美味，并不一定昂贵。",
+            words: words(["low-cost", "comfort", "expensive"]),
+            isRead: true
+        ),
+        ReadingStory(
+            id: "rainy-carpool",
+            date: date(daysAgo: 1),
+            title: "雨夜拼车",
+            englishTitle: "SHARING A RIDE IN THE RAIN",
+            recommendedHSKLevel: 5,
+            durationMinutes: 2,
+            newWordCount: 3,
+            excerpt: "深夜的街头下起了大雨，我站在路边等了很久都没打到车。正当我感到绝望时，一位同样撑着伞的陌生人凑过来，询问是否可以一起拼车。",
+            body: "深夜的街头下起了大雨，我站在路边等了很久都没打到车。正当我感到绝望时，一位同样撑着伞的陌生人凑过来，询问是否可以一起拼车。车程不算长，但我们在车里聊起各自在陌生城市打拼的经历。下车道别时，雨似乎也没那么冷了。",
+            words: words(["stranger", "despair", "experience"]),
+            isRead: true
+        ),
+        ReadingStory(
+            id: "moving-sofa",
+            date: date(daysAgo: 2),
+            title: "搬沙发上楼",
+            englishTitle: "CARRYING THE SOFA UPSTAIRS",
+            recommendedHSKLevel: 5,
+            durationMinutes: 2,
+            newWordCount: 4,
+            excerpt: "今天我和朋友一起把一张重达百斤的实木沙发搬进新家。这栋旧楼没有电梯，我们只能咬着牙走楼梯上去。楼道十分狭窄，转弯时差点卡住。",
+            body: "今天我和朋友一起把一张重达百斤的实木沙发搬进新家。这栋旧楼没有电梯，我们只能咬着牙走楼梯上去。楼道十分狭窄，转弯时差点卡住。虽然累得满头大汗，但把沙发稳稳放在客厅那一刻，我们俩都忍不住笑出了声。",
+            words: words(["narrow", "elevator", "steady"]),
+            isRead: true
+        ),
+        ReadingStory(
+            id: "lost-umbrella",
+            date: date(daysAgo: 3),
+            title: "丢失的雨伞",
+            englishTitle: "THE LOST UMBRELLA",
+            recommendedHSKLevel: 4,
+            durationMinutes: 1,
+            newWordCount: 2,
+            excerpt: "昨晚离开地铁站时，我才发现把跟了我三年的黑伞落在了车厢里。外面下着小雨，我只好快步跑回家。",
+            body: "昨晚离开地铁站时，我才发现把跟了我三年的黑伞落在了车厢里。外面下着小雨，我只好快步跑回家。虽然有点舍不得，但也许它正好帮到了一位忘记带伞的陌生人。",
+            words: words(["subway", "reluctant"]),
+            isRead: true
+        )
+    ]
+
+    private static let sentences: [ReadingSentence] = [
+        ReadingSentence(
+            id: "annual-ceremony",
+            date: date(daysAgo: 0, hour: 18),
+            chinese: "按照公司的惯例，每年年底都会举行一次表彰大会，以肯定员工们的辛勤付出。",
+            pinyin: "Ànzhào gōngsī de guànlì, měinián niándǐ dōuhuì jǔxíng yícì biǎozhāng dàhuì, yǐ kěndìng yuángōngmen de xīnqín fùchū.",
+            translation: "According to company convention, an awards ceremony is held at the end of every year to acknowledge the hard work of the employees.",
+            structurePattern: "按照……（惯例），……，以……（目的）",
+            structureNote: "「以 + 动词」偏书面正式，表达「为了……」。",
+            isRead: false
+        ),
+        ReadingSentence(
+            id: "nagging-habit",
+            date: date(daysAgo: 0, hour: 12),
+            chinese: "虽然大家都对他那种整天唠叨个没完的脾气感到厌烦，但他自己却毫无察觉。",
+            pinyin: "Suīrán dàjiā dōu duì tā nàzhǒng zhěngtiān lāodao gè méiwán de píqì gǎndào yànfán, dàn tā zìjǐ què háowú chájué.",
+            translation: "Although everyone is annoyed by his habit of nagging endlessly all day, he himself is completely unaware of it.",
+            structurePattern: "虽然……对……感到……，但……却……",
+            structureNote: "「毫无 + 动词/名词」表示「一点也没有」，如毫无察觉、毫无办法。",
+            isRead: false
+        ),
+        ReadingSentence(
+            id: "contract-dispute",
+            date: date(daysAgo: 1, hour: 18),
+            chinese: "由于双方始终无法达成共识，这起合同纠纷最终只能通过法律程序解决。",
+            pinyin: "Yóuyú shuāngfāng shǐzhōng wúfǎ dáchéng gòngshí, zhè qǐ hétong jiūfēn zuìzhōng zhǐnéng tōngguò fǎlǜ chéngxù jiějué.",
+            translation: "Because the two sides were unable to reach a consensus, this contract dispute could ultimately only be resolved through legal proceedings.",
+            structurePattern: "由于……，……最终只能通过……解决",
+            structureNote: "量词「起」常用于案件、事故、纠纷，如「这起合同纠纷」。",
+            isRead: false
+        ),
+        ReadingSentence(
+            id: "top-priority",
+            date: date(daysAgo: 1, hour: 12),
+            chinese: "解决眼下的贫困问题已成为政府当前的当务之急。",
+            pinyin: "Jiějué yǎnxià de pínkùn wèntí yǐ chéngwéi zhèngfǔ dāngqián de dāngwù zhī jí.",
+            translation: "Solving the immediate problem of poverty has become the government's top priority.",
+            structurePattern: "……已成为……的当务之急",
+            structureNote: "成语「当务之急」指当前任务中最急切需要解决的事。",
+            isRead: false
+        )
+    ]
+
+    private static let vocabulary: [String: ReadingVocabularyWord] = [
+        "paralysis": .init(id: "paralysis", simplified: "瘫痪", pinyin: "tān huàn", hskLevel: "6", englishMeaning: "to be paralyzed; to break down", chineseMeaning: "原指身体麻痹，引申为系统、交通或网络完全中断停摆。"),
+        "futile": .init(id: "futile", simplified: "无济于事", pinyin: "wú jì yú shì", hskLevel: "6", englishMeaning: "to be of no help; futile", chineseMeaning: "对事情没有任何帮助或益处（书面语/正式口语）。"),
+        "simply": .init(id: "simply", simplified: "干脆", pinyin: "gān cuì", hskLevel: "5", englishMeaning: "simply; just go ahead and", chineseMeaning: "索性；直接了当地做出决定。"),
+        "disconnect": .init(id: "disconnect", simplified: "脱离", pinyin: "tuō lí", hskLevel: "6", englishMeaning: "to separate from; to break away", chineseMeaning: "离开某种环境、状态或联系。"),
+        "long-missed": .init(id: "long-missed", simplified: "久违", pinyin: "jiǔ wéi", hskLevel: "7–9", englishMeaning: "long-awaited; not experienced for a long time", chineseMeaning: "好久没见面或好久没体验到。"),
+        "low-cost": .init(id: "low-cost", simplified: "低廉", pinyin: "dī lián", hskLevel: "5", englishMeaning: "inexpensive; low-priced", chineseMeaning: "价格低；不贵。"),
+        "comfort": .init(id: "comfort", simplified: "安慰", pinyin: "ān wèi", hskLevel: "5", englishMeaning: "to comfort; comfort", chineseMeaning: "使心情安定、得到宽慰。"),
+        "expensive": .init(id: "expensive", simplified: "昂贵", pinyin: "áng guì", hskLevel: "5", englishMeaning: "expensive; costly", chineseMeaning: "价格很高。"),
+        "stranger": .init(id: "stranger", simplified: "陌生人", pinyin: "mò shēng rén", hskLevel: "4", englishMeaning: "stranger", chineseMeaning: "不认识的人。"),
+        "despair": .init(id: "despair", simplified: "绝望", pinyin: "jué wàng", hskLevel: "5", englishMeaning: "despair; to give up hope", chineseMeaning: "失去希望。"),
+        "experience": .init(id: "experience", simplified: "经历", pinyin: "jīng lì", hskLevel: "5", englishMeaning: "experience; to go through", chineseMeaning: "亲身遇到或做过的事情。"),
+        "narrow": .init(id: "narrow", simplified: "狭窄", pinyin: "xiá zhǎi", hskLevel: "5", englishMeaning: "narrow; cramped", chineseMeaning: "宽度小；不宽敞。"),
+        "elevator": .init(id: "elevator", simplified: "电梯", pinyin: "diàn tī", hskLevel: "4", englishMeaning: "elevator; lift", chineseMeaning: "在楼层之间运送人的电动设备。"),
+        "steady": .init(id: "steady", simplified: "稳稳", pinyin: "wěn wěn", hskLevel: "5", englishMeaning: "steadily; securely", chineseMeaning: "平稳而牢固地。"),
+        "subway": .init(id: "subway", simplified: "地铁", pinyin: "dì tiě", hskLevel: "3", englishMeaning: "subway; metro", chineseMeaning: "在城市地下或高架运行的铁路交通。"),
+        "reluctant": .init(id: "reluctant", simplified: "舍不得", pinyin: "shě bu dé", hskLevel: "4", englishMeaning: "to hate to part with; to be reluctant", chineseMeaning: "不愿意放弃或离开。")
+    ]
+
+    private static func words(_ ids: [String]) -> [ReadingVocabularyWord] {
+        ids.compactMap { vocabulary[$0] }
+    }
+
+    private static func date(daysAgo: Int, hour: Int = 9) -> Date {
+        let day = Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
+        return Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
+    }
+}
+
+
+============================================================
+FILE: Features/Reading/Models/ReadingModels.swift
+============================================================
+import Foundation
+import SwiftUI
+
+enum ReadingSection: String, CaseIterable, Identifiable, Equatable {
+    case stories
+    case sentences
+
+    var id: String { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .stories: return L10n.Reading.stories
+        case .sentences: return L10n.Reading.sentences
+        }
+    }
+}
+
+enum ReadingRoute: Hashable {
+    case story(String)
+}
+
+struct ReadingVocabularyWord: Identifiable, Equatable {
+    let id: String
+    let simplified: String
+    let pinyin: String
+    let hskLevel: String
+    let englishMeaning: String
+    let chineseMeaning: String
+
+    func text(useTraditional: Bool) -> String {
+        readingChineseText(simplified, useTraditional: useTraditional)
+    }
+
+    func meaning(usesChinese: Bool, useTraditional: Bool) -> String {
+        guard usesChinese else { return englishMeaning }
+        return readingChineseText(chineseMeaning, useTraditional: useTraditional)
+    }
+}
+
+struct ReadingStory: Identifiable, Equatable {
+    let id: String
+    let date: Date
+    let title: String
+    let englishTitle: String
+    let recommendedHSKLevel: Int
+    let durationMinutes: Int
+    let newWordCount: Int
+    let excerpt: String
+    let body: String
+    let words: [ReadingVocabularyWord]
+    let isRead: Bool
+
+    func titleText(useTraditional: Bool) -> String {
+        readingChineseText(title, useTraditional: useTraditional)
+    }
+
+    func excerptText(useTraditional: Bool) -> String {
+        readingChineseText(excerpt, useTraditional: useTraditional)
+    }
+
+    func bodyText(useTraditional: Bool) -> String {
+        readingChineseText(body, useTraditional: useTraditional)
+    }
+
+    func replacingReadStatus(_ isRead: Bool) -> ReadingStory {
+        ReadingStory(
+            id: id,
+            date: date,
+            title: title,
+            englishTitle: englishTitle,
+            recommendedHSKLevel: recommendedHSKLevel,
+            durationMinutes: durationMinutes,
+            newWordCount: newWordCount,
+            excerpt: excerpt,
+            body: body,
+            words: words,
+            isRead: isRead
+        )
+    }
+}
+
+struct ReadingSentence: Identifiable, Equatable {
+    let id: String
+    let date: Date
+    let chinese: String
+    let pinyin: String
+    let translation: String
+    let structurePattern: String
+    let structureNote: String
+    let isRead: Bool
+
+    func chineseText(useTraditional: Bool) -> String {
+        readingChineseText(chinese, useTraditional: useTraditional)
+    }
+
+    func structurePatternText(useTraditional: Bool) -> String {
+        readingChineseText(structurePattern, useTraditional: useTraditional)
+    }
+
+    func structureNoteText(useTraditional: Bool) -> String {
+        readingChineseText(structureNote, useTraditional: useTraditional)
+    }
+
+    func replacingReadStatus(_ isRead: Bool) -> ReadingSentence {
+        ReadingSentence(
+            id: id,
+            date: date,
+            chinese: chinese,
+            pinyin: pinyin,
+            translation: translation,
+            structurePattern: structurePattern,
+            structureNote: structureNote,
+            isRead: isRead
+        )
+    }
+}
+
+private func readingChineseText(_ text: String, useTraditional: Bool) -> String {
+    guard useTraditional else { return text }
+    return text.applyingTransform(StringTransform("Simplified-Traditional"), reverse: false) ?? text
+}
+
+
+============================================================
+FILE: Features/Reading/ViewModels/ReadingViewModel.swift
+============================================================
+import Foundation
+import Observation
+
+@Observable
+final class ReadingViewModel {
+    private let repository: ReadingRepositoryProtocol
+
+    private(set) var stories: [ReadingStory] = []
+    private(set) var sentences: [ReadingSentence] = []
+    private(set) var savedVocabularyIDs: Set<String> = []
+    private(set) var hasLoaded = false
+    private(set) var errorMessage: String?
+
+    var selectedSection: ReadingSection = .stories
+    private var sentenceRevealSteps: [String: Int] = [:]
+
+    init(repository: ReadingRepositoryProtocol = MockReadingRepository()) {
+        self.repository = repository
+    }
+
+    func loadContentIfNeeded() {
+        guard !hasLoaded else { return }
+        do {
+            stories = try repository.fetchStories()
+            sentences = try repository.fetchSentences()
+            savedVocabularyIDs = try repository.fetchSavedVocabularyIDs()
+            hasLoaded = true
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func story(withID id: String) -> ReadingStory? {
+        stories.first { $0.id == id }
+    }
+
+    func revealStep(for sentenceID: String) -> Int {
+        sentenceRevealSteps[sentenceID, default: 0]
+    }
+
+    func advanceSentence(_ sentence: ReadingSentence) {
+        sentenceRevealSteps[sentence.id] = min(revealStep(for: sentence.id) + 1, 2)
+    }
+
+    func toggleRead(for story: ReadingStory) {
+        updateStoryReadStatus(!story.isRead, story: story)
+    }
+
+    func toggleRead(for sentence: ReadingSentence) {
+        do {
+            try repository.setSentenceRead(!sentence.isRead, sentenceID: sentence.id)
+            updateSentence(sentence.replacingReadStatus(!sentence.isRead))
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func isVocabularySaved(_ word: ReadingVocabularyWord) -> Bool {
+        savedVocabularyIDs.contains(word.id)
+    }
+
+    func toggleVocabulary(_ word: ReadingVocabularyWord) {
+        let isSaved = !isVocabularySaved(word)
+        do {
+            try repository.setVocabularySaved(isSaved, wordID: word.id)
+            if isSaved {
+                savedVocabularyIDs.insert(word.id)
+            } else {
+                savedVocabularyIDs.remove(word.id)
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func dismissError() {
+        errorMessage = nil
+    }
+
+    private func updateStoryReadStatus(_ isRead: Bool, story: ReadingStory) {
+        do {
+            try repository.setStoryRead(isRead, storyID: story.id)
+            guard let index = stories.firstIndex(where: { $0.id == story.id }) else { return }
+            stories[index] = story.replacingReadStatus(isRead)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func updateSentence(_ updatedSentence: ReadingSentence) {
+        guard let index = sentences.firstIndex(where: { $0.id == updatedSentence.id }) else { return }
+        sentences[index] = updatedSentence
+    }
+}
+
+
+============================================================
+FILE: Features/Reading/Views/Components/ReadingComponents.swift
+============================================================
+import SwiftUI
+
+struct ReadingSubtabPicker: View {
+    @Binding var selection: ReadingSection
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(ReadingSection.allCases) { section in
+                Button {
+                    selection = section
+                } label: {
+                    Text(section.titleKey)
+                        .font(TypographyTokens.cardTitle)
+                        .foregroundStyle(selection == section ? ColorTokens.accentSaved : ColorTokens.textSecondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, SpacingTokens.sm)
+                        .overlay(alignment: .bottom) {
+                            if selection == section {
+                                Rectangle()
+                                    .fill(ColorTokens.accentSaved)
+                                    .frame(height: 2)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selection == section ? .isSelected : [])
+            }
+        }
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(ColorTokens.borderSubtle)
+                .frame(height: 1)
+                .allowsHitTesting(false)
+        }
+    }
+}
+
+struct ReadingDateBadge: View {
+    let date: Date
+    let isRead: Bool
+    var includesTime = false
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        HStack(spacing: SpacingTokens.xs) {
+            ZStack {
+                Circle()
+                    .fill(isRead ? ColorTokens.accentReading : Color.clear)
+                Circle()
+                    .stroke(isRead ? Color.clear : ColorTokens.textTertiary, lineWidth: 1.5)
+                if isRead {
+                    Image(systemName: "checkmark")
+                        .font(TypographyTokens.caption.weight(.bold))
+                        .foregroundStyle(ColorTokens.textOnAccent)
+                }
+            }
+            .frame(width: SpacingTokens.md, height: SpacingTokens.md)
+            .accessibilityHidden(true)
+
+            dateText
+                .font(TypographyTokens.caption.weight(.bold))
+                .tracking(0.5)
+                .foregroundStyle(ColorTokens.textSecondary)
+                .textCase(.uppercase)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(isToday ? Text(L10n.Reading.today) : Text(verbatim: dateLabel))
+        .accessibilityValue(isRead ? Text(L10n.Reading.readStatus) : Text(L10n.Reading.unreadStatus))
+    }
+
+    @ViewBuilder
+    private var dateText: some View {
+        if isToday {
+            Text(L10n.Reading.today)
+        } else {
+            Text(verbatim: dateLabel)
+        }
+    }
+
+    private var isToday: Bool {
+        !includesTime && Calendar.current.isDateInToday(date)
+    }
+
+    private var dateLabel: String {
+        let dateStyle = Date.FormatStyle()
+            .month(.abbreviated)
+            .day()
+        let style = includesTime ? dateStyle.hour() : dateStyle
+        return date.formatted(style.locale(locale))
+    }
+}
+
+struct ReadingReadButton: View {
+    let isRead: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(L10n.Reading.read, systemImage: isRead ? "checkmark" : "checkmark.circle.fill")
+                .font(TypographyTokens.cardTitle)
+                .foregroundStyle(isRead ? ColorTokens.accentLearned : ColorTokens.textOnAccent)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 48)
+                .background(isRead ? ColorTokens.surfaceInset : ColorTokens.accentReading)
+                .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+                .overlay {
+                    RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                        .stroke(isRead ? ColorTokens.accentLearned.opacity(0.4) : Color.clear, lineWidth: 1)
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(isRead ? Text(L10n.Reading.readStatus) : Text(L10n.Reading.unreadStatus))
+    }
+}
+
+
+============================================================
+FILE: Features/Reading/Views/Components/ReadingSentenceCard.swift
+============================================================
+import SwiftUI
+
+struct ReadingSentenceCard: View {
+    let sentence: ReadingSentence
+    let revealStep: Int
+    let useTraditionalCharacters: Bool
+    let chineseFont: ChineseFontStyle
+    let onReveal: () -> Void
+    let onSpeak: () -> Void
+    let onToggleRead: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SpacingTokens.sm) {
+            HStack {
+                ReadingDateBadge(date: sentence.date, isRead: sentence.isRead, includesTime: true)
+                Spacer()
+                Button(action: onSpeak) {
+                    Image(systemName: "speaker.wave.2")
+                        .font(TypographyTokens.cardTitle)
+                        .foregroundStyle(ColorTokens.textSecondary)
+                        .frame(width: SpacingTokens.xl, height: SpacingTokens.xl)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.Reading.readAloud)
+            }
+
+            if revealStep < 2 {
+                Button(action: onReveal) {
+                    Text(verbatim: sentence.chineseText(useTraditional: useTraditionalCharacters))
+                        .font(chineseFont.font(size: TypographyTokens.readingSentenceSize, weight: .regular))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                        .lineSpacing(SpacingTokens.xxs)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(revealStep == 0 ? L10n.Reading.sentencePinyinPrompt : L10n.Reading.sentenceTranslationPrompt)
+            } else {
+                Text(verbatim: sentence.chineseText(useTraditional: useTraditionalCharacters))
+                    .font(chineseFont.font(size: TypographyTokens.readingSentenceSize, weight: .regular))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .lineSpacing(SpacingTokens.xxs)
+            }
+
+            if revealStep >= 1 {
+                Text(verbatim: sentence.pinyin)
+                    .font(TypographyTokens.readingPinyin)
+                    .foregroundStyle(ColorTokens.accentSaved)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .transition(.opacity)
+            }
+
+            if revealStep >= 2 {
+                Text(verbatim: sentence.translation)
+                    .font(TypographyTokens.body)
+                    .foregroundStyle(ColorTokens.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .transition(.opacity)
+
+                structureBreakdown
+
+                ReadingReadButton(isRead: sentence.isRead, action: onToggleRead)
+                    .transition(.opacity)
+            } else {
+                Button(action: onReveal) {
+                    Label(
+                        revealStep == 0 ? L10n.Reading.sentencePinyinPrompt : L10n.Reading.sentenceTranslationPrompt,
+                        systemImage: "hand.tap"
+                    )
+                    .font(TypographyTokens.caption)
+                    .foregroundStyle(ColorTokens.textTertiary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, SpacingTokens.lg)
+        .padding(.vertical, SpacingTokens.md)
+        .background(ColorTokens.surfaceCard)
+        .overlay {
+            RoundedRectangle(cornerRadius: RadiusTokens.card)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+    }
+
+    private var structureBreakdown: some View {
+        VStack(alignment: .leading, spacing: SpacingTokens.xs) {
+            Text(L10n.Reading.structureTitle)
+                .font(TypographyTokens.cardTitle)
+                .foregroundStyle(ColorTokens.textPrimary)
+
+            Text(verbatim: sentence.structurePatternText(useTraditional: useTraditionalCharacters))
+                .font(TypographyTokens.readingStructure.weight(.semibold))
+                .foregroundStyle(ColorTokens.accentReading)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(verbatim: sentence.structureNoteText(useTraditional: useTraditionalCharacters))
+                .font(TypographyTokens.readingStructure)
+                .foregroundStyle(ColorTokens.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(SpacingTokens.sm)
+        .background(ColorTokens.surfaceInset, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+    }
+}
+
+
+============================================================
+FILE: Features/Reading/Views/Components/ReadingStoryCard.swift
+============================================================
+import SwiftUI
+
+struct ReadingStoryCard: View {
+    let story: ReadingStory
+    let useTraditionalCharacters: Bool
+
+    var body: some View {
+        NavigationLink(value: ReadingRoute.story(story.id)) {
+            VStack(alignment: .leading, spacing: SpacingTokens.sm) {
+                HStack {
+                    ReadingDateBadge(date: story.date, isRead: story.isRead)
+                    Spacer(minLength: SpacingTokens.xs)
+                    Image(systemName: "chevron.right")
+                        .font(TypographyTokens.caption.weight(.semibold))
+                        .foregroundStyle(ColorTokens.textTertiary)
+                        .accessibilityHidden(true)
+                }
+
+                Text(verbatim: story.titleText(useTraditional: useTraditionalCharacters))
+                    .font(TypographyTokens.readingStoryTitle)
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text(verbatim: story.excerptText(useTraditional: useTraditionalCharacters))
+                    .font(TypographyTokens.body)
+                    .foregroundStyle(ColorTokens.textSecondary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, SpacingTokens.lg)
+            .padding(.vertical, SpacingTokens.md)
+            .background(ColorTokens.surfaceCard)
+            .overlay {
+                RoundedRectangle(cornerRadius: RadiusTokens.card)
+                    .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+            .contentShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+
+============================================================
+FILE: Features/Reading/Views/Components/ReadingStoryDetailView.swift
+============================================================
+import Foundation
+import SwiftUI
+
+struct ReadingStoryDetailView: View {
+    let initialStory: ReadingStory
+    let viewModel: ReadingViewModel
+    let onSpeak: (String) -> Void
+
+    @Environment(AppPreferences.self) private var preferences
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
+    @State private var selectedWordID: String?
+
+    var body: some View {
+        let story = currentStory
+
+        ZStack {
+            ColorTokens.bgCanvas.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                header
+
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: SpacingTokens.md) {
+                        Text(verbatim: story.englishTitle)
+                            .font(TypographyTokens.readingEnglishSubtitle)
+                            .tracking(0.7)
+                            .foregroundStyle(ColorTokens.textTertiary)
+
+                        Text(verbatim: story.titleText(useTraditional: preferences.useTraditionalCharacters))
+                            .font(TypographyTokens.sectionTitle)
+                            .foregroundStyle(ColorTokens.textPrimary)
+
+                        metadata
+
+                        HStack(spacing: SpacingTokens.xs) {
+                            Image(systemName: "textformat")
+                                .foregroundStyle(ColorTokens.accentReading)
+                            Text(L10n.Reading.tapCharacters)
+                                .foregroundStyle(ColorTokens.textSecondary)
+                            Image(systemName: "chevron.down")
+                                .font(TypographyTokens.caption.weight(.bold))
+                                .foregroundStyle(ColorTokens.textTertiary)
+                        }
+                        .font(TypographyTokens.caption)
+                        .padding(.horizontal, SpacingTokens.md)
+                        .padding(.vertical, SpacingTokens.xs)
+                        .background(ColorTokens.surfaceCard, in: Capsule())
+                        .overlay {
+                            Capsule().stroke(ColorTokens.borderSubtle, lineWidth: 1)
+                        }
+
+                        Text(highlightedBody)
+                            .font(preferences.chineseFont.font(size: TypographyTokens.readingBodySize, weight: .regular))
+                            .foregroundStyle(ColorTokens.textPrimary)
+                            .lineSpacing(SpacingTokens.sm)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .environment(\.openURL, OpenURLAction { url in
+                                guard url.scheme == "hanzilab-reading", url.host == "word" else {
+                                    return .systemAction
+                                }
+                                let wordID = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+                                selectWord(wordID)
+                                return .handled
+                            })
+
+                        if let selectedWord = selectedWord {
+                            vocabularyLookup(for: selectedWord)
+                        }
+
+                        Text(L10n.Reading.learningWords)
+                            .font(TypographyTokens.caption.weight(.bold))
+                            .tracking(0.7)
+                            .foregroundStyle(ColorTokens.textTertiary)
+                            .padding(.top, SpacingTokens.xs)
+
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: 88), alignment: .leading)],
+                            alignment: .leading,
+                            spacing: SpacingTokens.xs
+                        ) {
+                            ForEach(story.words) { word in
+                                Button {
+                                    selectWord(word.id)
+                                } label: {
+                                    Text(verbatim: word.text(useTraditional: preferences.useTraditionalCharacters))
+                                        .font(preferences.chineseFont.font(size: TypographyTokens.readingWordSize, weight: .semibold))
+                                        .foregroundStyle(selectedWordID == word.id ? ColorTokens.textOnAccent : ColorTokens.accentReading)
+                                        .padding(.horizontal, SpacingTokens.sm)
+                                        .frame(minHeight: 40)
+                                        .background(
+                                            selectedWordID == word.id ? ColorTokens.accentReading : ColorTokens.surfaceTabActive,
+                                            in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                                        )
+                                        .overlay {
+                                            RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                                                .stroke(ColorTokens.accentReading.opacity(0.4), lineWidth: 1)
+                                        }
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: 560, alignment: .leading)
+                    .padding(.horizontal, SpacingTokens.lg)
+                    .padding(.top, SpacingTokens.md)
+                    .padding(.bottom, SpacingTokens.xl)
+                    .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ReadingReadButton(isRead: story.isRead) {
+                viewModel.toggleRead(for: story)
+            }
+            .padding(.horizontal, SpacingTokens.lg)
+            .padding(.top, SpacingTokens.sm)
+            .padding(.bottom, SpacingTokens.md)
+            .background(ColorTokens.bgCanvas)
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden(true)
+    }
+
+    private var header: some View {
+        ZStack {
+            Text(L10n.Reading.story)
+                .font(TypographyTokens.pageTitle)
+                .foregroundStyle(ColorTokens.textPrimary)
+
+            HStack {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "arrow.left")
+                        .font(TypographyTokens.cardTitle)
+                        .foregroundStyle(ColorTokens.textPrimary)
+                        .frame(width: 40, height: 40)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(L10n.Reading.back)
+
+                Spacer()
+
+                Button {
+                    onSpeak(currentStory.bodyText(useTraditional: preferences.useTraditionalCharacters))
+                } label: {
+                    Image(systemName: "speaker.wave.2")
+                        .font(TypographyTokens.cardTitle)
+                        .foregroundStyle(ColorTokens.textPrimary)
+                        .frame(width: 40, height: 40)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(L10n.Reading.readAloud)
+            }
+        }
+        .padding(.horizontal, SpacingTokens.sm)
+        .frame(height: 44)
+    }
+
+    private var metadata: some View {
+        LazyVGrid(
+            columns: [GridItem(.adaptive(minimum: 88), alignment: .leading)],
+            alignment: .leading,
+            spacing: SpacingTokens.xs
+        ) {
+            metadataChip(color: ColorTokens.accentStreak) {
+                HStack(spacing: SpacingTokens.xxs) {
+                    Text(L10n.Reading.hsk)
+                    Text(verbatim: "\(currentStory.recommendedHSKLevel)")
+                    Text(L10n.Reading.recommended)
+                }
+            }
+
+            metadataChip(color: ColorTokens.textSecondary) {
+                HStack(spacing: SpacingTokens.xxs) {
+                    Text(L10n.Reading.about)
+                    Text(verbatim: "\(currentStory.durationMinutes)")
+                    Text(L10n.Reading.minutes)
+                }
+            }
+
+            metadataChip(color: ColorTokens.accentLearned) {
+                HStack(spacing: SpacingTokens.xxs) {
+                    Text(L10n.Reading.newWords)
+                    Text(verbatim: "\(currentStory.newWordCount)")
+                    Text(L10n.Reading.wordCountUnit)
+                }
+            }
+        }
+    }
+
+    private func metadataChip<Content: View>(
+        color: Color,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        content()
+            .font(TypographyTokens.readingMeta)
+            .foregroundStyle(color)
+            .padding(.horizontal, SpacingTokens.sm)
+            .padding(.vertical, SpacingTokens.xs)
+            .background(ColorTokens.surfaceCard, in: Capsule())
+            .overlay {
+                Capsule().stroke(color.opacity(0.35), lineWidth: 1)
+            }
+    }
+
+    private var highlightedBody: AttributedString {
+        let body = currentStory.bodyText(useTraditional: preferences.useTraditionalCharacters)
+        var attributed = AttributedString(body)
+
+        for word in currentStory.words.sorted(by: { $0.simplified.count > $1.simplified.count }) {
+            let term = word.text(useTraditional: preferences.useTraditionalCharacters)
+            guard let link = URL(string: "hanzilab-reading://word/\(word.id)") else { continue }
+            var searchRange = body.startIndex..<body.endIndex
+
+            while let range = body.range(of: term, range: searchRange) {
+                guard let attributedRange = Range(range, in: attributed) else { break }
+                attributed[attributedRange].link = link
+                attributed[attributedRange].underlineStyle = .single
+                attributed[attributedRange].foregroundColor = ColorTokens.accentReading
+                searchRange = range.upperBound..<body.endIndex
+            }
+        }
+
+        return attributed
+    }
+
+    private var selectedWord: ReadingVocabularyWord? {
+        currentStory.words.first { $0.id == selectedWordID }
+    }
+
+    private var currentStory: ReadingStory {
+        viewModel.story(withID: initialStory.id) ?? initialStory
+    }
+
+    private func selectWord(_ id: String) {
+        selectedWordID = selectedWordID == id ? nil : id
+    }
+
+    private func vocabularyLookup(for word: ReadingVocabularyWord) -> some View {
+        VStack(alignment: .leading, spacing: SpacingTokens.sm) {
+            HStack(spacing: SpacingTokens.xs) {
+                Text(verbatim: word.text(useTraditional: preferences.useTraditionalCharacters))
+                    .font(preferences.chineseFont.font(size: TypographyTokens.readingWordSize, weight: .bold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+
+                Text(verbatim: word.pinyin)
+                    .font(TypographyTokens.readingPinyin)
+                    .foregroundStyle(ColorTokens.accentSaved)
+
+                Spacer(minLength: 0)
+            }
+
+            HStack(spacing: SpacingTokens.xs) {
+                Text(L10n.Reading.hsk)
+                    .font(TypographyTokens.caption)
+                    .foregroundStyle(ColorTokens.accentStreak)
+                    .padding(.horizontal, SpacingTokens.xs)
+                    .padding(.vertical, SpacingTokens.xxs)
+                    .background(ColorTokens.surfaceInset, in: Capsule())
+
+                Text(verbatim: word.hskLevel)
+                    .font(TypographyTokens.caption)
+                    .foregroundStyle(ColorTokens.accentStreak)
+
+                Spacer(minLength: SpacingTokens.xs)
+
+                Button {
+                    viewModel.toggleVocabulary(word)
+                } label: {
+                    Label(
+                        viewModel.isVocabularySaved(word) ? L10n.Reading.removeFromVocabulary : L10n.Reading.addToVocabulary,
+                        systemImage: viewModel.isVocabularySaved(word) ? "checkmark" : "plus"
+                    )
+                    .font(TypographyTokens.caption.weight(.semibold))
+                    .foregroundStyle(viewModel.isVocabularySaved(word) ? ColorTokens.accentLearned : ColorTokens.textOnAccent)
+                    .padding(.horizontal, SpacingTokens.sm)
+                    .padding(.vertical, SpacingTokens.xs)
+                    .background(
+                        viewModel.isVocabularySaved(word) ? ColorTokens.surfaceInset : ColorTokens.accentLearned,
+                        in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+
+            Text(verbatim: word.meaning(
+                usesChinese: locale.identifier.hasPrefix("zh"),
+                useTraditional: preferences.useTraditionalCharacters
+            ))
+            .font(TypographyTokens.body)
+            .foregroundStyle(ColorTokens.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(SpacingTokens.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ColorTokens.surfaceCard, in: RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+        .overlay {
+            RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                .stroke(ColorTokens.accentReading, lineWidth: 1)
+        }
+    }
+}
+
+
+============================================================
+FILE: Features/Reading/Views/ReadingView.swift
+============================================================
+import SwiftUI
+
+struct ReadingView: View {
+    @Environment(AppPreferences.self) private var preferences
+    @State private var viewModel: ReadingViewModel
+    @State private var speechPlayer = LearnSpeechPlayer()
+    @State private var path: [ReadingRoute] = []
+
+    init(repository: ReadingRepositoryProtocol = MockReadingRepository()) {
+        _viewModel = State(initialValue: ReadingViewModel(repository: repository))
+    }
+
+    var body: some View {
+        @Bindable var viewModel = viewModel
+
+        NavigationStack(path: $path) {
+            ZStack {
+                ColorTokens.bgCanvas.ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    header
+                    ReadingSubtabPicker(selection: $viewModel.selectedSection)
+
+                    if viewModel.hasLoaded {
+                        content
+                    } else {
+                        ProgressView()
+                            .tint(ColorTokens.accentReading)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: ReadingRoute.self) { route in
+                switch route {
+                case .story(let id):
+                    if let story = viewModel.story(withID: id) {
+                        ReadingStoryDetailView(
+                            initialStory: story,
+                            viewModel: viewModel,
+                            onSpeak: { text in
+                                speechPlayer.speak(
+                                    text,
+                                    slowly: false,
+                                    useTraditional: preferences.useTraditionalCharacters
+                                )
+                            }
+                        )
+                    } else {
+                        ProgressView()
+                            .tint(ColorTokens.accentReading)
+                            .background(ColorTokens.bgCanvas.ignoresSafeArea())
+                    }
+                }
+            }
+            .alert(
+                L10n.Reading.errorTitle,
+                isPresented: Binding(
+                    get: { viewModel.errorMessage != nil },
+                    set: { if !$0 { viewModel.dismissError() } }
+                )
+            ) {
+                Button(L10n.Learn.dismiss, role: .cancel) {
+                    viewModel.dismissError()
+                }
+            } message: {
+                Text(verbatim: viewModel.errorMessage ?? "")
+            }
+            .onAppear(perform: viewModel.loadContentIfNeeded)
+        }
+    }
+
+    private var header: some View {
+        Text(L10n.Reading.title)
+            .font(TypographyTokens.pageTitle)
+            .foregroundStyle(ColorTokens.textPrimary)
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
+    }
+
+    private var content: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: SpacingTokens.md) {
+                switch viewModel.selectedSection {
+                case .stories:
+                    ForEach(viewModel.stories) { story in
+                        ReadingStoryCard(
+                            story: story,
+                            useTraditionalCharacters: preferences.useTraditionalCharacters
+                        )
+                    }
+                case .sentences:
+                    ForEach(viewModel.sentences) { sentence in
+                        ReadingSentenceCard(
+                            sentence: sentence,
+                            revealStep: viewModel.revealStep(for: sentence.id),
+                            useTraditionalCharacters: preferences.useTraditionalCharacters,
+                            chineseFont: preferences.chineseFont,
+                            onReveal: {
+                                withAnimation(.easeInOut(duration: 0.16)) {
+                                    viewModel.advanceSentence(sentence)
+                                }
+                            },
+                            onSpeak: {
+                                speechPlayer.speak(
+                                    sentence.chineseText(useTraditional: preferences.useTraditionalCharacters),
+                                    slowly: false,
+                                    useTraditional: preferences.useTraditionalCharacters
+                                )
+                            },
+                            onToggleRead: {
+                                viewModel.toggleRead(for: sentence)
+                            }
+                        )
+                    }
+                }
+            }
+            .frame(maxWidth: 560)
+            .padding(.horizontal, SpacingTokens.md)
+            .padding(.top, SpacingTokens.md)
+            .padding(.bottom, SpacingTokens.xl)
+            .frame(maxWidth: .infinity)
+        }
+    }
 }
 
 
@@ -5299,6 +6507,9 @@ FILE: Resources/Localizable.xcstrings
     "@owenmurphy2022" : {
 
     },
+    "/" : {
+
+    },
     "%lld" : {
 
     },
@@ -5318,6 +6529,32 @@ FILE: Resources/Localizable.xcstrings
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld / %2$lld 字"
+          }
+        }
+      }
+    },
+    "%lld hours ago" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hours ago"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 小时前"
+          }
+        }
+      }
+    },
+    "%lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld"
           }
         }
       }
@@ -5473,28 +6710,6 @@ FILE: Resources/Localizable.xcstrings
       }
     },
     "Copied" : {
-
-    },
-    "OK" : {
-
-    },
-    "%lld hours ago" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld hours ago"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld 小时前"
-          }
-        }
-      }
-    },
-    "owenmurphy2022" : {
 
     },
     "dailyPrompt.addComment" : {
@@ -5977,22 +7192,6 @@ FILE: Resources/Localizable.xcstrings
         }
       }
     },
-    "learn.audio.slow" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slow audio 0.8×"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "慢速朗读 0.8×"
-          }
-        }
-      }
-    },
     "learn.audio.rate" : {
       "localizations" : {
         "en" : {
@@ -6005,6 +7204,22 @@ FILE: Resources/Localizable.xcstrings
           "stringUnit" : {
             "state" : "translated",
             "value" : "0.8×"
+          }
+        }
+      }
+    },
+    "learn.audio.slow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slow audio 0.8×"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "慢速朗读 0.8×"
           }
         }
       }
@@ -6089,38 +7304,6 @@ FILE: Resources/Localizable.xcstrings
         }
       }
     },
-    "learn.forYou" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "For You"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为你推荐"
-          }
-        }
-      }
-    },
-    "learn.forYou.placeholder" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your personalized learning feed is coming soon."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "个性化学习内容即将推出。"
-          }
-        }
-      }
-    },
     "learn.finished.completed" : {
       "localizations" : {
         "en" : {
@@ -6137,22 +7320,6 @@ FILE: Resources/Localizable.xcstrings
         }
       }
     },
-    "learn.finished.new" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New words"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新词"
-          }
-        }
-      }
-    },
     "learn.finished.known" : {
       "localizations" : {
         "en" : {
@@ -6165,6 +7332,22 @@ FILE: Resources/Localizable.xcstrings
           "stringUnit" : {
             "state" : "translated",
             "value" : "已掌握"
+          }
+        }
+      }
+    },
+    "learn.finished.new" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New words"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新词"
           }
         }
       }
@@ -6233,6 +7416,38 @@ FILE: Resources/Localizable.xcstrings
         }
       }
     },
+    "learn.forYou" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For You"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为你推荐"
+          }
+        }
+      }
+    },
+    "learn.forYou.placeholder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your personalized learning feed is coming soon."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个性化学习内容即将推出。"
+          }
+        }
+      }
+    },
     "learn.kind.new" : {
       "localizations" : {
         "en" : {
@@ -6261,6 +7476,86 @@ FILE: Resources/Localizable.xcstrings
           "stringUnit" : {
             "state" : "translated",
             "value" : "复习"
+          }
+        }
+      }
+    },
+    "learn.partOfSpeech.adjective" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adjective"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "形容词"
+          }
+        }
+      }
+    },
+    "learn.partOfSpeech.noun" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noun"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名词"
+          }
+        }
+      }
+    },
+    "learn.partOfSpeech.nounVerb" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noun / verb"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名词 / 动词"
+          }
+        }
+      }
+    },
+    "learn.partOfSpeech.verb" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verb"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "动词"
+          }
+        }
+      }
+    },
+    "learn.preview" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview queue"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览队列"
           }
         }
       }
@@ -6457,86 +7752,6 @@ FILE: Resources/Localizable.xcstrings
         }
       }
     },
-    "learn.preview" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preview queue"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "预览队列"
-          }
-        }
-      }
-    },
-    "learn.partOfSpeech.adjective" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "adjective"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "形容词"
-          }
-        }
-      }
-    },
-    "learn.partOfSpeech.noun" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "noun"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "名词"
-          }
-        }
-      }
-    },
-    "learn.partOfSpeech.nounVerb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "noun / verb"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "名词 / 动词"
-          }
-        }
-      }
-    },
-    "learn.partOfSpeech.verb" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "verb"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "动词"
-          }
-        }
-      }
-    },
     "learn.reveal" : {
       "localizations" : {
         "en" : {
@@ -6617,6 +7832,12 @@ FILE: Resources/Localizable.xcstrings
         }
       }
     },
+    "OK" : {
+
+    },
+    "owenmurphy2022" : {
+
+    },
     "profile.preferences.subtitle" : {
       "localizations" : {
         "en" : {
@@ -6645,6 +7866,390 @@ FILE: Resources/Localizable.xcstrings
           "stringUnit" : {
             "state" : "translated",
             "value" : "学习偏好"
+          }
+        }
+      }
+    },
+    "reading.back" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回"
+          }
+        }
+      }
+    },
+    "reading.date.today" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODAY"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        }
+      }
+    },
+    "reading.error.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load reading"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阅读内容加载失败"
+          }
+        }
+      }
+    },
+    "reading.meta.about" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约"
+          }
+        }
+      }
+    },
+    "reading.meta.hsk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HSK"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HSK"
+          }
+        }
+      }
+    },
+    "reading.meta.minutes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分钟"
+          }
+        }
+      }
+    },
+    "reading.meta.newWords" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生词"
+          }
+        }
+      }
+    },
+    "reading.meta.recommended" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "recommended"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " 推荐"
+          }
+        }
+      }
+    },
+    "reading.meta.wordCountUnit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "words"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个"
+          }
+        }
+      }
+    },
+    "reading.read" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已读"
+          }
+        }
+      }
+    },
+    "reading.readAloud" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read aloud"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读"
+          }
+        }
+      }
+    },
+    "reading.sentence.pinyinPrompt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap for pinyin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击查看拼音"
+          }
+        }
+      }
+    },
+    "reading.sentence.structureTitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Structure breakdown"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结构拆解："
+          }
+        }
+      }
+    },
+    "reading.sentence.translationPrompt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap for translation"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击查看翻译"
+          }
+        }
+      }
+    },
+    "reading.status.read" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已读"
+          }
+        }
+      }
+    },
+    "reading.status.unread" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unread"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未读"
+          }
+        }
+      }
+    },
+    "reading.story" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Story"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "故事"
+          }
+        }
+      }
+    },
+    "reading.tab.sentences" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sentences"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "句子"
+          }
+        }
+      }
+    },
+    "reading.tab.stories" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stories"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "故事"
+          }
+        }
+      }
+    },
+    "reading.tapCharacters" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap: characters"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点击文字查词"
+          }
+        }
+      }
+    },
+    "reading.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阅读"
+          }
+        }
+      }
+    },
+    "reading.vocabulary.add" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to vocabulary"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入词库"
+          }
+        }
+      }
+    },
+    "reading.vocabulary.remove" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from vocabulary"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移出词库"
+          }
+        }
+      }
+    },
+    "reading.learningWords" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WORDS YOU'RE LEARNING IN THIS STORY"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本篇你正在学习的词语"
           }
         }
       }
@@ -7682,18 +9287,18 @@ FILE: Resources/Localizable.xcstrings
         }
       }
     },
-    "tab.review" : {
+    "tab.reading" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Review"
+            "value" : "Reading"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "复习"
+            "value" : "阅读"
           }
         }
       }

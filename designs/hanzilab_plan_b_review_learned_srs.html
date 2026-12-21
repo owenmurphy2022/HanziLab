@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HanziLab · Plan B — Review & Learned (SRS)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       HanziLab Design System Tokens (Dark Default / Classic Light)
+       ===================================================================== */
+    :root {
+      --bg-canvas: #1B1717;
+      --surface-card: #2C2827;
+      --surface-inset: #221E1D;
+      --surface-elevated: #363130;
+      --border-subtle: #463F3E;
+      --text-primary: #F5F2F0;
+      --text-secondary: #A8A09C;
+      --text-tertiary: #7A716D;
+      --accent-saved: #EE5550;
+      --accent-review: #86549E;
+      --accent-learned: #45A878;
+      --accent-streak: #FF7A00;
+      --badge-bg: #3A2524;
+      --badge-text: #EE5550;
+      --page-bg: #120F0F;
+      --frame-bezel: #2C2625;
+      --pill-overdue-bg: rgba(238, 85, 80, 0.14);
+      --pill-soon-bg: rgba(134, 84, 158, 0.18);
+      --pill-later-bg: rgba(69, 168, 120, 0.15);
+      --pill-streak-bg: rgba(255, 122, 0, 0.15);
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    body.theme-classic {
+      --bg-canvas: #F7F5F2;
+      --surface-card: #FFFFFF;
+      --surface-inset: #F1EDE7;
+      --surface-elevated: #ECE7E0;
+      --border-subtle: #E6E0DA;
+      --text-primary: #1C1917;
+      --text-secondary: #665E5A;
+      --text-tertiary: #968C87;
+      --accent-saved: #E34A45;
+      --accent-review: #7B4B94;
+      --accent-learned: #389A6A;
+      --accent-streak: #F06E00;
+      --badge-bg: #F9E5E4;
+      --badge-text: #E34A45;
+      --page-bg: #E9E3DC;
+      --frame-bezel: #D4CCC3;
+      --pill-overdue-bg: rgba(227, 74, 69, 0.11);
+      --pill-soon-bg: rgba(123, 75, 148, 0.11);
+      --pill-later-bg: rgba(56, 154, 106, 0.11);
+      --pill-streak-bg: rgba(240, 110, 0, 0.11);
+      --shadow-card: 0 2px 8px rgba(28, 25, 23, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      background-color: var(--page-bg);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .hanzi-serif {
+      font-family: "Songti SC", "Noto Serif SC", "STSong", "PingFang SC", serif;
+    }
+
+    /* Hide scrollbar inside iPhone viewport */
+    .phone-scroll::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+    .phone-scroll {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* iPhone 16 Pro Shell (393px viewport width) */
+    .iphone-shell {
+      width: 409px; /* 393px screen + 8px bezel each side */
+      max-width: 100%;
+      height: 852px;
+      border-radius: 54px;
+      padding: 8px;
+      background: var(--frame-bezel);
+      box-shadow:
+        0 32px 72px rgba(0, 0, 0, 0.48),
+        0 0 0 1px rgba(255, 255, 255, 0.07);
+      transition: background-color 0.25s ease;
+    }
+
+    .iphone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 46px;
+      background-color: var(--bg-canvas);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease;
+    }
+
+    @media (max-width: 440px) {
+      .iphone-shell {
+        width: 100%;
+        height: 820px;
+        border-radius: 40px;
+        padding: 4px;
+      }
+      .iphone-screen {
+        border-radius: 36px;
+      }
+    }
+
+    /* iOS-style Toggle Switch */
+    .ios-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background-color: var(--border-subtle);
+      cursor: pointer;
+      transition: background-color 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      flex-shrink: 0;
+    }
+    .ios-switch.on {
+      background-color: var(--accent-saved);
+    }
+    .ios-switch-thumb {
+      position: absolute;
+      left: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .ios-switch.on .ios-switch-thumb {
+      transform: translateX(18px);
+    }
+
+    /* Smooth Card Dismissal Animation */
+    .vocab-card {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.22s ease,
+                  max-height 0.26s ease,
+                  margin 0.26s ease,
+                  padding 0.26s ease,
+                  background-color 0.25s ease,
+                  border-color 0.25s ease;
+    }
+    .vocab-card:hover {
+      border-color: var(--text-tertiary);
+    }
+    .vocab-card.removing {
+      opacity: 0;
+      transform: translateX(32px) scale(0.96);
+      max-height: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      margin-bottom: -10px;
+      border-width: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Hanzi Badge Pulse on Speak */
+    @keyframes speakPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .speaking {
+      animation: speakPulse 0.28s ease;
+    }
+
+    /* Undo Toast */
+    .undo-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      z-index: 40;
+    }
+    .undo-toast.visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Segmented Controls in External Top Bar */
+    .seg-wrap {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 3px;
+      display: inline-flex;
+      gap: 2px;
+    }
+    .seg-btn {
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background-color: var(--accent-saved);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(238, 85, 80, 0.28);
+    }
+
+    /* Subtle placeholder color */
+    input::placeholder {
+      color: var(--text-tertiary);
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start py-6 px-4 gap-5">
+
+  <!-- =====================================================================
+       Minimal External Top Bar (Screen & Theme Switchers ONLY)
+       ===================================================================== -->
+  <div class="flex flex-wrap items-center justify-center gap-3 w-full max-w-[420px]">
+    <!-- Screen Switcher -->
+    <div class="seg-wrap" role="tablist" aria-label="Screen Switcher">
+      <button id="btn-screen-review" class="seg-btn active" onclick="setScreen('review')">Review</button>
+      <button id="btn-screen-learned" class="seg-btn" onclick="setScreen('learned')">Learned</button>
+    </div>
+
+    <!-- Theme Switcher -->
+    <div class="seg-wrap" role="tablist" aria-label="Theme Switcher">
+      <button id="btn-theme-dark" class="seg-btn active" onclick="setTheme('dark')">Dark</button>
+      <button id="btn-theme-classic" class="seg-btn" onclick="setTheme('classic')">Classic</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       iPhone 16 Pro Viewport Frame
+       ===================================================================== -->
+  <div class="iphone-shell">
+    <div class="iphone-screen">
+
+      <!-- iOS Status Bar with Dynamic Island -->
+      <div class="relative flex items-center justify-between px-7 pt-3.5 pb-2 flex-shrink-0 select-none" style="color: var(--text-primary);">
+        <div class="text-[15px] font-semibold tracking-tight z-10 w-16">14:02</div>
+
+        <!-- Dynamic Island -->
+        <div class="absolute left-1/2 -translate-x-1/2 top-2.5 w-[122px] h-[34px] rounded-full bg-black flex items-center justify-end pr-3">
+          <div class="w-3 h-3 rounded-full" style="background: radial-gradient(circle at 35% 35%, #2b3556 0%, #0d1018 70%); border: 1px solid rgba(255,255,255,0.08);"></div>
+        </div>
+
+        <!-- Status Icons -->
+        <div class="flex items-center justify-end gap-1.5 z-10 w-20">
+          <!-- Cellular -->
+          <div class="flex items-end gap-[2px] h-2.5">
+            <span class="w-[3px] h-1 rounded-[1px] bg-current"></span>
+            <span class="w-[3px] h-1.5 rounded-[1px] bg-current"></span>
+            <span class="w-[3px] h-2 rounded-[1px] bg-current"></span>
+            <span class="w-[3px] h-2.5 rounded-[1px] bg-current opacity-35"></span>
+          </div>
+          <!-- Wi-Fi -->
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9z"/>
+          </svg>
+          <!-- Battery -->
+          <div class="flex items-center">
+            <div class="w-6 h-[11px] rounded-[3.5px] border border-current/45 p-[1.5px] flex items-center">
+              <div class="h-full rounded-[1.5px]" style="width: 78%; background-color: var(--accent-learned);"></div>
+            </div>
+            <div class="w-[2px] h-1 rounded-r-sm bg-current/45 ml-[1px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. Top Navigation Bar -->
+      <header class="flex items-center justify-between px-4 h-12 flex-shrink-0">
+        <button onclick="showInfoToast('Returned to Profile')" class="w-9 h-9 rounded-full flex items-center justify-center transition-opacity active:opacity-50" style="color: var(--text-primary);" aria-label="Back">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+
+        <h1 id="nav-title" class="text-[17px] font-bold tracking-tight" style="color: var(--text-primary);">Review</h1>
+
+        <!-- Sort Button -->
+        <button id="sort-btn" onclick="toggleSort()" class="h-8 px-2.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition-all active:scale-95" style="background-color: var(--surface-card); color: var(--text-secondary); border: 1px solid var(--border-subtle);" title="Toggle sort order">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M7 15l5 5 5-5M7 9l5-5 5 5"/>
+          </svg>
+          <span id="sort-label">Due</span>
+        </button>
+      </header>
+
+      <!-- 2. SRS Search Bar -->
+      <div class="px-4 pt-1 pb-2.5 flex-shrink-0">
+        <div class="flex items-center gap-2 px-3.5 h-10 rounded-[14px]" style="background-color: var(--surface-inset); border: 1px solid var(--border-subtle);">
+          <svg class="w-4 h-4 flex-shrink-0" style="color: var(--text-tertiary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search hanzi, pinyin, or meaning..."
+            oninput="handleSearch()"
+            class="w-full bg-transparent outline-none text-[13.5px]"
+            style="color: var(--text-primary);"
+          />
+          <button id="search-clear" onclick="clearSearch()" class="hidden w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold transition-opacity active:opacity-60" style="background-color: var(--surface-elevated); color: var(--text-secondary);" aria-label="Clear search">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Controls Row (Count + Pinyin / English Toggles) -->
+      <div class="flex items-center justify-between px-4 pb-3 flex-shrink-0">
+        <div class="flex items-baseline gap-1.5">
+          <span id="count-number" class="text-[15px] font-bold tabular-nums" style="color: var(--text-primary);">4</span>
+          <span id="count-label" class="text-[13px] font-medium" style="color: var(--text-secondary);">due now</span>
+        </div>
+
+        <div class="flex items-center gap-3.5">
+          <div class="flex items-center gap-2 cursor-pointer select-none" onclick="toggleOption('pinyin')">
+            <span class="text-[12px] font-medium" style="color: var(--text-secondary);">Pinyin</span>
+            <span id="switch-pinyin" class="ios-switch on"><span class="ios-switch-thumb"></span></span>
+          </div>
+          <div class="flex items-center gap-2 cursor-pointer select-none" onclick="toggleOption('english')">
+            <span class="text-[12px] font-medium" style="color: var(--text-secondary);">English</span>
+            <span id="switch-english" class="ios-switch on"><span class="ios-switch-thumb"></span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4A. Review Screen: SRS Due Bucket Underline Tabs -->
+      <nav id="review-tabs" class="flex flex-shrink-0" style="border-bottom: 1px solid var(--border-subtle);">
+        <!-- Populated by JS -->
+      </nav>
+
+      <!-- 4B. Learned Screen: Compact Stability Filter Chips -->
+      <div id="learned-filters" class="hidden flex-shrink-0 px-4 pb-3 flex gap-2 overflow-x-auto phone-scroll" style="border-bottom: 1px solid var(--border-subtle);">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- 5. Vocabulary Card List -->
+      <main id="card-list" class="phone-scroll flex-1 overflow-y-auto px-4 pt-3 pb-24 flex flex-col gap-2.5">
+        <!-- Populated by JS -->
+      </main>
+
+      <!-- 6. Undo Toast -->
+      <div id="undo-toast" class="undo-toast flex items-center gap-3 px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap" style="background-color: var(--surface-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+        <span id="toast-text" class="text-[12.5px] font-medium">Removed "讳"</span>
+        <button id="toast-undo-btn" onclick="undoLastRemoval()" class="hidden text-[12.5px] font-bold pl-2" style="color: var(--accent-saved); border-left: 1px solid var(--border-subtle);">
+          Undo
+        </button>
+      </div>
+
+      <!-- iOS Home Indicator -->
+      <div class="w-[134px] h-[5px] rounded-full mx-auto mb-2 mt-1 flex-shrink-0" style="background-color: var(--text-primary); opacity: 0.28;"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       Realistic SRS Dataset (Exact Words from User Screenshots)
+       ===================================================================== */
+    const INITIAL_REVIEW = [
+      { id: 'r1', hanzi: '讳', pinyin: 'huì', meaning: 'conceal; shun; regard as taboo', bucket: 'now', status: 'Overdue 2d', ease: 'Ease 2.1', reps: '×2', dueOrder: 1, tone: 'overdue' },
+      { id: 'r2', hanzi: '司令', pinyin: 'sī lìng', meaning: 'commanding officer', bucket: 'now', status: 'Due today', ease: 'Ease 2.3', reps: '×3', dueOrder: 2, tone: 'overdue' },
+      { id: 'r3', hanzi: '帆', pinyin: 'fān', meaning: 'sail; boat', bucket: 'now', status: 'Due today', ease: 'Ease 2.4', reps: '×2', dueOrder: 3, tone: 'streak' },
+      { id: 'r4', hanzi: '风度', pinyin: 'fēng dù', meaning: 'elegance (for men), elegant demeanor, gracious bearing', bucket: 'soon', status: 'In 18h', ease: 'Ease 2.5', reps: '×4', dueOrder: 4, tone: 'soon' },
+      { id: 'r5', hanzi: '发扬', pinyin: 'fā yáng', meaning: 'to develop, to make full use of', bucket: 'soon', status: 'In 2d', ease: 'Ease 2.5', reps: '×3', dueOrder: 5, tone: 'soon' },
+      { id: 'r6', hanzi: '奔', pinyin: 'bēn', meaning: 'run fast, flee; rush about; run', bucket: 'soon', status: 'In 3d', ease: 'Ease 2.6', reps: '×4', dueOrder: 6, tone: 'soon' },
+      { id: 'r7', hanzi: '炊', pinyin: 'chuī', meaning: 'cook; meal', bucket: 'later', status: 'Next: 5d', ease: 'Ease 2.6', reps: '×5', dueOrder: 7, tone: 'later' },
+      { id: 'r8', hanzi: '物美价廉', pinyin: 'wù měi jià lián', meaning: 'good quality and cheap', bucket: 'later', status: 'Next: 6d', ease: 'Ease 2.7', reps: '×5', dueOrder: 8, tone: 'later' }
+    ];
+
+    const INITIAL_LEARNED = [
+      { id: 'l1', hanzi: '绅士', pinyin: 'shēn shì', meaning: 'gentleman', intervalDays: 32, status: 'Next: 32d', ease: 'Ease 2.6', reps: '×7' },
+      { id: 'l2', hanzi: '国务院', pinyin: 'Guó Wù Yuàn', meaning: 'State Council (PRC), State Department (US)', intervalDays: 68, status: 'Next: 68d', ease: 'Ease 2.8', reps: '×9' },
+      { id: 'l3', hanzi: '奔驰', pinyin: 'bēn chí', meaning: 'to run quickly, to speed, to gallop', intervalDays: 14, status: 'Next: 14d', ease: 'Ease 2.5', reps: '×5' },
+      { id: 'l4', hanzi: '丢人', pinyin: 'diū rén', meaning: 'to lose face', intervalDays: 21, status: 'Next: 21d', ease: 'Ease 2.5', reps: '×6' },
+      { id: 'l5', hanzi: '渴望', pinyin: 'kě wàng', meaning: 'to thirst for, to long for', intervalDays: 45, status: 'Next: 45d', ease: 'Ease 2.7', reps: '×8' },
+      { id: 'l6', hanzi: '测量', pinyin: 'cè liáng', meaning: 'survey, to measure, to gauge, to determine', intervalDays: 92, status: 'Next: 92d', ease: 'Ease 2.9', reps: '×11' },
+      { id: 'l7', hanzi: '格式', pinyin: 'gé shì', meaning: 'form, specification, format', intervalDays: 36, status: 'Next: 36d', ease: 'Ease 2.6', reps: '×7' },
+      { id: 'l8', hanzi: '悲哀', pinyin: 'bēi āi', meaning: 'grieved, sorrowful', intervalDays: 18, status: 'Next: 18d', ease: 'Ease 2.4', reps: '×6' },
+      { id: 'l9', hanzi: '弱点', pinyin: 'ruò diǎn', meaning: 'weak point, failing', intervalDays: 62, status: 'Next: 62d', ease: 'Ease 2.8', reps: '×9' }
+    ];
+
+    /* =====================================================================
+       App State
+       ===================================================================== */
+    const state = {
+      screen: 'review',       // 'review' | 'learned'
+      theme: 'dark',          // 'dark' | 'classic'
+      reviewBucket: 'now',    // 'now' | 'soon' | 'later'
+      learnedFilter: 'all',   // 'all' | '7d' | '30d' | 'mastered'
+      sortMode: 'due',        // 'due' | 'az'
+      showPinyin: true,
+      showEnglish: true,
+      query: '',
+      reviewItems: [...INITIAL_REVIEW],
+      learnedItems: [...INITIAL_LEARNED],
+      lastRemoved: null
+    };
+
+    let toastTimer = null;
+
+    /* =====================================================================
+       UI Actions
+       ===================================================================== */
+    function setScreen(screen) {
+      state.screen = screen;
+      document.getElementById('btn-screen-review').classList.toggle('active', screen === 'review');
+      document.getElementById('btn-screen-learned').classList.toggle('active', screen === 'learned');
+      document.getElementById('nav-title').textContent = screen === 'review' ? 'Review' : 'Learned';
+      render();
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      document.body.classList.toggle('theme-classic', theme === 'classic');
+      document.getElementById('btn-theme-dark').classList.toggle('active', theme === 'dark');
+      document.getElementById('btn-theme-classic').classList.toggle('active', theme === 'classic');
+    }
+
+    function setReviewBucket(bucket) {
+      state.reviewBucket = bucket;
+      render();
+    }
+
+    function setLearnedFilter(filter) {
+      state.learnedFilter = filter;
+      render();
+    }
+
+    function toggleSort() {
+      state.sortMode = state.sortMode === 'due' ? 'az' : 'due';
+      document.getElementById('sort-label').textContent = state.sortMode === 'due'
+        ? (state.screen === 'review' ? 'Due' : 'SRS')
+        : 'A–Z';
+      renderList();
+    }
+
+    function toggleOption(option) {
+      if (option === 'pinyin') {
+        state.showPinyin = !state.showPinyin;
+        document.getElementById('switch-pinyin').classList.toggle('on', state.showPinyin);
+      } else {
+        state.showEnglish = !state.showEnglish;
+        document.getElementById('switch-english').classList.toggle('on', state.showEnglish);
+      }
+      renderList();
+    }
+
+    function handleSearch() {
+      const input = document.getElementById('search-input');
+      state.query = input.value.trim().toLowerCase();
+      document.getElementById('search-clear').classList.toggle('hidden', state.query.length === 0);
+      render();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      state.query = '';
+      document.getElementById('search-clear').classList.add('hidden');
+      render();
+    }
+
+    function speakHanzi(word, badgeEl) {
+      if (badgeEl) {
+        badgeEl.classList.remove('speaking');
+        void badgeEl.offsetWidth;
+        badgeEl.classList.add('speaking');
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'zh-CN';
+        utterance.rate = 0.88;
+        window.speechSynthesis.speak(utterance);
+      }
+      showInfoToast(`Playing pronunciation: "${word}"`);
+    }
+
+    function removeCard(id) {
+      const listName = state.screen === 'review' ? 'reviewItems' : 'learnedItems';
+      const arr = state[listName];
+      const index = arr.findIndex(item => item.id === id);
+      if (index === -1) return;
+
+      const cardEl = document.getElementById(`card-${id}`);
+      if (cardEl) {
+        cardEl.style.maxHeight = `${cardEl.offsetHeight}px`;
+        void cardEl.offsetHeight;
+        cardEl.classList.add('removing');
+      }
+
+      setTimeout(() => {
+        const [removed] = arr.splice(index, 1);
+        state.lastRemoved = { listName, item: removed, index };
+        render();
+        showUndoToast(`Removed "${removed.hanzi}"`);
+      }, 240);
+    }
+
+    function undoLastRemoval() {
+      if (!state.lastRemoved) return;
+      const { listName, item, index } = state.lastRemoved;
+      state[listName].splice(index, 0, item);
+      state.lastRemoved = null;
+      hideToast();
+      render();
+    }
+
+    function showUndoToast(message) {
+      const toast = document.getElementById('undo-toast');
+      document.getElementById('toast-text').textContent = message;
+      document.getElementById('toast-undo-btn').classList.remove('hidden');
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4200);
+    }
+
+    function showInfoToast(message) {
+      const toast = document.getElementById('undo-toast');
+      document.getElementById('toast-text').textContent = message;
+      document.getElementById('toast-undo-btn').classList.add('hidden');
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 1800);
+    }
+
+    function hideToast() {
+      document.getElementById('undo-toast').classList.remove('visible');
+    }
+
+    /* =====================================================================
+       Formatting Helpers
+       ===================================================================== */
+    function getBadgeFontSize(text) {
+      const len = text.length;
+      if (len === 1) return '27px';
+      if (len === 2) return '19px';
+      if (len === 3) return '14.5px';
+      return '11.5px';
+    }
+
+    function getStatusPillStyle(tone) {
+      switch (tone) {
+        case 'overdue':
+          return `background-color: var(--pill-overdue-bg); color: var(--accent-saved);`;
+        case 'streak':
+          return `background-color: var(--pill-streak-bg); color: var(--accent-streak);`;
+        case 'soon':
+          return `background-color: var(--pill-soon-bg); color: var(--accent-review);`;
+        case 'later':
+        default:
+          return `background-color: var(--pill-later-bg); color: var(--accent-learned);`;
+      }
+    }
+
+    function matchesSearch(item) {
+      if (!state.query) return true;
+      return item.hanzi.includes(state.query)
+        || item.pinyin.toLowerCase().includes(state.query)
+        || item.meaning.toLowerCase().includes(state.query);
+    }
+
+    /* =====================================================================
+       Rendering
+       ===================================================================== */
+    function renderReviewTabs() {
+      const tabsEl = document.getElementById('review-tabs');
+      if (state.screen !== 'review') {
+        tabsEl.classList.add('hidden');
+        return;
+      }
+      tabsEl.classList.remove('hidden');
+
+      const counts = {
+        now: state.reviewItems.filter(i => i.bucket === 'now').length,
+        soon: state.reviewItems.filter(i => i.bucket === 'soon').length,
+        later: state.reviewItems.filter(i => i.bucket === 'later').length
+      };
+
+      const defs = [
+        { id: 'now', label: 'Due Now', count: counts.now, badgeColor: 'var(--accent-saved)' },
+        { id: 'soon', label: 'Soon', count: counts.soon, badgeColor: 'var(--accent-review)' },
+        { id: 'later', label: 'Later', count: counts.later, badgeColor: 'var(--accent-learned)' }
+      ];
+
+      tabsEl.innerHTML = defs.map(tab => {
+        const active = state.reviewBucket === tab.id;
+        return `
+          <button onclick="setReviewBucket('${tab.id}')"
+            class="flex-1 py-2.5 flex items-center justify-center gap-1.5 relative transition-colors"
+            style="color: ${active ? 'var(--text-primary)' : 'var(--text-secondary)'};">
+            <span class="text-[13.5px] font-semibold">${tab.label}</span>
+            <span class="text-[10.5px] font-bold px-1.5 py-[1px] rounded-full tabular-nums"
+              style="background-color: ${active ? tab.badgeColor : 'var(--surface-inset)'}; color: ${active ? '#FFFFFF' : 'var(--text-tertiary)'};">
+              ${tab.count}
+            </span>
+            ${active ? `<span class="absolute left-3 right-3 bottom-0 h-[2.5px] rounded-full" style="background-color: var(--accent-saved);"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderLearnedFilters() {
+      const wrap = document.getElementById('learned-filters');
+      if (state.screen !== 'learned') {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+
+      const chips = [
+        { id: 'all', label: 'All' },
+        { id: '7d', label: '7d+' },
+        { id: '30d', label: '30d+' },
+        { id: 'mastered', label: 'Mastered' }
+      ];
+
+      wrap.innerHTML = chips.map(chip => {
+        const active = state.learnedFilter === chip.id;
+        return `
+          <button onclick="setLearnedFilter('${chip.id}')"
+            class="px-3.5 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap transition-all flex-shrink-0"
+            style="
+              background-color: ${active ? 'var(--accent-learned)' : 'var(--surface-inset)'};
+              color: ${active ? '#FFFFFF' : 'var(--text-secondary)'};
+              border: 1px solid ${active ? 'transparent' : 'var(--border-subtle)'};
+            ">
+            ${chip.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getFilteredItems() {
+      let list = [];
+      if (state.screen === 'review') {
+        list = state.reviewItems.filter(i => i.bucket === state.reviewBucket && matchesSearch(i));
+        if (state.sortMode === 'az') {
+          list.sort((a, b) => a.pinyin.localeCompare(b.pinyin));
+        } else {
+          list.sort((a, b) => a.dueOrder - b.dueOrder);
+        }
+      } else {
+        list = state.learnedItems.filter(i => {
+          if (!matchesSearch(i)) return false;
+          if (state.learnedFilter === '7d') return i.intervalDays >= 7 && i.intervalDays < 30;
+          if (state.learnedFilter === '30d') return i.intervalDays >= 30 && i.intervalDays < 60;
+          if (state.learnedFilter === 'mastered') return i.intervalDays >= 60;
+          return true;
+        });
+        if (state.sortMode === 'az') {
+          list.sort((a, b) => a.pinyin.localeCompare(b.pinyin));
+        } else {
+          list.sort((a, b) => b.intervalDays - a.intervalDays);
+        }
+      }
+      return list;
+    }
+
+    function renderCount(filteredCount) {
+      document.getElementById('count-number').textContent = filteredCount;
+      if (state.screen === 'review') {
+        const suffix = state.reviewBucket === 'now' ? 'due now'
+          : (state.reviewBucket === 'soon' ? 'due soon' : 'scheduled later');
+        document.getElementById('count-label').textContent = suffix;
+      } else {
+        document.getElementById('count-label').textContent = 'learned';
+      }
+    }
+
+    function renderList() {
+      const listEl = document.getElementById('card-list');
+      const items = getFilteredItems();
+      renderCount(items.length);
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="flex flex-col items-center justify-center py-20 px-6 text-center">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-3" style="background-color: var(--surface-card); border: 1px solid var(--border-subtle); color: var(--text-tertiary);">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+              </svg>
+            </div>
+            <p class="text-[14px] font-semibold" style="color: var(--text-primary);">
+              ${state.query ? 'No matching words' : 'All clear in this bucket'}
+            </p>
+            <p class="text-[12px] mt-1" style="color: var(--text-secondary);">
+              ${state.query ? 'Try searching another hanzi, pinyin, or meaning.' : 'Great work staying on top of your SRS queue.'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => {
+        const tone = state.screen === 'review' ? item.tone : 'later';
+        const pillStyle = getStatusPillStyle(tone);
+
+        return `
+          <article id="card-${item.id}" class="vocab-card flex items-center gap-3 p-3">
+            <!-- 56×56 Hanzi Badge (Tap to pronounce) -->
+            <button
+              onclick="speakHanzi('${item.hanzi}', this)"
+              class="w-14 h-14 rounded-[14px] flex items-center justify-center flex-shrink-0 hanzi-serif font-semibold leading-none select-none cursor-pointer transition-transform active:scale-95 relative group"
+              style="background-color: var(--badge-bg); color: var(--badge-text); font-size: ${getBadgeFontSize(item.hanzi)};"
+              title="Tap to pronounce">
+              <span class="px-1 text-center whitespace-nowrap">${item.hanzi}</span>
+            </button>
+
+            <!-- Center Content -->
+            <div class="flex-1 min-w-0 flex flex-col justify-center">
+              ${state.showPinyin
+                ? `<div class="text-[15px] font-semibold leading-tight truncate" style="color: var(--text-primary);">${item.pinyin}</div>`
+                : ''
+              }
+              ${state.showEnglish
+                ? `<div class="text-[12.5px] leading-snug truncate ${state.showPinyin ? 'mt-0.5' : ''}" style="color: var(--text-secondary);">${item.meaning}</div>`
+                : ''
+              }
+
+              <!-- Compact SRS Metadata Pill Row -->
+              <div class="flex items-center gap-1.5 ${(state.showPinyin || state.showEnglish) ? 'mt-1.5' : ''}">
+                <span class="text-[10.5px] font-semibold px-2 py-[2px] rounded-full tabular-nums" style="${pillStyle}">
+                  ${item.status}
+                </span>
+                <span class="text-[10.5px] font-medium px-1.5 py-[2px] rounded-full tabular-nums" style="background-color: var(--surface-inset); color: var(--text-tertiary);">
+                  ${item.ease} · ${item.reps}
+                </span>
+              </div>
+            </div>
+
+            <!-- Right Actions: Speaker + Remove -->
+            <div class="flex items-center gap-0.5 flex-shrink-0">
+              <button
+                onclick="speakHanzi('${item.hanzi}', this.closest('.vocab-card').querySelector('button'))"
+                class="w-7 h-7 rounded-full flex items-center justify-center opacity-55 hover:opacity-100 transition-opacity active:scale-90"
+                style="color: var(--text-secondary);"
+                aria-label="Pronounce ${item.hanzi}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+              </button>
+              <button
+                onclick="removeCard('${item.id}')"
+                class="w-7 h-7 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity active:scale-90"
+                style="color: var(--text-primary);"
+                aria-label="Remove ${item.hanzi}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function render() {
+      document.getElementById('sort-label').textContent = state.sortMode === 'due'
+        ? (state.screen === 'review' ? 'Due' : 'SRS')
+        : 'A–Z';
+      renderReviewTabs();
+      renderLearnedFilters();
+      renderList();
+    }
+
+    // Initialize
+    render();
+  </script>
+</body>
+</html>

@@ -11,6 +11,8 @@ import SwiftUI
 enum ProfileRoute: Hashable {
     case reading
     case streakHistory
+    case review
+    case learned
     case settings
 }
 

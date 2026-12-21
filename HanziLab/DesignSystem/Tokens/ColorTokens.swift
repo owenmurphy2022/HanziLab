@@ -11,6 +11,9 @@ enum ColorTokens {
     static let surfaceInset = Color(light: "#F1EDE7", dark: "#221E1D")
     /// 浮层与交互悬停底色
     static let surfaceElevated = Color(light: "#ECE7E0", dark: "#363130")
+    /// 演示规范中的汉字徽章底色与前景色
+    static let badgeHanziBackground = Color(light: "#F9E5E4", dark: "#3A2524")
+    static let badgeHanziForeground = Color(light: "#E34A45", dark: "#EE5550")
     /// 卡片内部柔和描边
     static let borderSubtle = Color(light: "#E6E0DA", dark: "#463F3E")
     /// 底部导航栏背景

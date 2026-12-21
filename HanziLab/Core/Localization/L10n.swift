@@ -208,32 +208,4 @@ enum L10n {
         static let adjustGoalTitle: LocalizedStringKey = "streak.shortcut.adjustGoal.title"
         static let adjustGoalSubtitle: LocalizedStringKey = "streak.shortcut.adjustGoal.subtitle"
     }
-
-    enum Vocabulary {
-        static let reviewTitle: LocalizedStringKey = "vocabulary.review.title"
-        static let learnedTitle: LocalizedStringKey = "vocabulary.learned.title"
-        static let searchPlaceholder: LocalizedStringKey = "vocabulary.search.placeholder"
-        static let pinyin: LocalizedStringKey = "vocabulary.toggle.pinyin"
-        static let english: LocalizedStringKey = "vocabulary.toggle.english"
-        static let sortTitle: LocalizedStringKey = "vocabulary.sort.title"
-        static let sortDueSoon: LocalizedStringKey = "vocabulary.sort.dueSoon"
-        static let sortStability: LocalizedStringKey = "vocabulary.sort.stability"
-        static let sortName: LocalizedStringKey = "vocabulary.sort.name"
-        static let dueNow: LocalizedStringKey = "vocabulary.review.dueNow"
-        static let soon: LocalizedStringKey = "vocabulary.review.soon"
-        static let later: LocalizedStringKey = "vocabulary.review.later"
-        static let mastered: LocalizedStringKey = "vocabulary.learned.mastered"
-        static let stabilitySeven: LocalizedStringKey = "vocabulary.learned.7d"
-        static let stabilityThirty: LocalizedStringKey = "vocabulary.learned.30d"
-        static let all: LocalizedStringKey = "vocabulary.learned.all"
-        static let stabilityDays: LocalizedStringKey = "vocabulary.stability.days"
-        static let dueNowLabel: LocalizedStringKey = "vocabulary.due.now"
-        static let dueHours: LocalizedStringKey = "vocabulary.due.hours"
-        static let dueDays: LocalizedStringKey = "vocabulary.due.days"
-        static let remove: LocalizedStringKey = "vocabulary.action.remove"
-        static let undo: LocalizedStringKey = "vocabulary.action.undo"
-        static let removed: LocalizedStringKey = "vocabulary.action.removed"
-        static let emptyTitle: LocalizedStringKey = "vocabulary.empty.title"
-        static let emptySubtitle: LocalizedStringKey = "vocabulary.empty.subtitle"
-    }
 }

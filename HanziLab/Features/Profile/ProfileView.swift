@@ -42,13 +42,17 @@ struct ProfileView: View {
                                 accentColor: ColorTokens.accentReview,
                                 value: "92",
                                 label: L10n.Profile.statReview
-                            )
+                            ) {
+                                router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.review)
+                            }
                             StatMetricCard(
                                 iconName: "graduationcap.fill",
                                 accentColor: ColorTokens.accentLearned,
                                 value: "67",
                                 label: L10n.Profile.statLearned
-                            )
+                            ) {
+                                router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.learned)
+                            }
                             StatMetricCard(
                                 iconName: "bookmark.fill",
                                 accentColor: ColorTokens.accentSaved,
@@ -106,6 +110,12 @@ struct ProfileView: View {
                     }
                 case .settings:
                     SettingsView()
+                case .review:
+                    ReviewView()
+                        .toolbar(.hidden, for: .navigationBar)
+                case .learned:
+                    LearnedView()
+                        .toolbar(.hidden, for: .navigationBar)
                 }
             }
             .sheet(isPresented: $showAppearanceSheet) {

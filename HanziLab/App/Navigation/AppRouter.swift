@@ -12,6 +12,8 @@ enum ProfileRoute: Hashable {
     case reading
     case streakHistory
     case settings
+    case review
+    case learned
 }
 
 @Observable

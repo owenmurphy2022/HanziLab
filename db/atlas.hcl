@@ -14,9 +14,10 @@ env "local" {
   ]
   url = var.database_url
   dev = "docker://postgres/16/dev?search_path=public"
-
+  
   migration {
     dir = "file://migrations"
+    revisions_schema = "atlas_schema_revisions"
   }
 
   format {

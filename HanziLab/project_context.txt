@@ -53,6 +53,14 @@ HanziLab/
   - Features/Streak/Views/Components/StreakRibbonCalendarCard.swift
   - Features/Streak/Views/Components/WeeklyReviewChartCard.swift
   - Features/Streak/Views/StreakHistoryView.swift
+  - Features/Vocabulary/Data/VocabularyRepository.swift
+  - Features/Vocabulary/Models/VocabularyModels.swift
+  - Features/Vocabulary/ViewModels/VocabularyViewModel.swift
+  - Features/Vocabulary/Views/Components/VocabularyComponents.swift
+  - Features/Vocabulary/Views/Components/VocabularyWordCard.swift
+  - Features/Vocabulary/Views/LearnedView.swift
+  - Features/Vocabulary/Views/ReviewView.swift
+  - Features/Vocabulary/Views/VocabularyListView.swift
   - Resources/Localizable.xcstrings
 
 # FILE CONTENTS
@@ -125,30 +133,32 @@ FILE: App/MainTabView.swift
 
 import SwiftUI
 
+// App/MainTabView.swift
 struct MainTabView: View {
     @Environment(AppRouter.self) private var router
 
     var body: some View {
         @Bindable var router = router
 
-        TabView(selection: $router.selectedTab) {
-            HomeView()
-                .tag(AppTab.home)
-                .toolbar(.hidden, for: .tabBar)
+        VStack(spacing: 0) {
+            TabView(selection: $router.selectedTab) {
+                HomeView()
+                    .tag(AppTab.home)
+                    .toolbar(.hidden, for: .tabBar)
 
-            LearnView()
-                .tag(AppTab.learn)
-                .toolbar(.hidden, for: .tabBar)
+                LearnView()
+                    .tag(AppTab.learn)
+                    .toolbar(.hidden, for: .tabBar)
 
-            ReadingView()
-                .tag(AppTab.reading)
-                .toolbar(.hidden, for: .tabBar)
+                ReadingView()
+                    .tag(AppTab.reading)
+                    .toolbar(.hidden, for: .tabBar)
 
-            ProfileView()
-                .tag(AppTab.me)
-                .toolbar(.hidden, for: .tabBar)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+                ProfileView()
+                    .tag(AppTab.me)
+                    .toolbar(.hidden, for: .tabBar)
+            }
+
             TabBarChrome(selectedTab: router.selectedTab) { tab in
                 withAnimation(.easeInOut(duration: 0.16)) {
                     router.select(tab)
@@ -222,6 +232,8 @@ import SwiftUI
 enum ProfileRoute: Hashable {
     case reading
     case streakHistory
+    case review
+    case learned
     case settings
 }
 
@@ -517,6 +529,36 @@ enum L10n {
 
         static let adjustGoalTitle: LocalizedStringKey = "streak.shortcut.adjustGoal.title"
         static let adjustGoalSubtitle: LocalizedStringKey = "streak.shortcut.adjustGoal.subtitle"
+    }
+
+    enum Vocabulary {
+        static let reviewTitle: LocalizedStringKey = "vocabulary.review.title"
+        static let learnedTitle: LocalizedStringKey = "vocabulary.learned.title"
+        static let searchPlaceholder: LocalizedStringKey = "vocabulary.search.placeholder"
+        static let pinyin: LocalizedStringKey = "vocabulary.toggle.pinyin"
+        static let english: LocalizedStringKey = "vocabulary.toggle.english"
+        static let dueNow: LocalizedStringKey = "vocabulary.bucket.dueNow"
+        static let soon: LocalizedStringKey = "vocabulary.bucket.soon"
+        static let later: LocalizedStringKey = "vocabulary.bucket.later"
+        static let countDueNow: LocalizedStringKey = "vocabulary.count.dueNow"
+        static let countDueSoon: LocalizedStringKey = "vocabulary.count.dueSoon"
+        static let countLater: LocalizedStringKey = "vocabulary.count.later"
+        static let countLearned: LocalizedStringKey = "vocabulary.count.learned"
+        static let all: LocalizedStringKey = "vocabulary.filter.all"
+        static let sevenDays: LocalizedStringKey = "vocabulary.filter.7d"
+        static let thirtyDays: LocalizedStringKey = "vocabulary.filter.30d"
+        static let mastered: LocalizedStringKey = "vocabulary.filter.mastered"
+        static let dueSort: LocalizedStringKey = "vocabulary.sort.due"
+        static let srsSort: LocalizedStringKey = "vocabulary.sort.srs"
+        static let azSort: LocalizedStringKey = "vocabulary.sort.az"
+        static let undo: LocalizedStringKey = "vocabulary.undo"
+        static let removed: LocalizedStringKey = "vocabulary.removed"
+        static let noMatchesTitle: LocalizedStringKey = "vocabulary.empty.matches.title"
+        static let noMatchesSubtitle: LocalizedStringKey = "vocabulary.empty.matches.subtitle"
+        static let allClearTitle: LocalizedStringKey = "vocabulary.empty.clear.title"
+        static let allClearSubtitle: LocalizedStringKey = "vocabulary.empty.clear.subtitle"
+        static let pronounce: LocalizedStringKey = "vocabulary.pronounce"
+        static let remove: LocalizedStringKey = "vocabulary.remove"
     }
 }
 
@@ -847,6 +889,9 @@ enum ColorTokens {
     static let surfaceInset = Color(light: "#F1EDE7", dark: "#221E1D")
     /// 浮层与交互悬停底色
     static let surfaceElevated = Color(light: "#ECE7E0", dark: "#363130")
+    /// 演示规范中的汉字徽章底色与前景色
+    static let badgeHanziBackground = Color(light: "#F9E5E4", dark: "#3A2524")
+    static let badgeHanziForeground = Color(light: "#E34A45", dark: "#EE5550")
     /// 卡片内部柔和描边
     static let borderSubtle = Color(light: "#E6E0DA", dark: "#463F3E")
     /// 底部导航栏背景
@@ -903,6 +948,7 @@ import CoreFoundation
 
 enum RadiusTokens {
     static let iconBadge: CGFloat = 14
+    static let compactCard: CGFloat = 18
     static let card: CGFloat = 22
     static let pill: CGFloat = 999
 }
@@ -3491,13 +3537,17 @@ struct ProfileView: View {
                                 accentColor: ColorTokens.accentReview,
                                 value: "92",
                                 label: L10n.Profile.statReview
-                            )
+                            ) {
+                                router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.review)
+                            }
                             StatMetricCard(
                                 iconName: "graduationcap.fill",
                                 accentColor: ColorTokens.accentLearned,
                                 value: "67",
                                 label: L10n.Profile.statLearned
-                            )
+                            ) {
+                                router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.learned)
+                            }
                             StatMetricCard(
                                 iconName: "bookmark.fill",
                                 accentColor: ColorTokens.accentSaved,
@@ -3553,6 +3603,12 @@ struct ProfileView: View {
                     StreakHistoryView {
                         router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.settings)
                     }
+                case .review:
+                    ReviewView()
+                        .toolbar(.hidden, for: .navigationBar)
+                case .learned:
+                    LearnedView()
+                        .toolbar(.hidden, for: .navigationBar)
                 case .settings:
                     SettingsView()
                 }
@@ -6465,12 +6521,879 @@ struct StreakHistoryView: View {
 
 
 ============================================================
+FILE: Features/Vocabulary/Data/VocabularyRepository.swift
+============================================================
+import Foundation
+
+protocol VocabularyRepositoryProtocol {
+    func fetchReviewWords() -> [VocabularyWord]
+    func fetchLearnedWords() -> [VocabularyWord]
+}
+
+struct MockVocabularyRepository: VocabularyRepositoryProtocol {
+    func fetchReviewWords() -> [VocabularyWord] {
+        [
+            .init(id: "r1", simplifiedHanzi: "讳", pinyin: "huì", meaning: "conceal; shun; regard as taboo", bucket: .dueNow, intervalDays: 0, status: "Overdue 2d", ease: "Ease 2.1", repetitions: "×2", dueOrder: 1, tone: .overdue),
+            .init(id: "r2", simplifiedHanzi: "司令", pinyin: "sī lìng", meaning: "commanding officer", bucket: .dueNow, intervalDays: 0, status: "Due today", ease: "Ease 2.3", repetitions: "×3", dueOrder: 2, tone: .overdue),
+            .init(id: "r3", simplifiedHanzi: "帆", pinyin: "fān", meaning: "sail; boat", bucket: .dueNow, intervalDays: 0, status: "Due today", ease: "Ease 2.4", repetitions: "×2", dueOrder: 3, tone: .streak),
+            .init(id: "r4", simplifiedHanzi: "风度", pinyin: "fēng dù", meaning: "elegance (for men), elegant demeanor, gracious bearing", bucket: .soon, intervalDays: 1, status: "In 18h", ease: "Ease 2.5", repetitions: "×4", dueOrder: 4, tone: .soon),
+            .init(id: "r5", simplifiedHanzi: "发扬", pinyin: "fā yáng", meaning: "to develop, to make full use of", bucket: .soon, intervalDays: 2, status: "In 2d", ease: "Ease 2.5", repetitions: "×3", dueOrder: 5, tone: .soon),
+            .init(id: "r6", simplifiedHanzi: "奔", pinyin: "bēn", meaning: "run fast, flee; rush about; run", bucket: .soon, intervalDays: 3, status: "In 3d", ease: "Ease 2.6", repetitions: "×4", dueOrder: 6, tone: .soon),
+            .init(id: "r7", simplifiedHanzi: "炊", pinyin: "chuī", meaning: "cook; meal", bucket: .later, intervalDays: 5, status: "Next: 5d", ease: "Ease 2.6", repetitions: "×5", dueOrder: 7, tone: .later),
+            .init(id: "r8", simplifiedHanzi: "物美价廉", pinyin: "wù měi jià lián", meaning: "good quality and cheap", bucket: .later, intervalDays: 6, status: "Next: 6d", ease: "Ease 2.7", repetitions: "×5", dueOrder: 8, tone: .later)
+        ]
+    }
+
+    func fetchLearnedWords() -> [VocabularyWord] {
+        [
+            .init(id: "l1", simplifiedHanzi: "绅士", pinyin: "shēn shì", meaning: "gentleman", bucket: nil, intervalDays: 32, status: "Next: 32d", ease: "Ease 2.6", repetitions: "×7", dueOrder: 1, tone: .later),
+            .init(id: "l2", simplifiedHanzi: "国务院", pinyin: "Guó Wù Yuàn", meaning: "State Council (PRC), State Department (US)", bucket: nil, intervalDays: 68, status: "Next: 68d", ease: "Ease 2.8", repetitions: "×9", dueOrder: 2, tone: .later),
+            .init(id: "l3", simplifiedHanzi: "奔驰", pinyin: "bēn chí", meaning: "to run quickly, to speed, to gallop", bucket: nil, intervalDays: 14, status: "Next: 14d", ease: "Ease 2.5", repetitions: "×5", dueOrder: 3, tone: .later),
+            .init(id: "l4", simplifiedHanzi: "丢人", pinyin: "diū rén", meaning: "to lose face", bucket: nil, intervalDays: 21, status: "Next: 21d", ease: "Ease 2.5", repetitions: "×6", dueOrder: 4, tone: .later),
+            .init(id: "l5", simplifiedHanzi: "渴望", pinyin: "kě wàng", meaning: "to thirst for, to long for", bucket: nil, intervalDays: 45, status: "Next: 45d", ease: "Ease 2.7", repetitions: "×8", dueOrder: 5, tone: .later),
+            .init(id: "l6", simplifiedHanzi: "测量", pinyin: "cè liáng", meaning: "survey, to measure, to gauge, to determine", bucket: nil, intervalDays: 92, status: "Next: 92d", ease: "Ease 2.9", repetitions: "×11", dueOrder: 6, tone: .later),
+            .init(id: "l7", simplifiedHanzi: "格式", pinyin: "gé shì", meaning: "form, specification, format", bucket: nil, intervalDays: 36, status: "Next: 36d", ease: "Ease 2.6", repetitions: "×7", dueOrder: 7, tone: .later),
+            .init(id: "l8", simplifiedHanzi: "悲哀", pinyin: "bēi āi", meaning: "grieved, sorrowful", bucket: nil, intervalDays: 18, status: "Next: 18d", ease: "Ease 2.4", repetitions: "×6", dueOrder: 8, tone: .later),
+            .init(id: "l9", simplifiedHanzi: "弱点", pinyin: "ruò diǎn", meaning: "weak point, failing", bucket: nil, intervalDays: 62, status: "Next: 62d", ease: "Ease 2.8", repetitions: "×9", dueOrder: 9, tone: .later)
+        ]
+    }
+}
+
+
+============================================================
+FILE: Features/Vocabulary/Models/VocabularyModels.swift
+============================================================
+import Foundation
+import SwiftUI
+
+enum DueBucket: String, CaseIterable, Identifiable {
+    case dueNow
+    case soon
+    case later
+
+    var id: String { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .dueNow: return L10n.Vocabulary.dueNow
+        case .soon: return L10n.Vocabulary.soon
+        case .later: return L10n.Vocabulary.later
+        }
+    }
+
+    var countLabelKey: LocalizedStringKey {
+        switch self {
+        case .dueNow: return L10n.Vocabulary.countDueNow
+        case .soon: return L10n.Vocabulary.countDueSoon
+        case .later: return L10n.Vocabulary.countLater
+        }
+    }
+
+    var accentColor: Color {
+        switch self {
+        case .dueNow: return ColorTokens.accentSaved
+        case .soon: return ColorTokens.accentReview
+        case .later: return ColorTokens.accentLearned
+        }
+    }
+}
+
+enum LearnedStabilityFilter: String, CaseIterable, Identifiable {
+    case all
+    case sevenDays
+    case thirtyDays
+    case mastered
+
+    var id: String { rawValue }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .all: return L10n.Vocabulary.all
+        case .sevenDays: return L10n.Vocabulary.sevenDays
+        case .thirtyDays: return L10n.Vocabulary.thirtyDays
+        case .mastered: return L10n.Vocabulary.mastered
+        }
+    }
+}
+
+enum VocabularySort: String, CaseIterable, Identifiable {
+    case due
+    case alphabetical
+
+    var id: String { rawValue }
+}
+
+enum VocabularyStatusTone: Equatable {
+    case overdue
+    case streak
+    case soon
+    case later
+
+    var foregroundColor: Color {
+        switch self {
+        case .overdue: return ColorTokens.accentSaved
+        case .streak: return ColorTokens.accentStreak
+        case .soon: return ColorTokens.accentReview
+        case .later: return ColorTokens.accentLearned
+        }
+    }
+
+    var backgroundColor: Color {
+        switch self {
+        case .overdue, .streak: return foregroundColor.opacity(0.15)
+        case .soon: return ColorTokens.accentReview.opacity(0.18)
+        case .later: return ColorTokens.accentLearned.opacity(0.15)
+        }
+    }
+}
+
+struct VocabularyWord: Identifiable, Equatable {
+    let id: String
+    let simplifiedHanzi: String
+    let pinyin: String
+    let meaning: String
+    let bucket: DueBucket?
+    let intervalDays: Int
+    let status: String
+    let ease: String
+    let repetitions: String
+    let dueOrder: Int
+    let tone: VocabularyStatusTone
+
+    func hanzi(useTraditional: Bool) -> String {
+        guard useTraditional else { return simplifiedHanzi }
+        return simplifiedHanzi.applyingTransform(StringTransform("Simplified-Traditional"), reverse: false) ?? simplifiedHanzi
+    }
+}
+
+
+============================================================
+FILE: Features/Vocabulary/ViewModels/VocabularyViewModel.swift
+============================================================
+import Observation
+import Foundation
+
+enum VocabularyScreen {
+    case review
+    case learned
+}
+
+@Observable
+final class VocabularyViewModel {
+    private let repository: VocabularyRepositoryProtocol
+    let screen: VocabularyScreen
+
+    private(set) var reviewWords: [VocabularyWord]
+    private(set) var learnedWords: [VocabularyWord]
+
+    var selectedBucket: DueBucket = .dueNow
+    var stabilityFilter: LearnedStabilityFilter = .all
+    var sort: VocabularySort = .due
+    var query: String = ""
+    var showPinyin: Bool = true
+    var showEnglish: Bool = true
+    var removedWord: VocabularyWord?
+    var removedIndex: Int?
+    var removedFromReview: Bool?
+    var showUndoToast: Bool = false
+
+    init(screen: VocabularyScreen, repository: VocabularyRepositoryProtocol = MockVocabularyRepository()) {
+        self.screen = screen
+        self.repository = repository
+        self.reviewWords = repository.fetchReviewWords()
+        self.learnedWords = repository.fetchLearnedWords()
+    }
+
+    var bucketCounts: [DueBucket: Int] {
+        Dictionary(
+            uniqueKeysWithValues: DueBucket.allCases.map { bucket in
+                (bucket, reviewWords.filter { $0.bucket == bucket }.count)
+            }
+        )
+    }
+
+    var filteredWords: [VocabularyWord] {
+        let normalizedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+
+        let source: [VocabularyWord]
+        switch screen {
+        case .review:
+            source = reviewWords.filter { $0.bucket == selectedBucket }
+        case .learned:
+            source = learnedWords.filter { word in
+                switch stabilityFilter {
+                case .all: return true
+                case .sevenDays: return word.intervalDays >= 7 && word.intervalDays < 30
+                case .thirtyDays: return word.intervalDays >= 30 && word.intervalDays < 60
+                case .mastered: return word.intervalDays >= 60
+                }
+            }
+        }
+
+        let searched = source.filter { word in
+            guard !normalizedQuery.isEmpty else { return true }
+            return word.simplifiedHanzi.lowercased().contains(normalizedQuery)
+                || word.pinyin.lowercased().contains(normalizedQuery)
+                || word.meaning.lowercased().contains(normalizedQuery)
+        }
+
+        switch (screen, sort) {
+        case (.review, .due):
+            return searched.sorted { $0.dueOrder < $1.dueOrder }
+        case (.learned, .due):
+            return searched.sorted { $0.intervalDays > $1.intervalDays }
+        case (_, .alphabetical):
+            return searched.sorted { $0.pinyin.localizedCaseInsensitiveCompare($1.pinyin) == .orderedAscending }
+        }
+    }
+
+    func remove(_ word: VocabularyWord) {
+        switch screen {
+        case .review:
+            if let index = reviewWords.firstIndex(of: word) {
+                removedIndex = index
+                removedFromReview = true
+                removedWord = word
+                reviewWords.remove(at: index)
+            }
+        case .learned:
+            if let index = learnedWords.firstIndex(of: word) {
+                removedIndex = index
+                removedFromReview = false
+                removedWord = word
+                learnedWords.remove(at: index)
+            }
+        }
+        showUndoToast = removedWord != nil
+    }
+
+    func undoRemoval() {
+        guard let word = removedWord, let index = removedIndex, let fromReview = removedFromReview else { return }
+        if fromReview {
+            let insertionIndex = min(index, reviewWords.count)
+            reviewWords.insert(word, at: insertionIndex)
+        } else {
+            let insertionIndex = min(index, learnedWords.count)
+            learnedWords.insert(word, at: insertionIndex)
+        }
+        clearRemovalState()
+    }
+
+    func clearRemovalState() {
+        removedWord = nil
+        removedIndex = nil
+        removedFromReview = nil
+        showUndoToast = false
+    }
+
+    func toggleSort() {
+        sort = sort == .due ? .alphabetical : .due
+    }
+}
+
+
+============================================================
+FILE: Features/Vocabulary/Views/Components/VocabularyComponents.swift
+============================================================
+import SwiftUI
+
+struct VocabularyTopHeader: View {
+    let title: LocalizedStringKey
+    let sort: VocabularySort
+    let isReview: Bool
+    let action: () -> Void
+    let toggleSort: () -> Void
+
+    var body: some View {
+        ZStack {
+            Text(title)
+                .font(TypographyTokens.pageTitle)
+                .foregroundStyle(ColorTokens.textPrimary)
+
+            HStack {
+                Button(action: action) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(ColorTokens.surfaceCard.opacity(0.01)))
+                        .contentShape(Circle())
+                }
+
+                Spacer()
+
+                Button(action: toggleSort) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "arrow.up.arrow.down")
+                            .font(.system(size: 10, weight: .bold))
+                        Text(sort == .due
+                             ? (isReview ? L10n.Vocabulary.dueSort : L10n.Vocabulary.srsSort)
+                             : L10n.Vocabulary.azSort)
+                            .font(TypographyTokens.caption)
+                    }
+                    .foregroundStyle(ColorTokens.textSecondary)
+                    .padding(.horizontal, 10)
+                    .frame(height: 32)
+                    .background(ColorTokens.surfaceCard)
+                    .overlay(Capsule().stroke(ColorTokens.borderSubtle, lineWidth: 1))
+                    .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(height: 48)
+    }
+}
+
+struct VocabularySearchBar: View {
+    @Binding var query: String
+
+    var body: some View {
+        HStack(spacing: SpacingTokens.xs) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(ColorTokens.textTertiary)
+
+            TextField(L10n.Vocabulary.searchPlaceholder, text: $query)
+                .textInputAutocapitalization(.never)
+                .disableAutocorrection(true)
+                .font(TypographyTokens.body)
+                .foregroundStyle(ColorTokens.textPrimary)
+
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(ColorTokens.textSecondary)
+                        .frame(width: 20, height: 20)
+                        .background(Circle().fill(ColorTokens.surfaceElevated))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(height: 40)
+        .background(ColorTokens.surfaceInset)
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(ColorTokens.borderSubtle, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+struct VocabularyDisplayToggles: View {
+    @Binding var showPinyin: Bool
+    @Binding var showEnglish: Bool
+
+    var body: some View {
+        HStack(spacing: 14) {
+            ToggleRow(title: L10n.Vocabulary.pinyin, isOn: $showPinyin)
+            ToggleRow(title: L10n.Vocabulary.english, isOn: $showEnglish)
+        }
+    }
+}
+
+private struct ToggleRow: View {
+    let title: LocalizedStringKey
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.18)) {
+                isOn.toggle()
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Text(title)
+                    .font(TypographyTokens.caption)
+                    .foregroundStyle(ColorTokens.textSecondary)
+
+                ZStack(alignment: isOn ? .trailing : .leading) {
+                    RoundedRectangle(cornerRadius: RadiusTokens.pill)
+                        .fill(isOn ? ColorTokens.accentSaved : ColorTokens.borderSubtle)
+                    Circle()
+                        .fill(ColorTokens.textOnAccent)
+                        .padding(2)
+                }
+                .frame(width: 44, height: 26)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct ReviewDueTabs: View {
+    @Bindable var viewModel: VocabularyViewModel
+    let counts: [DueBucket: Int]
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(DueBucket.allCases) { bucket in
+                let active = viewModel.selectedBucket == bucket
+                Button {
+                    withAnimation(.easeInOut(duration: 0.18)) {
+                        viewModel.selectedBucket = bucket
+                    }
+                } label: {
+                    VStack(spacing: 0) {
+                        HStack(spacing: 6) {
+                            Text(bucket.titleKey)
+                                .font(.system(size: 13.5, weight: .semibold))
+                                .foregroundStyle(active ? ColorTokens.textPrimary : ColorTokens.textSecondary)
+
+                            Text("\(counts[bucket] ?? 0)")
+                                .font(.system(size: 10.5, weight: .bold))
+                                .foregroundStyle(active ? ColorTokens.textOnAccent : ColorTokens.textTertiary)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 1)
+                                .background(Capsule().fill(active ? bucket.accentColor : ColorTokens.surfaceInset))
+                                .clipShape(Capsule())
+                        }
+                        .frame(height: 38)
+
+                        Rectangle()
+                            .fill(active ? ColorTokens.accentSaved : Color.clear)
+                            .frame(height: 2.5)
+                            .padding(.horizontal, 12)
+                    }
+                }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(ColorTokens.borderSubtle)
+                .frame(height: 1)
+        }
+    }
+}
+
+struct LearnedFilterChips: View {
+    @Bindable var viewModel: VocabularyViewModel
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(LearnedStabilityFilter.allCases) { filter in
+                    let active = viewModel.stabilityFilter == filter
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.18)) {
+                            viewModel.stabilityFilter = filter
+                        }
+                    } label: {
+                        Text(filter.titleKey)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(active ? ColorTokens.textOnAccent : ColorTokens.textSecondary)
+                            .padding(.horizontal, 14)
+                            .frame(height: 30)
+                            .background(Capsule().fill(active ? ColorTokens.accentLearned : ColorTokens.surfaceInset))
+                            .overlay(
+                                Capsule().stroke(active ? Color.clear : ColorTokens.borderSubtle, lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}
+
+struct VocabularyUndoToast: View {
+    let word: VocabularyWord
+    let action: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(L10n.Vocabulary.removed)
+                .foregroundStyle(ColorTokens.textPrimary)
+                + Text(" \"\(word.simplifiedHanzi)\"")
+                .foregroundStyle(ColorTokens.textPrimary)
+
+            Button(action: action) {
+                Text(L10n.Vocabulary.undo)
+                    .font(.system(size: 12.5, weight: .bold))
+                    .foregroundStyle(ColorTokens.accentSaved)
+                    .padding(.leading, 8)
+                    .overlay(alignment: .leading) {
+                        Rectangle()
+                            .fill(ColorTokens.borderSubtle)
+                            .frame(width: 1, height: 18)
+                    }
+            }
+            .buttonStyle(.plain)
+        }
+        .font(.system(size: 12.5, weight: .medium))
+        .padding(.horizontal, 16)
+        .frame(height: 42)
+        .background(ColorTokens.surfaceElevated)
+        .overlay(Capsule().stroke(ColorTokens.borderSubtle, lineWidth: 1))
+        .clipShape(Capsule())
+        .shadow(color: ColorTokens.overlayScrim.opacity(0.18), radius: 10, x: 0, y: 4)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+    }
+}
+
+
+============================================================
+FILE: Features/Vocabulary/Views/Components/VocabularyWordCard.swift
+============================================================
+import SwiftUI
+
+struct VocabularyWordCard: View {
+    let word: VocabularyWord
+    let chineseFont: ChineseFontStyle
+    let useTraditionalCharacters: Bool
+    let showPinyin: Bool
+    let showEnglish: Bool
+    let remove: () -> Void
+
+    @State private var speechPlayer = LearnSpeechPlayer()
+    @State private var privateScale: CGFloat = 1
+
+    var body: some View {
+        HStack(spacing: 12) {
+            HanziBadge(
+                text: word.hanzi(useTraditional: useTraditionalCharacters),
+                chineseFont: chineseFont,
+                scale: $privateScale
+            ) {
+                animateBadge()
+                speechPlayer.speak(
+                    word.hanzi(useTraditional: useTraditionalCharacters),
+                    slowly: false,
+                    useTraditional: useTraditionalCharacters
+                )
+            }
+
+            VStack(alignment: .leading, spacing: 0) {
+                if showPinyin {
+                    Text(word.pinyin)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                        .lineLimit(1)
+                }
+
+                if showEnglish {
+                    Text(word.meaning)
+                        .font(.system(size: 12.5, weight: .regular))
+                        .foregroundStyle(ColorTokens.textSecondary)
+                        .lineLimit(1)
+                        .padding(.top, showPinyin ? 2 : 0)
+                }
+
+                HStack(spacing: 6) {
+                    Text(word.status)
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundStyle(word.tone.foregroundColor)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(word.tone.backgroundColor))
+
+                    Text("\(word.ease) · \(word.repetitions)")
+                        .font(.system(size: 10.5, weight: .medium))
+                        .foregroundStyle(ColorTokens.textTertiary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(ColorTokens.surfaceInset))
+                }
+                .padding(.top, showPinyin || showEnglish ? 6 : 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            VStack(spacing: 2) {
+                Button {
+                    animateBadge()
+                    speechPlayer.speak(
+                        word.hanzi(useTraditional: useTraditionalCharacters),
+                        slowly: false,
+                        useTraditional: useTraditionalCharacters
+                    )
+                } label: {
+                    Image(systemName: "speaker.wave.2.fill")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(ColorTokens.textSecondary)
+                        .frame(width: 28, height: 28)
+                        .contentShape(Circle())
+                }
+
+                Button(action: remove) {
+                    Text("×")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                        .frame(width: 28, height: 28)
+                        .contentShape(Circle())
+                }
+                .accessibilityLabel(L10n.Vocabulary.remove)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(12)
+        .frame(minHeight: 80)
+        .background(ColorTokens.surfaceCard)
+        .overlay(RoundedRectangle(cornerRadius: RadiusTokens.compactCard).stroke(ColorTokens.borderSubtle, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.compactCard))
+        .shadow(color: ColorTokens.overlayScrim.opacity(0.12), radius: 8, x: 0, y: 2)
+    }
+
+    private func animateBadge() {
+        withAnimation(.easeInOut(duration: 0.14)) { privateScale = 0.92 }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 140_000_000)
+            withAnimation(.easeInOut(duration: 0.14)) { privateScale = 1 }
+        }
+    }
+}
+
+private struct HanziBadge: View {
+    let text: String
+    let chineseFont: ChineseFontStyle
+    @Binding var scale: CGFloat
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(text)
+                .font(chineseFont.font(size: badgeFontSize, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.45)
+                .foregroundStyle(ColorTokens.badgeHanziForeground)
+                .frame(width: 56, height: 56)
+                .background(ColorTokens.badgeHanziBackground)
+                .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.iconBadge))
+                .scaleEffect(scale)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var badgeFontSize: CGFloat {
+        switch text.count {
+        case 1: return 27
+        case 2: return 19
+        case 3: return 14.5
+        default: return 11.5
+        }
+    }
+}
+
+
+============================================================
+FILE: Features/Vocabulary/Views/LearnedView.swift
+============================================================
+import SwiftUI
+
+struct LearnedView: View {
+    let repository: VocabularyRepositoryProtocol
+
+    init(repository: VocabularyRepositoryProtocol = MockVocabularyRepository()) {
+        self.repository = repository
+    }
+
+    var body: some View {
+        VocabularyListView(screen: .learned, repository: repository)
+    }
+}
+
+
+============================================================
+FILE: Features/Vocabulary/Views/ReviewView.swift
+============================================================
+import SwiftUI
+
+struct ReviewView: View {
+    let repository: VocabularyRepositoryProtocol
+
+    init(repository: VocabularyRepositoryProtocol = MockVocabularyRepository()) {
+        self.repository = repository
+    }
+
+    var body: some View {
+        VocabularyListView(screen: .review, repository: repository)
+    }
+}
+
+
+============================================================
+FILE: Features/Vocabulary/Views/VocabularyListView.swift
+============================================================
+import SwiftUI
+
+struct VocabularyListView: View {
+    let screen: VocabularyScreen
+    let repository: VocabularyRepositoryProtocol
+
+    @Environment(AppPreferences.self) private var preferences
+    @Environment(\.dismiss) private var dismiss
+    @State private var viewModel: VocabularyViewModel
+
+    init(screen: VocabularyScreen, repository: VocabularyRepositoryProtocol = MockVocabularyRepository()) {
+        self.screen = screen
+        self.repository = repository
+        _viewModel = State(initialValue: VocabularyViewModel(screen: screen, repository: repository))
+    }
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            ColorTokens.bgCanvas.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                VocabularyTopHeader(
+                    title: screen == .review ? L10n.Vocabulary.reviewTitle : L10n.Vocabulary.learnedTitle,
+                    sort: viewModel.sort,
+                    isReview: screen == .review,
+                    action: { dismiss() },
+                    toggleSort: {
+                        withAnimation(.easeInOut(duration: 0.18)) {
+                            viewModel.toggleSort()
+                        }
+                    }
+                )
+                .padding(.horizontal, 16)
+
+                VocabularySearchBar(query: Binding(
+                    get: { viewModel.query },
+                    set: { viewModel.query = $0 }
+                ))
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 10)
+
+                HStack(alignment: .center) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("\(viewModel.filteredWords.count)")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(ColorTokens.textPrimary)
+
+                        Text(countLabel)
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(ColorTokens.textSecondary)
+                    }
+
+                    Spacer()
+
+                    VocabularyDisplayToggles(
+                        showPinyin: Binding(
+                            get: { viewModel.showPinyin },
+                            set: { viewModel.showPinyin = $0 }
+                        ),
+                        showEnglish: Binding(
+                            get: { viewModel.showEnglish },
+                            set: { viewModel.showEnglish = $0 }
+                        )
+                    )
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 12)
+
+                if screen == .review {
+                    ReviewDueTabs(viewModel: viewModel, counts: viewModel.bucketCounts)
+                        .padding(.horizontal, 16)
+                } else {
+                    LearnedFilterChips(viewModel: viewModel)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 12)
+                        .overlay(alignment: .bottom) {
+                            Rectangle()
+                                .fill(ColorTokens.borderSubtle)
+                                .frame(height: 1)
+                        }
+                }
+
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: 10) {
+                        if viewModel.filteredWords.isEmpty {
+                            emptyState
+                        } else {
+                            ForEach(viewModel.filteredWords) { word in
+                                VocabularyWordCard(
+                                    word: word,
+                                    chineseFont: preferences.chineseFont,
+                                    useTraditionalCharacters: preferences.useTraditionalCharacters,
+                                    showPinyin: viewModel.showPinyin,
+                                    showEnglish: viewModel.showEnglish,
+                                    remove: {
+                                        withAnimation(.easeInOut(duration: 0.24)) {
+                                            viewModel.remove(word)
+                                        }
+                                    }
+                                )
+                                .transition(.opacity.combined(with: .move(edge: .leading)))
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, 96)
+                }
+            }
+
+            if viewModel.showUndoToast, let word = viewModel.removedWord {
+                VocabularyUndoToast(word: word) {
+                    withAnimation(.easeInOut(duration: 0.18)) {
+                        viewModel.undoRemoval()
+                    }
+                }
+                .padding(.bottom, 24)
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .task(id: viewModel.showUndoToast) {
+            guard viewModel.showUndoToast else { return }
+            try? await Task.sleep(nanoseconds: 4_200_000_000)
+            if viewModel.showUndoToast {
+                withAnimation(.easeInOut(duration: 0.18)) {
+                    viewModel.clearRemovalState()
+                }
+            }
+        }
+    }
+
+    private var countLabel: LocalizedStringKey {
+        if screen == .review {
+            return viewModel.selectedBucket.countLabelKey
+        }
+        return L10n.Vocabulary.countLearned
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 4) {
+            ZStack {
+                RoundedRectangle(cornerRadius: RadiusTokens.iconBadge)
+                    .fill(ColorTokens.surfaceCard)
+                    .overlay(RoundedRectangle(cornerRadius: RadiusTokens.iconBadge).stroke(ColorTokens.borderSubtle, lineWidth: 1))
+                    .frame(width: 48, height: 48)
+
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(ColorTokens.textTertiary)
+            }
+            .padding(.bottom, 8)
+
+            Text(viewModel.query.isEmpty ? L10n.Vocabulary.allClearTitle : L10n.Vocabulary.noMatchesTitle)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(ColorTokens.textPrimary)
+
+            Text(viewModel.query.isEmpty ? L10n.Vocabulary.allClearSubtitle : L10n.Vocabulary.noMatchesSubtitle)
+                .font(.system(size: 12, weight: .regular))
+                .foregroundStyle(ColorTokens.textSecondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 80)
+    }
+}
+
+
+============================================================
 FILE: Resources/Localizable.xcstrings
 ============================================================
 {
   "sourceLanguage" : "en",
   "strings" : {
     "" : {
+
+    },
+    " \"%@\"" : {
 
     },
     "-" : {
@@ -6481,6 +7404,16 @@ FILE: Resources/Localizable.xcstrings
     },
     "/" : {
 
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
     },
     "%lld" : {
 
@@ -6530,6 +7463,9 @@ FILE: Resources/Localizable.xcstrings
           }
         }
       }
+    },
+    "×" : {
+
     },
     "❄️" : {
 
@@ -7842,6 +8778,134 @@ FILE: Resources/Localizable.xcstrings
         }
       }
     },
+    "profile.reading.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test your progress by reading sentences and stories"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过阅读句子和短文检验学习进度"
+          }
+        }
+      }
+    },
+    "profile.reading.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily Reading Challenge"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日阅读挑战"
+          }
+        }
+      }
+    },
+    "profile.seeAll" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "see all"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看全部"
+          }
+        }
+      }
+    },
+    "profile.stat.learned" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learned"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已学习"
+          }
+        }
+      }
+    },
+    "profile.stat.review" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待复习"
+          }
+        }
+      }
+    },
+    "profile.stat.saved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收藏"
+          }
+        }
+      }
+    },
+    "profile.stat.streak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续学习"
+          }
+        }
+      }
+    },
+    "profile.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个人主页"
+          }
+        }
+      }
+    },
     "reading.back" : {
       "localizations" : {
         "en" : {
@@ -7886,6 +8950,22 @@ FILE: Resources/Localizable.xcstrings
           "stringUnit" : {
             "state" : "translated",
             "value" : "阅读内容加载失败"
+          }
+        }
+      }
+    },
+    "reading.learningWords" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WORDS YOU'RE LEARNING IN THIS STORY"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本篇你正在学习的词语"
           }
         }
       }
@@ -8206,150 +9286,6 @@ FILE: Resources/Localizable.xcstrings
           "stringUnit" : {
             "state" : "translated",
             "value" : "移出词库"
-          }
-        }
-      }
-    },
-    "reading.learningWords" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WORDS YOU'RE LEARNING IN THIS STORY"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本篇你正在学习的词语"
-          }
-        }
-      }
-    },
-    "profile.reading.subtitle" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Test your progress by reading sentences and stories"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通过阅读句子和短文检验学习进度"
-          }
-        }
-      }
-    },
-    "profile.reading.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daily Reading Challenge"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每日阅读挑战"
-          }
-        }
-      }
-    },
-    "profile.seeAll" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "see all"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "查看全部"
-          }
-        }
-      }
-    },
-    "profile.stat.learned" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Learned"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已学习"
-          }
-        }
-      }
-    },
-    "profile.stat.review" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Review"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "待复习"
-          }
-        }
-      }
-    },
-    "profile.stat.saved" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已收藏"
-          }
-        }
-      }
-    },
-    "profile.stat.streak" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streak"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连续学习"
-          }
-        }
-      }
-    },
-    "profile.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your profile"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "个人主页"
           }
         }
       }
@@ -9271,6 +10207,438 @@ FILE: Resources/Localizable.xcstrings
           "stringUnit" : {
             "state" : "translated",
             "value" : "阅读"
+          }
+        }
+      }
+    },
+    "vocabulary.bucket.dueNow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due Now"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在到期"
+          }
+        }
+      }
+    },
+    "vocabulary.bucket.later" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍后"
+          }
+        }
+      }
+    },
+    "vocabulary.bucket.soon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soon"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近期"
+          }
+        }
+      }
+    },
+    "vocabulary.count.dueNow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "due now"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在到期"
+          }
+        }
+      }
+    },
+    "vocabulary.count.dueSoon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "due soon"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近期到期"
+          }
+        }
+      }
+    },
+    "vocabulary.count.later" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "scheduled later"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍后安排"
+          }
+        }
+      }
+    },
+    "vocabulary.count.learned" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "learned"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已学习"
+          }
+        }
+      }
+    },
+    "vocabulary.empty.clear.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Great work staying on top of your SRS queue."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "做得很好，继续保持间隔复习节奏。"
+          }
+        }
+      }
+    },
+    "vocabulary.empty.clear.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All clear in this bucket"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个分类已清空"
+          }
+        }
+      }
+    },
+    "vocabulary.empty.matches.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try searching another hanzi, pinyin, or meaning."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请尝试搜索其他汉字、拼音或释义。"
+          }
+        }
+      }
+    },
+    "vocabulary.empty.matches.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching words"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的词语"
+          }
+        }
+      }
+    },
+    "vocabulary.filter.7d" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7d+"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7天+"
+          }
+        }
+      }
+    },
+    "vocabulary.filter.30d" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30d+"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30天+"
+          }
+        }
+      }
+    },
+    "vocabulary.filter.all" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部"
+          }
+        }
+      }
+    },
+    "vocabulary.filter.mastered" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mastered"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已掌握"
+          }
+        }
+      }
+    },
+    "vocabulary.learned.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learned"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已学习"
+          }
+        }
+      }
+    },
+    "vocabulary.pronounce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronounce"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读"
+          }
+        }
+      }
+    },
+    "vocabulary.remove" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        }
+      }
+    },
+    "vocabulary.removed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除"
+          }
+        }
+      }
+    },
+    "vocabulary.review.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复习"
+          }
+        }
+      }
+    },
+    "vocabulary.search.placeholder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search hanzi, pinyin, or meaning..."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索汉字、拼音或释义..."
+          }
+        }
+      }
+    },
+    "vocabulary.sort.az" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A-Z"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A-Z"
+          }
+        }
+      }
+    },
+    "vocabulary.sort.due" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期"
+          }
+        }
+      }
+    },
+    "vocabulary.sort.srs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SRS"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "间隔"
+          }
+        }
+      }
+    },
+    "vocabulary.toggle.english" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英文"
+          }
+        }
+      }
+    },
+    "vocabulary.toggle.pinyin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinyin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拼音"
+          }
+        }
+      }
+    },
+    "vocabulary.undo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销"
           }
         }
       }

@@ -7,30 +7,32 @@
 
 import SwiftUI
 
+// App/MainTabView.swift
 struct MainTabView: View {
     @Environment(AppRouter.self) private var router
 
     var body: some View {
         @Bindable var router = router
 
-        TabView(selection: $router.selectedTab) {
-            HomeView()
-                .tag(AppTab.home)
-                .toolbar(.hidden, for: .tabBar)
+        VStack(spacing: 0) {
+            TabView(selection: $router.selectedTab) {
+                HomeView()
+                    .tag(AppTab.home)
+                    .toolbar(.hidden, for: .tabBar)
 
-            LearnView()
-                .tag(AppTab.learn)
-                .toolbar(.hidden, for: .tabBar)
+                LearnView()
+                    .tag(AppTab.learn)
+                    .toolbar(.hidden, for: .tabBar)
 
-            ReadingView()
-                .tag(AppTab.reading)
-                .toolbar(.hidden, for: .tabBar)
+                ReadingView()
+                    .tag(AppTab.reading)
+                    .toolbar(.hidden, for: .tabBar)
 
-            ProfileView()
-                .tag(AppTab.me)
-                .toolbar(.hidden, for: .tabBar)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+                ProfileView()
+                    .tag(AppTab.me)
+                    .toolbar(.hidden, for: .tabBar)
+            }
+
             TabBarChrome(selectedTab: router.selectedTab) { tab in
                 withAnimation(.easeInOut(duration: 0.16)) {
                     router.select(tab)

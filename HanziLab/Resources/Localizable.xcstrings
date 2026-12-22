@@ -4,6 +4,9 @@
     "" : {
 
     },
+    " \"%@\"" : {
+
+    },
     "-" : {
 
     },
@@ -12,6 +15,16 @@
     },
     "/" : {
 
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
     },
     "%lld" : {
 
@@ -61,6 +74,9 @@
           }
         }
       }
+    },
+    "×" : {
+
     },
     "❄️" : {
 
@@ -1373,6 +1389,134 @@
         }
       }
     },
+    "profile.reading.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test your progress by reading sentences and stories"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过阅读句子和短文检验学习进度"
+          }
+        }
+      }
+    },
+    "profile.reading.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily Reading Challenge"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日阅读挑战"
+          }
+        }
+      }
+    },
+    "profile.seeAll" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "see all"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看全部"
+          }
+        }
+      }
+    },
+    "profile.stat.learned" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learned"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已学习"
+          }
+        }
+      }
+    },
+    "profile.stat.review" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待复习"
+          }
+        }
+      }
+    },
+    "profile.stat.saved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收藏"
+          }
+        }
+      }
+    },
+    "profile.stat.streak" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续学习"
+          }
+        }
+      }
+    },
+    "profile.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个人主页"
+          }
+        }
+      }
+    },
     "reading.back" : {
       "localizations" : {
         "en" : {
@@ -1417,6 +1561,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "阅读内容加载失败"
+          }
+        }
+      }
+    },
+    "reading.learningWords" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WORDS YOU'RE LEARNING IN THIS STORY"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本篇你正在学习的词语"
           }
         }
       }
@@ -1737,150 +1897,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移出词库"
-          }
-        }
-      }
-    },
-    "reading.learningWords" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WORDS YOU'RE LEARNING IN THIS STORY"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "本篇你正在学习的词语"
-          }
-        }
-      }
-    },
-    "profile.reading.subtitle" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Test your progress by reading sentences and stories"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通过阅读句子和短文检验学习进度"
-          }
-        }
-      }
-    },
-    "profile.reading.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daily Reading Challenge"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每日阅读挑战"
-          }
-        }
-      }
-    },
-    "profile.seeAll" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "see all"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "查看全部"
-          }
-        }
-      }
-    },
-    "profile.stat.learned" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Learned"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已学习"
-          }
-        }
-      }
-    },
-    "profile.stat.review" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Review"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "待复习"
-          }
-        }
-      }
-    },
-    "profile.stat.saved" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已收藏"
-          }
-        }
-      }
-    },
-    "profile.stat.streak" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streak"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连续学习"
-          }
-        }
-      }
-    },
-    "profile.title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your profile"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "个人主页"
           }
         }
       }
@@ -2806,6 +2822,438 @@
         }
       }
     },
+    "vocabulary.bucket.dueNow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due Now"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在到期"
+          }
+        }
+      }
+    },
+    "vocabulary.bucket.later" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍后"
+          }
+        }
+      }
+    },
+    "vocabulary.bucket.soon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soon"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近期"
+          }
+        }
+      }
+    },
+    "vocabulary.count.dueNow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "due now"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在到期"
+          }
+        }
+      }
+    },
+    "vocabulary.count.dueSoon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "due soon"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近期到期"
+          }
+        }
+      }
+    },
+    "vocabulary.count.later" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "scheduled later"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稍后安排"
+          }
+        }
+      }
+    },
+    "vocabulary.count.learned" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "learned"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已学习"
+          }
+        }
+      }
+    },
+    "vocabulary.empty.clear.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Great work staying on top of your SRS queue."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "做得很好，继续保持间隔复习节奏。"
+          }
+        }
+      }
+    },
+    "vocabulary.empty.clear.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All clear in this bucket"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个分类已清空"
+          }
+        }
+      }
+    },
+    "vocabulary.empty.matches.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try searching another hanzi, pinyin, or meaning."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请尝试搜索其他汉字、拼音或释义。"
+          }
+        }
+      }
+    },
+    "vocabulary.empty.matches.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching words"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的词语"
+          }
+        }
+      }
+    },
+    "vocabulary.filter.7d" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7d+"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7天+"
+          }
+        }
+      }
+    },
+    "vocabulary.filter.30d" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30d+"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30天+"
+          }
+        }
+      }
+    },
+    "vocabulary.filter.all" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部"
+          }
+        }
+      }
+    },
+    "vocabulary.filter.mastered" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mastered"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已掌握"
+          }
+        }
+      }
+    },
+    "vocabulary.learned.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Learned"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已学习"
+          }
+        }
+      }
+    },
+    "vocabulary.pronounce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronounce"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读"
+          }
+        }
+      }
+    },
+    "vocabulary.remove" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        }
+      }
+    },
+    "vocabulary.removed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已移除"
+          }
+        }
+      }
+    },
+    "vocabulary.review.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复习"
+          }
+        }
+      }
+    },
+    "vocabulary.search.placeholder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search hanzi, pinyin, or meaning..."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索汉字、拼音或释义..."
+          }
+        }
+      }
+    },
+    "vocabulary.sort.az" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A-Z"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A-Z"
+          }
+        }
+      }
+    },
+    "vocabulary.sort.due" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期"
+          }
+        }
+      }
+    },
+    "vocabulary.sort.srs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SRS"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "间隔"
+          }
+        }
+      }
+    },
+    "vocabulary.toggle.english" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英文"
+          }
+        }
+      }
+    },
+    "vocabulary.toggle.pinyin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinyin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拼音"
+          }
+        }
+      }
+    },
+    "vocabulary.undo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销"
+          }
+        }
+      }
+    },
     "时长：%lld 分钟" : {
 
     },
@@ -2825,143 +3273,7 @@
 
     },
     "阅读挑战：未完成" : {
-    },
-    "vocabulary.review.title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Review" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "复习" } }
-      }
-    },
-    "vocabulary.learned.title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learned" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已学习" } }
-      }
-    },
-    "vocabulary.search.placeholder" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search hanzi, pinyin, or meaning..." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "搜索汉字、拼音或释义..." } }
-      }
-    },
-    "vocabulary.toggle.pinyin" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pinyin" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "拼音" } }
-      }
-    },
-    "vocabulary.toggle.english" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "English" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "英文" } }
-      }
-    },
-    "vocabulary.bucket.dueNow" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Due Now" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "现在到期" } }
-      }
-    },
-    "vocabulary.bucket.soon" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Soon" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "近期" } }
-      }
-    },
-    "vocabulary.bucket.later" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Later" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "稍后" } }
-      }
-    },
-    "vocabulary.count.dueNow" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "due now" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "现在到期" } }
-      }
-    },
-    "vocabulary.count.dueSoon" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "due soon" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "近期到期" } }
-      }
-    },
-    "vocabulary.count.later" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "scheduled later" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "稍后安排" } }
-      }
-    },
-    "vocabulary.count.learned" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "learned" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已学习" } }
-      }
-    },
-    "vocabulary.filter.all" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "All" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "全部" } }
-      }
-    },
-    "vocabulary.filter.7d" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "7d+" } }, "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "7天+" } } } },
-    "vocabulary.filter.30d" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "30d+" } }, "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "30天+" } } } },
-    "vocabulary.filter.mastered" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mastered" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已掌握" } }
-      }
-    },
-    "vocabulary.sort.due" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Due" } }, "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "到期" } } } },
-    "vocabulary.sort.srs" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "SRS" } }, "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "间隔" } } } },
-    "vocabulary.sort.az" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "A-Z" } }, "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "A-Z" } } } },
-    "vocabulary.undo" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Undo" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "撤销" } }
-      }
-    },
-    "vocabulary.removed" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Removed" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已移除" } }
-      }
-    },
-    "vocabulary.empty.matches.title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "No matching words" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "没有匹配的词语" } }
-      }
-    },
-    "vocabulary.empty.matches.subtitle" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Try searching another hanzi, pinyin, or meaning." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "请尝试搜索其他汉字、拼音或释义。" } }
-      }
-    },
-    "vocabulary.empty.clear.title" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "All clear in this bucket" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "这个分类已清空" } }
-      }
-    },
-    "vocabulary.empty.clear.subtitle" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Great work staying on top of your SRS queue." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "做得很好，继续保持间隔复习节奏。" } }
-      }
-    },
-    "vocabulary.pronounce" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pronounce" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "朗读" } }
-      }
-    },
-    "vocabulary.remove" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "移除" } }
-      }
+
     }
   },
   "version" : "1.0"

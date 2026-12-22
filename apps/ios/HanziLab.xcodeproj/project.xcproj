@@ -12,7 +12,6 @@
   },
   "files": [
     { "kind": "folder", "path": "HanziLab", "target-membership": [ "HanziLab" ] },
-    { "path": "README.md", "target-membership": [ "HanziLab/resources" ] },
     {
       "kind": "group",
       "name": "Products",

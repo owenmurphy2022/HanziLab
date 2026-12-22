@@ -10,6 +10,9 @@
     "-" : {
 
     },
+    "·" : {
+
+    },
     "@owenmurphy2022" : {
 
     },
@@ -22,22 +25,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "profile.detail.open" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open profile details"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开个人档案详情"
           }
         }
       }
@@ -92,6 +79,9 @@
       }
     },
     "×" : {
+
+    },
+    "≈ %lld" : {
 
     },
     "❄️" : {
@@ -1629,6 +1619,22 @@
         }
       }
     },
+    "profile.detail.open" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open profile details"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开个人档案详情"
+          }
+        }
+      }
+    },
     "profile.detail.share" : {
       "localizations" : {
         "en" : {
@@ -1661,22 +1667,6 @@
         }
       }
     },
-    "profile.detail.today" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今天"
-          }
-        }
-      }
-    },
     "profile.detail.title" : {
       "localizations" : {
         "en" : {
@@ -1689,6 +1679,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "个人档案"
+          }
+        }
+      }
+    },
+    "profile.detail.today" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }

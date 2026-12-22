@@ -32,8 +32,12 @@ HanziLab/
   - Features/Learn/Views/Components/LearnProgressView.swift
   - Features/Learn/Views/Components/LearnRatingBar.swift
   - Features/Learn/Views/Components/LearnSpeechPlayer.swift
+  - Features/Profile/Data/ProfileDetailRepository.swift
+  - Features/Profile/Models/ProfileDetailModels.swift
   - Features/Profile/ProfileSettingsSheet.swift
   - Features/Profile/ProfileView.swift
+  - Features/Profile/ViewModels/ProfileDetailViewModel.swift
+  - Features/Profile/Views/ProfileDetailView.swift
   - Features/Reading/Data/ReadingRepository.swift
   - Features/Reading/Models/ReadingModels.swift
   - Features/Reading/ViewModels/ReadingViewModel.swift
@@ -230,6 +234,7 @@ import Observation
 import SwiftUI
 
 enum ProfileRoute: Hashable {
+    case detail
     case reading
     case streakHistory
     case review
@@ -381,6 +386,36 @@ enum L10n {
         static let readingSubtitle: LocalizedStringKey = "profile.reading.subtitle"
         static let preferencesTitle: LocalizedStringKey = "profile.preferences.title"
         static let preferencesSubtitle: LocalizedStringKey = "profile.preferences.subtitle"
+    }
+
+    enum ProfileDetail {
+        static let title: LocalizedStringKey = "profile.detail.title"
+        static let editProfile: LocalizedStringKey = "profile.detail.edit"
+        static let shareProfile: LocalizedStringKey = "profile.detail.share"
+        static let following: LocalizedStringKey = "profile.detail.following"
+        static let followers: LocalizedStringKey = "profile.detail.followers"
+        static let trendTitle: LocalizedStringKey = "profile.detail.trend.title"
+        static let wordUnit: LocalizedStringKey = "profile.detail.wordUnit"
+        static let nextTargetPrefix: LocalizedStringKey = "profile.detail.trend.nextTargetPrefix"
+        static let nextTargetSuffix: LocalizedStringKey = "profile.detail.trend.nextTargetSuffix"
+        static let growing: LocalizedStringKey = "profile.detail.trend.growing"
+        static let monthAugust: LocalizedStringKey = "profile.detail.month.august"
+        static let monthOctober: LocalizedStringKey = "profile.detail.month.october"
+        static let monthNovember: LocalizedStringKey = "profile.detail.month.november"
+        static let today: LocalizedStringKey = "profile.detail.today"
+        static let hskProgressTitle: LocalizedStringKey = "profile.detail.hsk.title"
+        static let hskProgressSubtitle: LocalizedStringKey = "profile.detail.hsk.subtitle"
+        static let joinDate: LocalizedStringKey = "profile.detail.joinDate"
+        static let streakUnit: LocalizedStringKey = "profile.detail.streakUnit"
+        static let learnedUnit: LocalizedStringKey = "profile.detail.learnedUnit"
+        static let followingAction: LocalizedStringKey = "profile.detail.followAction"
+        static let followedAction: LocalizedStringKey = "profile.detail.followedAction"
+        static let comingSoon: LocalizedStringKey = "profile.detail.comingSoon"
+        static let close: LocalizedStringKey = "profile.detail.close"
+        static let back: LocalizedStringKey = "profile.detail.back"
+        static let avatarProgress: LocalizedStringKey = "profile.detail.avatarProgress"
+        static let trendChartAccessibility: LocalizedStringKey = "profile.detail.trend.accessibility"
+        static let openProfile: LocalizedStringKey = "profile.detail.open"
     }
     
     enum Appearance {
@@ -3298,6 +3333,136 @@ final class LearnSpeechPlayer {
 
 
 ============================================================
+FILE: Features/Profile/Data/ProfileDetailRepository.swift
+============================================================
+import Foundation
+
+protocol ProfileDetailRepositoryProtocol {
+    func fetchProfile() -> ProfileDetail
+    func fetchFollowing() -> [ProfilePerson]
+    func fetchFollowers() -> [ProfilePerson]
+    func setFollowing(_ isFollowing: Bool, for personID: String)
+}
+
+final class MockProfileDetailRepository: ProfileDetailRepositoryProtocol {
+    private let profile = ProfileDetail(
+        displayName: "owenmurphy2022",
+        handle: "@owenmurphy2022",
+        currentLevel: "HSK 2",
+        estimatedKnownWords: 340,
+        wordsToNextLevel: 160,
+        growthStatus: L10n.ProfileDetail.growing,
+        trend: [0.08, 0.15, 0.27, 0.38, 0.48, 0.59, 0.68, 0.78],
+        levels: [
+            ProfileLevelProgress(level: "HSK 1", learned: 150, total: 150),
+            ProfileLevelProgress(level: "HSK 2", learned: 120, total: 150),
+            ProfileLevelProgress(level: "HSK 3", learned: 70, total: 300),
+            ProfileLevelProgress(level: "HSK 4", learned: 0, total: 600),
+            ProfileLevelProgress(level: "HSK 5", learned: 0, total: 1_300),
+            ProfileLevelProgress(level: "HSK 6", learned: 0, total: 2_500),
+            ProfileLevelProgress(level: "HSK 7–9", learned: 0, total: 5_600)
+        ],
+        joinDate: L10n.ProfileDetail.joinDate,
+        currentStreak: 2,
+        learnedCharacters: 67,
+        followingCount: 12,
+        followersCount: 28
+    )
+
+    private var following = [
+        ProfilePerson(id: "linxiaoyu", name: "林晓雨", handle: "@linxiaoyu", level: "HSK 4", accent: .learned, isFollowing: true),
+        ProfilePerson(id: "marcus_zh", name: "Marcus Chen", handle: "@marcus_zh", level: "HSK 3", accent: .review, isFollowing: true),
+        ProfilePerson(id: "sarahlearns", name: "Sarah Kim", handle: "@sarahlearns", level: "HSK 2", accent: .preferences, isFollowing: true),
+        ProfilePerson(id: "zhouming_dev", name: "周明", handle: "@zhouming_dev", level: "HSK 5", accent: .saved, isFollowing: true)
+    ]
+
+    private var followers = [
+        ProfilePerson(id: "alexwu", name: "Alex Wu", handle: "@alexwu", level: "HSK 2", accent: .streak, isFollowing: false),
+        ProfilePerson(id: "linxiaoyu", name: "林晓雨", handle: "@linxiaoyu", level: "HSK 4", accent: .learned, isFollowing: true),
+        ProfilePerson(id: "elena_hanzi", name: "Elena R.", handle: "@elena_hanzi", level: "HSK 1", accent: .saved, isFollowing: false),
+        ProfilePerson(id: "dpark", name: "David Park", handle: "@dpark", level: "HSK 3", accent: .review, isFollowing: true)
+    ]
+
+    func fetchProfile() -> ProfileDetail { profile }
+    func fetchFollowing() -> [ProfilePerson] { following }
+    func fetchFollowers() -> [ProfilePerson] { followers }
+
+    func setFollowing(_ isFollowing: Bool, for personID: String) {
+        update(personID, in: &following, isFollowing: isFollowing)
+        update(personID, in: &followers, isFollowing: isFollowing)
+    }
+
+    private func update(_ personID: String, in people: inout [ProfilePerson], isFollowing: Bool) {
+        guard let index = people.firstIndex(where: { $0.id == personID }) else { return }
+        people[index].isFollowing = isFollowing
+    }
+}
+
+
+============================================================
+FILE: Features/Profile/Models/ProfileDetailModels.swift
+============================================================
+import SwiftUI
+
+struct ProfileDetail {
+    let displayName: String
+    let handle: String
+    let currentLevel: String
+    let estimatedKnownWords: Int
+    let wordsToNextLevel: Int
+    let growthStatus: LocalizedStringKey
+    let trend: [Double]
+    let levels: [ProfileLevelProgress]
+    let joinDate: LocalizedStringKey
+    let currentStreak: Int
+    let learnedCharacters: Int
+    let followingCount: Int
+    let followersCount: Int
+}
+
+struct ProfileLevelProgress: Identifiable {
+    let level: String
+    let learned: Int
+    let total: Int
+
+    var id: String { level }
+    var progress: Double {
+        total == 0 ? 0 : Double(learned) / Double(total)
+    }
+}
+
+enum ProfileSocialTab: String, CaseIterable, Identifiable {
+    case following
+    case followers
+
+    var id: String { rawValue }
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .following: return L10n.ProfileDetail.following
+        case .followers: return L10n.ProfileDetail.followers
+        }
+    }
+}
+
+struct ProfilePerson: Identifiable {
+    let id: String
+    let name: String
+    let handle: String
+    let level: String
+    let accent: ProfilePersonAccent
+    var isFollowing: Bool
+}
+
+enum ProfilePersonAccent: Equatable {
+    case streak
+    case review
+    case learned
+    case preferences
+    case saved
+}
+
+
+============================================================
 FILE: Features/Profile/ProfileSettingsSheet.swift
 ============================================================
 //
@@ -3599,6 +3764,9 @@ struct ProfileView: View {
                 case .reading:
                     ReadingView()
                         .toolbar(.hidden, for: .navigationBar)
+                case .detail:
+                    ProfileDetailView()
+                        .toolbar(.hidden, for: .navigationBar)
                 case .streakHistory:
                     StreakHistoryView {
                         router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.settings)
@@ -3663,45 +3831,47 @@ struct ProfileView: View {
 
     // MARK: - Profile Identity Card
     private var profileCard: some View {
-        HStack(spacing: SpacingTokens.md) {
-            ZStack {
-                Circle()
-                    .fill(ColorTokens.accentStreak.opacity(0.25))
-                Image(systemName: "person.fill")
-                    .font(.system(size: 22))
-                    .foregroundStyle(ColorTokens.textPrimary)
-            }
-            .frame(width: 48, height: 48)
-            .clipShape(Circle())
+        Button {
+            router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.detail)
+        } label: {
+            HStack(spacing: SpacingTokens.md) {
+                ZStack {
+                    Circle()
+                        .fill(ColorTokens.accentStreak.opacity(0.25))
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 22))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                }
+                .frame(width: 48, height: 48)
+                .clipShape(Circle())
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text("owenmurphy2022")
-                    .font(TypographyTokens.cardTitle)
-                    .foregroundStyle(ColorTokens.textPrimary)
-                Text("@owenmurphy2022")
-                    .font(TypographyTokens.body)
-                    .foregroundStyle(ColorTokens.textSecondary)
-            }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("owenmurphy2022")
+                        .font(TypographyTokens.cardTitle)
+                        .foregroundStyle(ColorTokens.textPrimary)
+                    Text("@owenmurphy2022")
+                        .font(TypographyTokens.body)
+                        .foregroundStyle(ColorTokens.textSecondary)
+                }
 
-            Spacer()
+                Spacer()
 
-            Button {
-                // 后续接入编辑资料
-            } label: {
                 Image(systemName: "pencil")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(ColorTokens.textPrimary)
                     .frame(width: 36, height: 36)
             }
+            .padding(.horizontal, SpacingTokens.md)
+            .padding(.vertical, SpacingTokens.sm + 2)
+            .background(ColorTokens.surfaceCard)
+            .overlay(
+                Capsule()
+                    .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+            )
+            .clipShape(Capsule())
         }
-        .padding(.horizontal, SpacingTokens.md)
-        .padding(.vertical, SpacingTokens.sm + 2)
-        .background(ColorTokens.surfaceCard)
-        .overlay(
-            Capsule()
-                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
-        )
-        .clipShape(Capsule())
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(L10n.ProfileDetail.openProfile))
     }
 }
 
@@ -3819,6 +3989,668 @@ private struct ProfileViewPreviewHost: View {
 
 #Preview {
     ProfileViewPreviewHost()
+}
+
+
+============================================================
+FILE: Features/Profile/ViewModels/ProfileDetailViewModel.swift
+============================================================
+import Observation
+
+@Observable
+final class ProfileDetailViewModel {
+    private let repository: ProfileDetailRepositoryProtocol
+
+    private(set) var profile: ProfileDetail
+    private(set) var following: [ProfilePerson]
+    private(set) var followers: [ProfilePerson]
+
+    init(repository: ProfileDetailRepositoryProtocol = MockProfileDetailRepository()) {
+        self.repository = repository
+        self.profile = repository.fetchProfile()
+        self.following = repository.fetchFollowing()
+        self.followers = repository.fetchFollowers()
+    }
+
+    func people(for tab: ProfileSocialTab) -> [ProfilePerson] {
+        switch tab {
+        case .following: return following
+        case .followers: return followers
+        }
+    }
+
+    func toggleFollowing(for person: ProfilePerson) {
+        let nextValue = !person.isFollowing
+        repository.setFollowing(nextValue, for: person.id)
+        update(person.id, in: &following, isFollowing: nextValue)
+        update(person.id, in: &followers, isFollowing: nextValue)
+    }
+
+    private func update(_ personID: String, in people: inout [ProfilePerson], isFollowing: Bool) {
+        guard let index = people.firstIndex(where: { $0.id == personID }) else { return }
+        people[index].isFollowing = isFollowing
+    }
+}
+
+
+============================================================
+FILE: Features/Profile/Views/ProfileDetailView.swift
+============================================================
+import SwiftUI
+
+struct ProfileDetailView: View {
+    @Environment(AppRouter.self) private var router
+    @Environment(\.dismiss) private var dismiss
+    @State private var viewModel = ProfileDetailViewModel()
+    @State private var isSocialSheetPresented = false
+    @State private var activeSocialTab: ProfileSocialTab = .following
+    @State private var isShowingPlaceholder = false
+
+    var body: some View {
+        ZStack {
+            ColorTokens.bgCanvas.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                navigationBar
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: SpacingTokens.sm + 2) {
+                        profileHeader
+                            .padding(.horizontal, 2)
+
+                        actionButtons
+                        trendCard
+                        levelProgressCard
+                        profileSummary
+                    }
+                    .padding(.horizontal, SpacingTokens.md)
+                    .padding(.top, SpacingTokens.xs)
+                    .padding(.bottom, SpacingTokens.xl)
+                }
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $isSocialSheetPresented) {
+            socialSheet
+                .presentationDetents([.fraction(0.68), .large])
+                .presentationDragIndicator(.hidden)
+                .presentationBackground(ColorTokens.bgCanvas)
+        }
+        .alert(L10n.ProfileDetail.comingSoon, isPresented: $isShowingPlaceholder) {
+            Button(L10n.ProfileDetail.close, role: .cancel) {}
+        }
+    }
+
+    private var navigationBar: some View {
+        HStack {
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .frame(width: 36, height: 36)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(L10n.ProfileDetail.back)
+
+            Spacer()
+
+            Text(L10n.ProfileDetail.title)
+                .font(TypographyTokens.pageTitle)
+                .foregroundStyle(ColorTokens.textPrimary)
+
+            Spacer()
+
+            Button {
+                router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.settings)
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .frame(width: 36, height: 36)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(L10n.Settings.title)
+        }
+        .padding(.horizontal, SpacingTokens.md)
+        .frame(height: 44)
+    }
+
+    private var profileHeader: some View {
+        HStack(spacing: SpacingTokens.sm + 2) {
+            ZStack {
+                Circle()
+                    .stroke(ColorTokens.borderSubtle, lineWidth: 3.5)
+                Circle()
+                    .trim(from: 0, to: 0.72)
+                    .stroke(
+                        ColorTokens.accentSaved,
+                        style: StrokeStyle(lineWidth: 3.5, lineCap: .round)
+                    )
+                    .rotationEffect(.degrees(-90))
+                Circle()
+                    .fill(ColorTokens.accentStreak.opacity(0.22))
+                    .frame(width: 56, height: 56)
+                    .overlay {
+                        Text(String(viewModel.profile.displayName.prefix(1)).uppercased())
+                            .font(.system(size: 21, weight: .bold))
+                            .foregroundStyle(ColorTokens.textPrimary)
+                    }
+            }
+            .frame(width: 72, height: 72)
+            .accessibilityLabel(Text(L10n.ProfileDetail.avatarProgress))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(viewModel.profile.displayName)
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+
+                HStack(spacing: SpacingTokens.xxs) {
+                    Text(viewModel.profile.handle)
+                        .foregroundStyle(ColorTokens.textSecondary)
+                    Text("·")
+                        .foregroundStyle(ColorTokens.textSecondary)
+                    Text(viewModel.profile.currentLevel)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(ColorTokens.accentSaved)
+                }
+                .font(TypographyTokens.caption)
+                .lineLimit(1)
+
+                HStack(spacing: SpacingTokens.xs) {
+                    socialCountButton(
+                        tab: .following,
+                        count: viewModel.profile.followingCount
+                    )
+                    socialCountButton(
+                        tab: .followers,
+                        count: viewModel.profile.followersCount
+                    )
+                }
+                .padding(.top, SpacingTokens.xxs)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, SpacingTokens.xs)
+    }
+
+    private func socialCountButton(tab: ProfileSocialTab, count: Int) -> some View {
+        Button {
+            activeSocialTab = tab
+            isSocialSheetPresented = true
+        } label: {
+            HStack(spacing: 3) {
+                Text("\(count)")
+                    .fontWeight(.bold)
+                    .foregroundStyle(ColorTokens.textPrimary)
+                Text(tab == .following ? L10n.ProfileDetail.following : L10n.ProfileDetail.followers)
+                    .foregroundStyle(ColorTokens.textSecondary)
+            }
+            .font(TypographyTokens.caption)
+            .padding(.vertical, 2)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(tab.titleKey)
+    }
+
+    private var actionButtons: some View {
+        HStack(spacing: SpacingTokens.xs) {
+            Button {
+                isShowingPlaceholder = true
+            } label: {
+                Text(L10n.ProfileDetail.editProfile)
+                    .font(TypographyTokens.caption.weight(.semibold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, SpacingTokens.sm)
+                    .background(ColorTokens.surfaceCard)
+                    .overlay {
+                        Capsule().stroke(ColorTokens.borderSubtle, lineWidth: 1)
+                    }
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                isShowingPlaceholder = true
+            } label: {
+                Text(L10n.ProfileDetail.shareProfile)
+                    .font(TypographyTokens.caption.weight(.semibold))
+                    .foregroundStyle(ColorTokens.textOnAccent)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, SpacingTokens.sm)
+                    .background(ColorTokens.accentSaved)
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var trendCard: some View {
+        VStack(alignment: .leading, spacing: SpacingTokens.sm) {
+            HStack(alignment: .top, spacing: SpacingTokens.xs) {
+                VStack(alignment: .leading, spacing: SpacingTokens.xxs) {
+                    Text(L10n.ProfileDetail.trendTitle)
+                        .font(TypographyTokens.caption.weight(.semibold))
+                        .foregroundStyle(ColorTokens.textSecondary)
+
+                    HStack(alignment: .firstTextBaseline, spacing: SpacingTokens.xxs) {
+                        Text("≈ \(viewModel.profile.estimatedKnownWords)")
+                            .font(.system(size: 26, weight: .heavy, design: .rounded))
+                            .foregroundStyle(ColorTokens.textPrimary)
+                        Text(L10n.ProfileDetail.wordUnit)
+                            .font(TypographyTokens.caption.weight(.semibold))
+                            .foregroundStyle(ColorTokens.textSecondary)
+                    }
+
+                    HStack(spacing: 3) {
+                        Text(L10n.ProfileDetail.nextTargetPrefix)
+                        Text("\(viewModel.profile.wordsToNextLevel)")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(ColorTokens.accentSaved)
+                        Text(L10n.ProfileDetail.nextTargetSuffix)
+                    }
+                    .font(.system(size: 11, weight: .regular))
+                    .foregroundStyle(ColorTokens.textSecondary)
+                }
+
+                Spacer(minLength: 0)
+
+                Text(viewModel.profile.growthStatus)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(ColorTokens.accentSaved)
+                    .padding(.horizontal, SpacingTokens.xs)
+                    .padding(.vertical, SpacingTokens.xxs)
+                    .background(ColorTokens.accentSaved.opacity(0.16))
+                    .clipShape(Capsule())
+                    .fixedSize()
+            }
+
+            ProfileTrendChart(values: viewModel.profile.trend)
+        }
+        .padding(SpacingTokens.md)
+        .profileCardStyle()
+    }
+
+    private var levelProgressCard: some View {
+        VStack(alignment: .leading, spacing: SpacingTokens.md) {
+            HStack(alignment: .top, spacing: SpacingTokens.xs) {
+                VStack(alignment: .leading, spacing: SpacingTokens.xxs) {
+                    Text(L10n.ProfileDetail.hskProgressTitle)
+                        .font(TypographyTokens.cardTitle)
+                        .foregroundStyle(ColorTokens.textPrimary)
+                    Text(L10n.ProfileDetail.hskProgressSubtitle)
+                        .font(.system(size: 11))
+                        .foregroundStyle(ColorTokens.textSecondary)
+                }
+
+                Spacer(minLength: 0)
+
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    Text("≈ \(viewModel.profile.estimatedKnownWords)")
+                        .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    Text(L10n.ProfileDetail.wordUnit)
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                .foregroundStyle(ColorTokens.accentLearned)
+            }
+
+            VStack(spacing: SpacingTokens.sm) {
+                ForEach(viewModel.profile.levels) { level in
+                    ProfileLevelRow(level: level)
+                }
+            }
+        }
+        .padding(SpacingTokens.md)
+        .profileCardStyle()
+    }
+
+    private var profileSummary: some View {
+        HStack(spacing: SpacingTokens.xxs) {
+            Text(viewModel.profile.joinDate)
+            Text("·")
+            Text("\(viewModel.profile.currentStreak)")
+                .foregroundStyle(ColorTokens.textSecondary)
+            Text(L10n.ProfileDetail.streakUnit)
+            Text("·")
+            Text("\(viewModel.profile.learnedCharacters)")
+                .foregroundStyle(ColorTokens.textSecondary)
+            Text(L10n.ProfileDetail.learnedUnit)
+        }
+        .font(.system(size: 11))
+        .foregroundStyle(ColorTokens.textTertiary)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.top, SpacingTokens.xxs)
+    }
+
+    private var socialSheet: some View {
+        VStack(spacing: SpacingTokens.md) {
+            Capsule()
+                .fill(ColorTokens.borderSubtle)
+                .frame(width: 38, height: 4)
+                .padding(.top, SpacingTokens.xs)
+
+            HStack {
+                Text(viewModel.profile.handle)
+                    .font(TypographyTokens.cardTitle)
+                    .foregroundStyle(ColorTokens.textPrimary)
+                Spacer()
+                Button {
+                    isSocialSheetPresented = false
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(ColorTokens.textSecondary)
+                        .frame(width: 32, height: 32)
+                        .background(ColorTokens.surfaceCard)
+                        .clipShape(Circle())
+                }
+                .accessibilityLabel(L10n.ProfileDetail.close)
+            }
+
+            HStack(spacing: SpacingTokens.xxs) {
+                ForEach(ProfileSocialTab.allCases) { tab in
+                    Button {
+                        activeSocialTab = tab
+                    } label: {
+                        HStack(spacing: SpacingTokens.xxs) {
+                            Text("\(count(for: tab))")
+                                .fontWeight(.bold)
+                            Text(tab.titleKey)
+                        }
+                        .font(TypographyTokens.body.weight(.semibold))
+                        .foregroundStyle(activeSocialTab == tab ? ColorTokens.textOnAccent : ColorTokens.textSecondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, SpacingTokens.xs)
+                        .background(activeSocialTab == tab ? ColorTokens.accentSaved : Color.clear)
+                        .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.compactCard))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(SpacingTokens.xxs)
+            .background(ColorTokens.surfaceCard)
+            .overlay {
+                RoundedRectangle(cornerRadius: RadiusTokens.compactCard)
+                    .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.compactCard))
+
+            ScrollView(showsIndicators: false) {
+                LazyVStack(spacing: SpacingTokens.xs) {
+                    ForEach(viewModel.people(for: activeSocialTab)) { person in
+                        ProfilePersonRow(person: person) {
+                            viewModel.toggleFollowing(for: person)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, SpacingTokens.md)
+        .padding(.bottom, SpacingTokens.md)
+    }
+
+    private func count(for tab: ProfileSocialTab) -> Int {
+        switch tab {
+        case .following: return viewModel.profile.followingCount
+        case .followers: return viewModel.profile.followersCount
+        }
+    }
+}
+
+private struct ProfileLevelRow: View {
+    let level: ProfileLevelProgress
+
+    private var accent: Color {
+        switch level.level {
+        case "HSK 1", "HSK 2": return ColorTokens.accentLearned
+        case "HSK 3": return ColorTokens.accentReview
+        case "HSK 4": return ColorTokens.accentPreferences
+        case "HSK 5": return ColorTokens.accentReading
+        case "HSK 6": return ColorTokens.accentStreak
+        default: return ColorTokens.accentSaved
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: SpacingTokens.xs) {
+            Text(level.level)
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(ColorTokens.textPrimary)
+                .frame(width: 58, alignment: .leading)
+
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(ColorTokens.bgCanvas)
+                    Capsule()
+                        .fill(accent)
+                        .frame(width: proxy.size.width * CGFloat(min(1, max(0, level.progress))))
+                }
+            }
+            .frame(height: 10)
+
+            Text("\(level.learned)/\(level.total)")
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(ColorTokens.textSecondary)
+                .monospacedDigit()
+                .frame(width: 62, alignment: .trailing)
+        }
+    }
+}
+
+private struct ProfilePersonRow: View {
+    let person: ProfilePerson
+    let onToggleFollowing: () -> Void
+
+    private var accent: Color {
+        switch person.accent {
+        case .streak: return ColorTokens.accentStreak
+        case .review: return ColorTokens.accentReview
+        case .learned: return ColorTokens.accentLearned
+        case .preferences: return ColorTokens.accentPreferences
+        case .saved: return ColorTokens.accentSaved
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: SpacingTokens.xs) {
+            Circle()
+                .fill(accent)
+                .frame(width: 38, height: 38)
+                .overlay {
+                    Text(String(person.name.prefix(1)))
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(ColorTokens.textOnAccent)
+                }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(person.name)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(ColorTokens.textPrimary)
+                Text("\(person.handle) · \(person.level)")
+                    .font(.system(size: 11))
+                    .foregroundStyle(ColorTokens.textSecondary)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: 0)
+
+            Button(action: onToggleFollowing) {
+                Text(person.isFollowing ? L10n.ProfileDetail.followedAction : L10n.ProfileDetail.followingAction)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(person.isFollowing ? ColorTokens.textSecondary : ColorTokens.textOnAccent)
+                    .padding(.horizontal, SpacingTokens.sm)
+                    .padding(.vertical, SpacingTokens.xs)
+                    .background(person.isFollowing ? Color.clear : ColorTokens.accentSaved)
+                    .overlay {
+                        Capsule().stroke(
+                            person.isFollowing ? ColorTokens.borderSubtle : ColorTokens.accentSaved,
+                            lineWidth: 1
+                        )
+                    }
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, SpacingTokens.sm)
+        .padding(.vertical, SpacingTokens.xs)
+        .background(ColorTokens.surfaceCard)
+        .overlay {
+            RoundedRectangle(cornerRadius: RadiusTokens.compactCard)
+                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.compactCard))
+    }
+}
+
+private struct ProfileTrendChart: View {
+    let values: [Double]
+
+    private let referenceLevels: [(String, CGFloat, Bool)] = [
+        ("HSK 3", 0.12, false),
+        ("HSK 2", 0.44, true),
+        ("HSK 1", 0.82, false)
+    ]
+
+    var body: some View {
+        GeometryReader { proxy in
+            let labelWidth: CGFloat = 40
+            let plotWidth = proxy.size.width - labelWidth
+            let plotHeight = proxy.size.height - 22
+
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(referenceLevels.enumerated()), id: \.offset) { _, reference in
+                    Path { path in
+                        let y = plotHeight * reference.1
+                        path.move(to: CGPoint(x: 0, y: y))
+                        path.addLine(to: CGPoint(x: plotWidth, y: y))
+                    }
+                    .stroke(
+                        reference.2 ? ColorTokens.accentSaved.opacity(0.55) : ColorTokens.borderSubtle,
+                        style: StrokeStyle(lineWidth: 1, dash: [4, 4])
+                    )
+                }
+
+                TrendAreaShape(values: values)
+                    .fill(
+                        LinearGradient(
+                            colors: [ColorTokens.accentSaved.opacity(0.28), ColorTokens.accentSaved.opacity(0)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .frame(width: plotWidth, height: plotHeight)
+
+                TrendLineShape(values: values)
+                    .stroke(ColorTokens.accentSaved, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .frame(width: plotWidth, height: plotHeight)
+
+                if let lastValue = values.last {
+                    Circle()
+                        .fill(ColorTokens.accentSaved)
+                        .frame(width: 9, height: 9)
+                        .overlay {
+                            Circle().stroke(ColorTokens.surfaceCard, lineWidth: 2)
+                        }
+                        .position(
+                            x: plotWidth,
+                            y: plotHeight * (1 - lastValue)
+                        )
+                }
+
+                ForEach(Array(referenceLevels.enumerated()), id: \.offset) { _, reference in
+                    Text(reference.0)
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(reference.2 ? ColorTokens.accentSaved : ColorTokens.textTertiary)
+                        .position(
+                            x: plotWidth + labelWidth / 2,
+                            y: plotHeight * reference.1
+                        )
+                }
+
+                HStack {
+                    Text(L10n.ProfileDetail.monthAugust)
+                    Spacer()
+                    Text(L10n.ProfileDetail.monthOctober)
+                    Spacer()
+                    Text(L10n.ProfileDetail.monthNovember)
+                    Spacer()
+                    Text(L10n.ProfileDetail.today)
+                }
+                .font(.system(size: 9))
+                .foregroundStyle(ColorTokens.textTertiary)
+                .frame(width: plotWidth)
+                .position(x: plotWidth / 2, y: plotHeight + 11)
+            }
+        }
+        .frame(height: 148)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.ProfileDetail.trendChartAccessibility)
+    }
+}
+
+private struct TrendLineShape: Shape {
+    let values: [Double]
+
+    func path(in rect: CGRect) -> Path {
+        makeTrendPath(values: values, in: rect, closesToBaseline: false)
+    }
+}
+
+private struct TrendAreaShape: Shape {
+    let values: [Double]
+
+    func path(in rect: CGRect) -> Path {
+        makeTrendPath(values: values, in: rect, closesToBaseline: true)
+    }
+}
+
+private func makeTrendPath(values: [Double], in rect: CGRect, closesToBaseline: Bool) -> Path {
+    guard values.count > 1 else { return Path() }
+
+    let points = values.enumerated().map { index, value in
+        CGPoint(
+            x: rect.width * CGFloat(index) / CGFloat(values.count - 1),
+            y: rect.height * (1 - CGFloat(value))
+        )
+    }
+    var path = Path()
+    path.move(to: points[0])
+
+    for index in 1..<points.count {
+        let previous = points[index - 1]
+        let point = points[index]
+        let deltaX = point.x - previous.x
+        path.addCurve(
+            to: point,
+            control1: CGPoint(x: previous.x + deltaX * 0.45, y: previous.y),
+            control2: CGPoint(x: previous.x + deltaX * 0.55, y: point.y)
+        )
+    }
+
+    if closesToBaseline {
+        path.addLine(to: CGPoint(x: points[points.count - 1].x, y: rect.height))
+        path.addLine(to: CGPoint(x: points[0].x, y: rect.height))
+        path.closeSubpath()
+    }
+    return path
+}
+
+private extension View {
+    func profileCardStyle() -> some View {
+        background(ColorTokens.surfaceCard)
+            .overlay {
+                RoundedRectangle(cornerRadius: RadiusTokens.card)
+                    .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: RadiusTokens.card))
+    }
 }
 
 
@@ -7415,6 +8247,22 @@ FILE: Resources/Localizable.xcstrings
         }
       }
     },
+    "profile.detail.open" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open profile details"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开个人档案详情"
+          }
+        }
+      }
+    },
     "%lld" : {
 
     },
@@ -8745,6 +9593,422 @@ FILE: Resources/Localizable.xcstrings
     },
     "owenmurphy2022" : {
 
+    },
+    "profile.detail.avatarProgress" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile progress"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "档案进度"
+          }
+        }
+      }
+    },
+    "profile.detail.back" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回"
+          }
+        }
+      }
+    },
+    "profile.detail.close" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
+        }
+      }
+    },
+    "profile.detail.comingSoon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coming soon"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "功能即将推出"
+          }
+        }
+      }
+    },
+    "profile.detail.edit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit profile"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑资料"
+          }
+        }
+      }
+    },
+    "profile.detail.followAction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关注"
+          }
+        }
+      }
+    },
+    "profile.detail.followedAction" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Following"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关注"
+          }
+        }
+      }
+    },
+    "profile.detail.followers" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Followers"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粉丝"
+          }
+        }
+      }
+    },
+    "profile.detail.following" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Following"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关注"
+          }
+        }
+      }
+    },
+    "profile.detail.hsk.subtitle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated from mastered vocabulary (incl. HSK 7–9)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按已掌握词库动态估算（含 HSK 7–9）"
+          }
+        }
+      }
+    },
+    "profile.detail.hsk.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HSK mastery progress"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HSK 等级掌握进度"
+          }
+        }
+      }
+    },
+    "profile.detail.joinDate" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joined Aug 2026"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2026年8月加入"
+          }
+        }
+      }
+    },
+    "profile.detail.learnedUnit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "learned characters"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个已学字"
+          }
+        }
+      }
+    },
+    "profile.detail.month.august" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aug"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8月"
+          }
+        }
+      }
+    },
+    "profile.detail.month.november" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nov"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "11月"
+          }
+        }
+      }
+    },
+    "profile.detail.month.october" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oct"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10月"
+          }
+        }
+      }
+    },
+    "profile.detail.share" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share profile"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享档案"
+          }
+        }
+      }
+    },
+    "profile.detail.streakUnit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "-day streak"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天连续学习"
+          }
+        }
+      }
+    },
+    "profile.detail.today" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        }
+      }
+    },
+    "profile.detail.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个人档案"
+          }
+        }
+      }
+    },
+    "profile.detail.trend.accessibility" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated known vocabulary trend with HSK reference levels"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算已知词汇趋势及 HSK 参考线"
+          }
+        }
+      }
+    },
+    "profile.detail.trend.growing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Growing steadily"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持续增长中"
+          }
+        }
+      }
+    },
+    "profile.detail.trend.nextTargetPrefix" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距离 HSK 2 目标还差"
+          }
+        }
+      }
+    },
+    "profile.detail.trend.nextTargetSuffix" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "words to HSK 2"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词"
+          }
+        }
+      }
+    },
+    "profile.detail.trend.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated known vocabulary trend"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算已知词汇趋势"
+          }
+        }
+      }
+    },
+    "profile.detail.wordUnit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "words"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词"
+          }
+        }
+      }
     },
     "profile.preferences.subtitle" : {
       "localizations" : {

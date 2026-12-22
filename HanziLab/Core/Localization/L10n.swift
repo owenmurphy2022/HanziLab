@@ -60,6 +60,35 @@ enum L10n {
         static let preferencesTitle: LocalizedStringKey = "profile.preferences.title"
         static let preferencesSubtitle: LocalizedStringKey = "profile.preferences.subtitle"
     }
+
+    enum ProfileDetail {
+        static let title: LocalizedStringKey = "profile.detail.title"
+        static let back: LocalizedStringKey = "profile.detail.back"
+        static let settings: LocalizedStringKey = "profile.detail.settings"
+        static let avatarProgress: LocalizedStringKey = "profile.detail.avatarProgress"
+        static let following: LocalizedStringKey = "profile.detail.following"
+        static let followers: LocalizedStringKey = "profile.detail.followers"
+        static let editProfile: LocalizedStringKey = "profile.detail.editProfile"
+        static let shareProfile: LocalizedStringKey = "profile.detail.shareProfile"
+        static let trendTitle: LocalizedStringKey = "profile.detail.trendTitle"
+        static let wordsUnit: LocalizedStringKey = "profile.detail.wordsUnit"
+        static let growing: LocalizedStringKey = "profile.detail.growing"
+        static let progressTitle: LocalizedStringKey = "profile.detail.progressTitle"
+        static let progressSubtitle: LocalizedStringKey = "profile.detail.progressSubtitle"
+        static let streakSummary: LocalizedStringKey = "profile.detail.streakSummary"
+        static let learnedSummary: LocalizedStringKey = "profile.detail.learnedSummary"
+        static let hskOne: LocalizedStringKey = "profile.detail.hskOne"
+        static let hskTwo: LocalizedStringKey = "profile.detail.hskTwo"
+        static let hskThree: LocalizedStringKey = "profile.detail.hskThree"
+        static let monthAugust: LocalizedStringKey = "profile.detail.monthAugust"
+        static let monthOctober: LocalizedStringKey = "profile.detail.monthOctober"
+        static let monthNovember: LocalizedStringKey = "profile.detail.monthNovember"
+        static let today: LocalizedStringKey = "profile.detail.today"
+        static let close: LocalizedStringKey = "profile.detail.close"
+        static let followingState: LocalizedStringKey = "profile.detail.followingState"
+        static let follow: LocalizedStringKey = "profile.detail.follow"
+        static let openProfile: LocalizedStringKey = "profile.detail.openProfile"
+    }
     
     enum Appearance {
         static let themeHeading: LocalizedStringKey = "appearance.theme.heading"

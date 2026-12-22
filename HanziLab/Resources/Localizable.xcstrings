@@ -1885,6 +1885,186 @@
         }
       }
     },
+    "profile.detail.avatarProgress" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Profile completion progress" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "档案完成进度" } }
+      }
+    },
+    "profile.detail.back" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Back" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "返回" } }
+      }
+    },
+    "profile.detail.close" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关闭" } }
+      }
+    },
+    "profile.detail.distance" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld words to HSK 2" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "距离 HSK 2 目标还差 %lld 词" } }
+      }
+    },
+    "profile.detail.editProfile" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit profile" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "编辑资料" } }
+      }
+    },
+    "profile.detail.follow" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Follow" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关注" } }
+      }
+    },
+    "profile.detail.followers" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Followers" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "粉丝" } }
+      }
+    },
+    "profile.detail.following" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Following" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关注" } }
+      }
+    },
+    "profile.detail.followingState" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Following" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已关注" } }
+      }
+    },
+    "profile.detail.growing" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Growing steadily" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "持续增长中" } }
+      }
+    },
+    "profile.detail.hsk" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "HSK %lld" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "HSK %lld" } }
+      }
+    },
+    "profile.detail.hskOne" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "HSK 1" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "HSK 1" } }
+      }
+    },
+    "profile.detail.hskThree" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "HSK 3" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "HSK 3" } }
+      }
+    },
+    "profile.detail.hskTwo" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "HSK 2" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "HSK 2" } }
+      }
+    },
+    "profile.detail.learnedSummary" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld characters learned" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已学 %lld 字" } }
+      }
+    },
+    "profile.detail.joinedDate" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Joined %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 加入" } }
+      }
+    },
+    "profile.detail.streakSummary" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld-day streak" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已连续学习 %lld 天" } }
+      }
+    },
+    "profile.detail.monthAugust" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Aug" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "8月" } }
+      }
+    },
+    "profile.detail.monthNovember" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Nov" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "11月" } }
+      }
+    },
+    "profile.detail.monthOctober" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Oct" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "10月" } }
+      }
+    },
+    "profile.detail.openProfile" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open profile details" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "打开个人档案详情" } }
+      }
+    },
+    "profile.detail.progressSubtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Estimated from mastered vocabulary (including HSK 7–9)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "按已掌握词库动态估算（含 HSK 7–9）" } }
+      }
+    },
+    "profile.detail.progressTitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "HSK mastery progress" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "HSK 等级掌握进度" } }
+      }
+    },
+    "profile.detail.settings" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "设置" } }
+      }
+    },
+    "profile.detail.shareProfile" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Share profile" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "分享档案" } }
+      }
+    },
+    "profile.detail.streakDays" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "day streak" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "天连续学习" } }
+      }
+    },
+    "profile.detail.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Profile" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "个人档案" } }
+      }
+    },
+    "profile.detail.today" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Today" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "今天" } }
+      }
+    },
+    "profile.detail.trendTitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Estimated known vocabulary trend" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "估算已知词汇趋势" } }
+      }
+    },
+    "profile.detail.wordsUnit" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "words" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "词" } }
+      }
+    },
     "settings.account.deleteAccount" : {
       "localizations" : {
         "en" : {

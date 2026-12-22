@@ -104,6 +104,8 @@ struct ProfileView: View {
                 case .reading:
                     ReadingView()
                         .toolbar(.hidden, for: .navigationBar)
+                case .detail:
+                    ProfileDetailView()
                 case .streakHistory:
                     StreakHistoryView {
                         router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.settings)
@@ -168,45 +170,46 @@ struct ProfileView: View {
 
     // MARK: - Profile Identity Card
     private var profileCard: some View {
-        HStack(spacing: SpacingTokens.md) {
-            ZStack {
-                Circle()
-                    .fill(ColorTokens.accentStreak.opacity(0.25))
-                Image(systemName: "person.fill")
-                    .font(.system(size: 22))
-                    .foregroundStyle(ColorTokens.textPrimary)
-            }
-            .frame(width: 48, height: 48)
-            .clipShape(Circle())
+        Button {
+            router.pathBinding(for: .me).wrappedValue.append(ProfileRoute.detail)
+        } label: {
+            HStack(spacing: SpacingTokens.md) {
+                ZStack {
+                    Circle()
+                        .fill(ColorTokens.accentStreak.opacity(0.25))
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 22))
+                        .foregroundStyle(ColorTokens.textPrimary)
+                }
+                .frame(width: 48, height: 48)
+                .clipShape(Circle())
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text("owenmurphy2022")
-                    .font(TypographyTokens.cardTitle)
-                    .foregroundStyle(ColorTokens.textPrimary)
-                Text("@owenmurphy2022")
-                    .font(TypographyTokens.body)
-                    .foregroundStyle(ColorTokens.textSecondary)
-            }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("owenmurphy2022")
+                        .font(TypographyTokens.cardTitle)
+                        .foregroundStyle(ColorTokens.textPrimary)
+                    Text("@owenmurphy2022")
+                        .font(TypographyTokens.body)
+                        .foregroundStyle(ColorTokens.textSecondary)
+                }
 
-            Spacer()
+                Spacer()
 
-            Button {
-                // 后续接入编辑资料
-            } label: {
-                Image(systemName: "pencil")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(ColorTokens.textPrimary)
-                    .frame(width: 36, height: 36)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(ColorTokens.textTertiary)
             }
+            .padding(.horizontal, SpacingTokens.md)
+            .padding(.vertical, SpacingTokens.sm + 2)
+            .background(ColorTokens.surfaceCard)
+            .overlay(
+                Capsule()
+                    .stroke(ColorTokens.borderSubtle, lineWidth: 1)
+            )
+            .clipShape(Capsule())
         }
-        .padding(.horizontal, SpacingTokens.md)
-        .padding(.vertical, SpacingTokens.sm + 2)
-        .background(ColorTokens.surfaceCard)
-        .overlay(
-            Capsule()
-                .stroke(ColorTokens.borderSubtle, lineWidth: 1)
-        )
-        .clipShape(Capsule())
+        .buttonStyle(.plain)
+        .accessibilityLabel(L10n.ProfileDetail.openProfile)
     }
 }
 

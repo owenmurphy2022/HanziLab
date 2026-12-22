@@ -25,3 +25,26 @@ env "local" {
     }
   }
 }
+
+env "supabase" {
+  src = [
+    "file://schema/00_extensions.sql",
+    "file://schema/01_users_auth.sql",
+    "file://schema/02_lexicon_srs.sql",
+    "file://schema/03_reading.sql",
+    "file://schema/04_streak.sql",
+    "file://schema/05_daily_prompt.sql",
+  ]
+  url = getenv("DATABASE_URL")
+  dev = "docker://postgres/16/dev?search_path=public"
+
+  migration {
+    dir = "file://migrations"
+  }
+
+  format {
+    migrate {
+      diff = "{{ sql . \"  \" }}"
+    }
+  }
+}

@@ -25,6 +25,7 @@ INCLUDED_EXTENSIONS = {
     ".md",
     ".sql",
     ".hcl"
+    ".py"
 }
 
 # 需要跳过的目录名

@@ -20,8 +20,8 @@ db-validate: .env
 api-sync:
 	cd services/api && uv sync
 
-dev: api-sync
-	cd services/api && uv run uvicorn hanzilab_api.main:app --reload --host 0.0.0.0 --port 8000
+dev: .env api-sync
+	@set -a; source .env; set +a; cd services/api && uv run uvicorn hanzilab_api.main:app --reload --host 0.0.0.0 --port 8000
 
 lint: api-sync
 	cd services/api && uv run ruff check src
